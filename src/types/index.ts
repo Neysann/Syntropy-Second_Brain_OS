@@ -188,7 +188,8 @@ export interface InkBlockData {
 export interface Note {
   id: string;
   title: string;
-  content: string; // Markdown
+  content: string; // Markdown (fallback & recherche)
+  richContent?: string; // HTML structuré TipTap (WYSIWYG)
   category: ParaCategory;
   folderId?: string; // ID du dossier parent
   projectId?: string;

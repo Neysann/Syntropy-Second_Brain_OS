@@ -91,6 +91,8 @@ import {
 import NotesLibraryView from '@/components/notes/library/NotesLibraryView';
 import FolderModal from '@/components/notes/library/FolderModal';
 import CreateNoteModal, { CreateNotePayload } from '@/components/notes/library/CreateNoteModal';
+import DocsEditor from '@/components/notes/editor/DocsEditor';
+import { markdownToEditorHtml } from '@/lib/notes/richContentCodec';
 
 type EditorViewMode = 'write' | 'split' | 'preview' | 'ink';
 
@@ -201,6 +203,9 @@ function NotesContent() {
   const [activePdfAttachment, setActivePdfAttachment] = useState<NoteAttachment | null>(null);
   const [previewImageModal, setPreviewImageModal] = useState<NoteAttachment | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const richContentRef = useRef<string | undefined>(undefined);
+  const insertImageIntoDocsRef = useRef<((src: string, alt?: string) => void) | null>(null);
+  const [docsOverride, setDocsOverride] = useState<{ noteId: string; html: string; ver: number } | null>(null);
   const [loadingAttId, setLoadingAttId] = useState<string | null>(null);
   const [isSyncingAllAttachments, setIsSyncingAllAttachments] = useState(false);
   const [syncSuccessToast, setSyncSuccessToast] = useState(false);
@@ -361,6 +366,7 @@ function NotesContent() {
       setProjectId(currentNote.projectId || '');
       setTagsInput(currentNote.tags?.join(', ') || '');
       setIsPinned(Boolean(currentNote.isPinned));
+      richContentRef.current = currentNote.richContent;
       const initialAtts = currentNote.attachments || [];
       setAttachments(initialAtts);
       
@@ -590,6 +596,7 @@ function NotesContent() {
         ...baseNote,
         title: newTitle.trim() || 'Note sans titre',
         content: newContent,
+        richContent: baseNote.format === 'ink' ? baseNote.richContent : (richContentRef.current ?? baseNote.richContent),
         category: newCategory,
         folderId: newFolderId || undefined,
         projectId: newProjId || undefined,
@@ -662,7 +669,8 @@ function NotesContent() {
     } else {
       const created = await addNote({
         title: payload.title,
-        content: `# ${payload.title}\n\n`,
+        content: '',
+        richContent: '<p></p>',
         format: 'text',
         category: 'resource',
         folderId: payload.folderId,
@@ -670,9 +678,28 @@ function NotesContent() {
         isPinned: false,
         attachments: [],
       });
+      richContentRef.current = '<p></p>';
       setSelectedNoteId(created.id);
-      setViewMode(settings.defaultEditorMode || 'write');
+      setViewMode('write');
     }
+  };
+
+  const handleQuickCreateTextNote = async () => {
+    const targetFolderId = isRealFolderId(selectedFolderFilter) ? selectedFolderFilter : undefined;
+    const created = await addNote({
+      title: '',
+      content: '',
+      richContent: '<p></p>',
+      format: 'text',
+      category: 'resource',
+      folderId: targetFolderId,
+      tags: [],
+      isPinned: false,
+      attachments: [],
+    });
+    richContentRef.current = '<p></p>';
+    setSelectedNoteId(created.id);
+    setViewMode('write');
   };
 
   const handleTogglePinNote = async (target: Note) => {
@@ -703,19 +730,29 @@ function NotesContent() {
     const targetFolderId = isRealFolderId(selectedFolderFilter) ? selectedFolderFilter : undefined;
 
     if (mode === 'create_new' || !currentNote) {
+      const html = markdownToEditorHtml(template.content);
       const created = await addNote({
         title: template.defaultTitle,
         content: template.content,
+        richContent: html,
+        format: 'text',
         category: template.defaultPara || 'resource',
         folderId: targetFolderId,
         tags: template.defaultTags,
         isPinned: false,
         attachments: [],
       });
+      richContentRef.current = html;
       setSelectedNoteId(created.id);
     } else {
       // mode === 'apply_current'
       setContent(template.content);
+      richContentRef.current = markdownToEditorHtml(template.content);
+      setDocsOverride((prev) => ({
+        noteId: currentNote.id,
+        html: richContentRef.current!,
+        ver: (prev?.ver || 0) + 1,
+      }));
       const isBlankTitle =
         !title.trim() ||
         title === 'Nouvelle note' ||
@@ -1166,7 +1203,13 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
     setAttachments(newAttachmentsList);
 
     if (insertedMarkdown) {
-      if (insertAtCursor && textareaRef.current && (viewMode === 'write' || viewMode === 'split')) {
+      if (currentNote.format !== 'ink' && insertImageIntoDocsRef.current) {
+        const firstAtt = newAttachmentsList[newAttachmentsList.length - 1];
+        const imgSrc = firstAtt?.dataUrl || firstAtt?.thumbnailUrl;
+        if (imgSrc) {
+          insertImageIntoDocsRef.current(imgSrc, firstAtt.name);
+        }
+      } else if (insertAtCursor && textareaRef.current && (viewMode === 'write' || viewMode === 'split')) {
         insertSyntax(insertedMarkdown, '');
       } else {
         const updated = content + insertedMarkdown;
@@ -1435,6 +1478,12 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
     const separator = content.trim().length > 0 ? '\n\n---\n\n' : '';
     const nextContent = content + separator + parsed.content;
     setContent(nextContent);
+    richContentRef.current = markdownToEditorHtml(nextContent);
+    setDocsOverride((prev) => ({
+      noteId: currentNote.id,
+      html: richContentRef.current!,
+      ver: (prev?.ver || 0) + 1,
+    }));
 
     // Fusionner les tags existants avec les tags extraits
     const existingTags = tagsInput.split(',').map((t) => t.trim()).filter(Boolean);
@@ -1451,6 +1500,12 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
     const nextTitle = customTitle && customTitle !== currentNote.title ? customTitle : title;
     setTitle(nextTitle);
     setContent(parsed.content);
+    richContentRef.current = markdownToEditorHtml(parsed.content);
+    setDocsOverride((prev) => ({
+      noteId: currentNote.id,
+      html: richContentRef.current!,
+      ver: (prev?.ver || 0) + 1,
+    }));
 
     const existingTags = tagsInput.split(',').map((t) => t.trim()).filter(Boolean);
     const mergedTags = Array.from(new Set([...existingTags, ...parsed.tags]));
@@ -1576,328 +1631,182 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
 
         {currentNote ? (
           <div className="flex flex-col h-full overflow-hidden">
-            {/* Barre d'En-tête Unique Slim (46px) — Style Notion / Obsidian */}
+            {/* Barre supérieure unique et sobre (style Google Docs / Word) */}
             <header
-              className={`h-12 px-3 md:px-4 border-b flex items-center justify-between gap-2 transition-colors flex-shrink-0 select-none ${
-                theme === 'dark' ? 'glass-surface border-zinc-800/80' : 'glass-surface border-zinc-200'
+              className={`no-print h-13 px-3 sm:px-4 border-b flex items-center justify-between gap-2 flex-shrink-0 select-none ${
+                theme === 'dark'
+                  ? 'bg-[#121216] border-zinc-800/80 text-zinc-200'
+                  : 'bg-white border-zinc-200 text-zinc-800'
               }`}
             >
-              {/* Gauche : Retour Bibliothèque + Breadcrumb interactif */}
-              <div className="flex items-center gap-2 min-w-0 flex-shrink">
+              {/* Gauche : Retour + Dossier discret */}
+              <div className="flex items-center gap-2 min-w-0">
                 <button
                   type="button"
                   onClick={() => setSelectedNoteId(null)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex-shrink-0 ${
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer flex-shrink-0 ${
                     theme === 'dark'
-                      ? 'bg-zinc-900/80 border-zinc-800 text-zinc-200 hover:bg-zinc-800 hover:text-white'
-                      : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                      ? 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
                   }`}
-                  title="Retour à la bibliothèque de notes"
+                  title="Retour à la liste des documents"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span className="hidden xs:inline">Bibliothèque</span>
+                  <ChevronLeft className="w-4 h-4" />
+                  <span className="hidden xs:inline">Notes</span>
                 </button>
 
-                {/* Breadcrumb Interactif : Dossier ▾ / Titre */}
-                <div className="flex items-center gap-1.5 min-w-0 text-xs">
-                  {/* Folder Picker Popover */}
-                  <div className="relative" ref={folderDropdownRef}>
-                    <button
-                      type="button"
-                      onClick={() => setIsFolderDropdownOpen((prev) => !prev)}
-                      className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer max-w-[140px] sm:max-w-[180px] truncate ${
+                <div className="relative" ref={folderDropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsFolderDropdownOpen((prev) => !prev)}
+                    className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs transition-colors cursor-pointer max-w-[160px] truncate ${
+                      theme === 'dark'
+                        ? 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                        : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800'
+                    }`}
+                    title="Déplacer dans un dossier"
+                  >
+                    {(() => {
+                      const currentF = folders.find((f) => f.id === folderId);
+                      return (
+                        <>
+                          {currentF?.icon ? (
+                            <span className="text-xs flex-shrink-0">{currentF.icon}</span>
+                          ) : (
+                            <Folder className="w-3.5 h-3.5 flex-shrink-0 opacity-70" />
+                          )}
+                          <span className="truncate">{currentF ? currentF.name : 'Sans dossier'}</span>
+                          <ChevronDown className="w-3 h-3 opacity-50 flex-shrink-0" />
+                        </>
+                      );
+                    })()}
+                  </button>
+
+                  {isFolderDropdownOpen && (
+                    <div
+                      className={`absolute left-0 top-full mt-1 w-60 rounded-lg border p-1 shadow-xl z-50 max-h-72 overflow-y-auto scrollbar-thin ${
                         theme === 'dark'
-                          ? 'border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-white'
-                          : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100'
+                          ? 'bg-zinc-900 border-zinc-700 text-zinc-200'
+                          : 'bg-white border-zinc-200 text-zinc-800'
                       }`}
-                      title="Changer de dossier"
                     >
-                      {(() => {
-                        const currentF = folders.find((f) => f.id === folderId);
-                        return (
-                          <>
-                            {currentF?.icon ? (
-                              <span className="text-xs flex-shrink-0">{currentF.icon}</span>
-                            ) : (
-                              <Folder
-                                className="w-3.5 h-3.5 flex-shrink-0"
-                                style={{ color: currentF?.color || '#a1a1aa' }}
-                              />
-                            )}
-                            <span className="truncate">{currentF ? currentF.name : 'Sans dossier'}</span>
-                            <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform ${isFolderDropdownOpen ? 'rotate-180' : ''}`} />
-                          </>
-                        );
-                      })()}
-                    </button>
-
-                    {isFolderDropdownOpen && (
-                      <div
-                        className={`absolute left-0 top-full mt-1 w-64 rounded-xl border p-1 shadow-2xl z-50 max-h-72 overflow-y-auto scrollbar-thin animate-in fade-in zoom-in-95 duration-150 ${
-                          theme === 'dark'
-                            ? 'bg-zinc-900/95 border-zinc-700/80 backdrop-blur-xl text-zinc-200 shadow-black/60'
-                            : 'bg-white/95 border-zinc-200 backdrop-blur-xl text-zinc-800 shadow-indigo-900/15'
-                        }`}
-                      >
-                        <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
-                          <span>Ranger dans un dossier</span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsFolderDropdownOpen(false);
-                              handleOpenCreateFolderModal(null);
-                            }}
-                            className="text-[var(--accent-text,#818cf8)] hover:underline flex items-center gap-0.5 text-[10px] cursor-pointer"
-                          >
-                            <Plus className="w-3 h-3" />
-                            Nouveau
-                          </button>
-                        </div>
-
+                      <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider opacity-50 flex items-center justify-between">
+                        <span>Dossier</span>
                         <button
                           type="button"
                           onClick={() => {
-                            setFolderId('');
-                            triggerAutoSave(title, content, category, '', projectId, tagsInput, isPinned, attachments);
+                            setIsFolderDropdownOpen(false);
+                            handleOpenCreateFolderModal(null);
+                          }}
+                          className="cursor-pointer hover:underline"
+                          style={{ color: 'var(--accent-text, #818cf8)' }}
+                        >
+                          + Nouveau
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFolderId('');
+                          triggerAutoSave(title, content, category, '', projectId, tagsInput, isPinned, attachments);
+                          setIsFolderDropdownOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                          theme === 'dark' ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                        }`}
+                      >
+                        <span>Sans dossier</span>
+                        {!folderId && <Check className="w-3.5 h-3.5" />}
+                      </button>
+                      {flattenedFolderOptions.map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => {
+                            setFolderId(f.id);
+                            triggerAutoSave(title, content, category, f.id, projectId, tagsInput, isPinned, attachments);
                             setIsFolderDropdownOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                            !folderId
-                              ? 'bg-indigo-600 text-white font-semibold'
-                              : theme === 'dark'
-                              ? 'hover:bg-zinc-800 text-zinc-300'
-                              : 'hover:bg-zinc-100 text-zinc-700'
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                            theme === 'dark' ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                           }`}
+                          style={{ paddingLeft: `${10 + f.level * 12}px` }}
                         >
-                          <div className="flex items-center gap-2 truncate">
-                            <FileText className="w-3.5 h-3.5 flex-shrink-0 text-zinc-400" />
-                            <span>Sans dossier</span>
-                          </div>
-                          {!folderId && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                          <span className="truncate">
+                            {f.icon ? `${f.icon} ` : ''}
+                            {f.name}
+                          </span>
+                          {folderId === f.id && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
                         </button>
-
-                        <div className="my-1 border-t border-inherit/40" />
-
-                        {flattenedFolderOptions.map((f) => (
-                          <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => {
-                              setFolderId(f.id);
-                              triggerAutoSave(title, content, category, f.id, projectId, tagsInput, isPinned, attachments);
-                              setIsFolderDropdownOpen(false);
-                            }}
-                            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                              folderId === f.id
-                                ? 'bg-indigo-600 text-white font-semibold'
-                                : theme === 'dark'
-                                ? 'hover:bg-zinc-800 text-zinc-300'
-                                : 'hover:bg-zinc-100 text-zinc-700'
-                            }`}
-                            style={{ paddingLeft: `${10 + f.level * 12}px` }}
-                          >
-                            <div className="flex items-center gap-1.5 truncate">
-                              {f.icon ? (
-                                <span className="text-xs flex-shrink-0">{f.icon}</span>
-                              ) : (
-                                <span
-                                  className="w-2 h-2 rounded-full flex-shrink-0"
-                                  style={{ backgroundColor: f.color || '#6366f1' }}
-                                />
-                              )}
-                              <span className="truncate">{f.name}</span>
-                            </div>
-                            {folderId === f.id && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <span className="text-zinc-500">/</span>
-                  <span className="font-semibold text-zinc-300 truncate max-w-[120px] sm:max-w-[200px] hidden sm:inline">
-                    {title || 'Sans titre'}
-                  </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* Format switcher badge */}
-                <button
-                  type="button"
-                  onClick={handleToggleFormat}
-                  className={`hidden md:flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer flex-shrink-0 ${
-                    currentNote.format === 'ink'
-                      ? 'bg-purple-500/15 text-purple-300 border-purple-500/30 hover:bg-purple-500/25'
-                      : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30 hover:bg-indigo-500/25'
-                  }`}
-                  title="Cliquer pour basculer le format (Classique <-> Manuscrit stylet)"
-                >
-                  {currentNote.format === 'ink' ? (
-                    <>
-                      <PenTool className="w-3 h-3 text-purple-400" />
-                      <span>Manuscrit</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileText className="w-3 h-3 text-indigo-400" />
-                      <span>Classique</span>
-                    </>
-                  )}
-                </button>
+                {currentNote.format === 'ink' && (
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setTitle(next);
+                      triggerAutoSave(next, content, category, folderId, projectId, tagsInput, isPinned, attachments);
+                    }}
+                    placeholder="Note manuscrite"
+                    className="bg-transparent outline-none text-sm font-semibold truncate max-w-[200px] sm:max-w-[320px] px-2"
+                  />
+                )}
               </div>
 
-              {/* Droite : Statut, Modes de vue, Toggle LaTeX, Menu Plus */}
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                {/* Statut d'enregistrement */}
-                <div
-                  className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border transition-all ${
-                    saveStatus === 'saving'
-                      ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
-                      : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+              {/* Droite : Statut sauvegarde + Épingler + PDF + Menu ⋯ */}
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className="text-[11px] opacity-55 hidden sm:inline mr-1">
+                  {saveStatus === 'saving' ? 'Enregistrement…' : 'Enregistré'}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !isPinned;
+                    setIsPinned(next);
+                    triggerAutoSave(title, content, category, folderId, projectId, tagsInput, next, attachments);
+                  }}
+                  className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                    isPinned
+                      ? 'text-amber-400'
+                      : theme === 'dark'
+                      ? 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'
+                      : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900'
                   }`}
-                  title={saveStatus === 'saving' ? 'Sauvegarde en cours...' : 'Note enregistrée et synchronisée'}
+                  title={isPinned ? 'Désépingler' : 'Épingler'}
                 >
-                  {saveStatus === 'saving' ? (
-                    <>
-                      <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
-                      <span className="hidden sm:inline font-semibold">Synchro...</span>
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
-                      <span className="hidden sm:inline font-semibold">Enregistré</span>
-                    </>
-                  )}
-                </div>
+                  <Pin className="w-4 h-4" />
+                </button>
 
-                {/* Modes de vue */}
-                {currentNote.format === 'ink' ? (
-                  <div
-                    className={`flex items-center p-0.5 rounded-lg border text-xs ${
-                      theme === 'dark' ? 'border-zinc-800 bg-zinc-900' : 'border-zinc-200 bg-zinc-100'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('ink')}
-                      className={`flex items-center gap-1 px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                        viewMode === 'ink'
-                          ? 'bg-purple-600 text-white font-semibold shadow-xs'
-                          : 'text-zinc-400 hover:text-zinc-200'
-                      }`}
-                      title="Mode Canvas Manuscrit"
-                    >
-                      <PenTool className="w-3 h-3" />
-                      <span className="hidden sm:inline text-xs">Canvas</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('write')}
-                      className={`flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                        viewMode === 'write'
-                          ? 'bg-zinc-800 text-white font-semibold shadow-xs'
-                          : 'text-zinc-400 hover:text-zinc-200'
-                      }`}
-                      title="Mode Texte"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                      <span className="hidden sm:inline text-xs">Texte</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div
-                    className={`flex items-center p-0.5 rounded-lg border text-xs ${
-                      theme === 'dark' ? 'border-zinc-800 bg-zinc-900' : 'border-zinc-200 bg-zinc-100'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('write')}
-                      className={`flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                        viewMode === 'write'
-                          ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                          : 'text-zinc-400 hover:text-zinc-200'
-                      }`}
-                      title="Mode Édition"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                      <span className="hidden sm:inline text-xs">Édition</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('split')}
-                      className={`hidden md:flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                        viewMode === 'split'
-                          ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                          : 'text-zinc-400 hover:text-zinc-200'
-                      }`}
-                      title="Mode Double (Édition + LaTeX)"
-                    >
-                      <Columns2 className="w-3 h-3" />
-                      <span className="text-xs">Double</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('preview')}
-                      className={`flex items-center gap-1 px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                        viewMode === 'preview'
-                          ? 'bg-purple-600 text-white font-semibold shadow-xs'
-                          : 'text-zinc-400 hover:text-zinc-200'
-                      }`}
-                      title="Aperçu Rendu"
-                    >
-                      <Eye className="w-3 h-3" />
-                      <span className="hidden sm:inline text-xs">Aperçu</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* Bouton Toggle Palette LaTeX (∑ Math) */}
-                {viewMode !== 'preview' && viewMode !== 'ink' && (
+                {currentNote.format !== 'ink' && (
                   <button
                     type="button"
-                    onClick={() => setIsLatexToolbarOpen((prev) => !prev)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex-shrink-0 ${
-                      isLatexToolbarOpen
-                        ? 'bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-600/30'
-                        : theme === 'dark'
-                        ? 'border-purple-500/30 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20'
-                        : 'border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100'
-                    }`}
-                    title={isLatexToolbarOpen ? "Fermer la palette LaTeX" : "Ouvrir la palette de formules LaTeX"}
-                  >
-                    <span className="font-serif font-bold text-xs">∑</span>
-                    <span className="hidden sm:inline">Math</span>
-                  </button>
-                )}
-
-                {/* Bouton Insérer Image */}
-                {viewMode !== 'ink' && (
-                  <button
-                    type="button"
-                    onClick={() => imageInputRef.current?.click()}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex-shrink-0 ${
+                    onClick={() => window.print()}
+                    className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       theme === 'dark'
-                        ? 'border-indigo-500/30 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20'
-                        : 'border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                        ? 'border-zinc-800 text-zinc-300 hover:bg-zinc-800'
+                        : 'border-zinc-200 text-zinc-700 hover:bg-zinc-100'
                     }`}
-                    title="Insérer une image dans la note (ou collez avec Ctrl+V)"
+                    title="Imprimer ou exporter en PDF (Ctrl+P)"
                   >
-                    <ImageIcon className="w-3.5 h-3.5 text-indigo-400" />
-                    <span className="hidden sm:inline">Image</span>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>PDF</span>
                   </button>
                 )}
 
-                {/* Menu Plus d'actions (···) */}
                 <div className="relative" ref={moreMenuRef}>
                   <button
                     type="button"
                     onClick={() => setIsMoreMenuOpen((prev) => !prev)}
-                    className={`p-1.5 rounded-lg border transition-colors cursor-pointer flex-shrink-0 ${
-                      isMoreMenuOpen
-                        ? 'bg-zinc-800 text-zinc-100 border-zinc-600'
-                        : theme === 'dark'
-                        ? 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
-                        : 'border-zinc-200 bg-white text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 shadow-xs'
+                    className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                      theme === 'dark'
+                        ? 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                        : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900'
                     }`}
                     title="Plus d'actions"
                   >
@@ -1906,120 +1815,83 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
 
                   {isMoreMenuOpen && (
                     <div
-                      className={`absolute right-0 top-full mt-1.5 w-60 rounded-xl border p-1 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 ${
+                      className={`absolute right-0 top-full mt-1.5 w-56 rounded-lg border p-1 shadow-xl z-50 ${
                         theme === 'dark'
-                          ? 'bg-zinc-900/95 border-zinc-700/80 backdrop-blur-xl text-zinc-200 shadow-black/60'
-                          : 'bg-white/95 border-zinc-200 backdrop-blur-xl text-zinc-800 shadow-indigo-900/15'
+                          ? 'bg-zinc-900 border-zinc-700 text-zinc-200'
+                          : 'bg-white border-zinc-200 text-zinc-800'
                       }`}
                     >
-                      {/* Modèles */}
                       <button
                         type="button"
                         onClick={() => {
                           setIsMoreMenuOpen(false);
                           setIsTemplateModalOpen(true);
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs hover:bg-purple-500/15 hover:text-purple-300 transition-colors cursor-pointer text-left"
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                          theme === 'dark' ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                        }`}
                       >
-                        <LayoutTemplate className="w-4 h-4 text-purple-400" />
-                        <span>Modèles de notes structurés</span>
+                        <LayoutTemplate className="w-3.5 h-3.5 opacity-70" />
+                        <span>Appliquer un modèle</span>
                       </button>
 
-                      {/* Emplacement manuscrit (si format classique) */}
-                      {currentNote.format !== 'ink' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsMoreMenuOpen(false);
-                            handleAddInkPlacement();
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs hover:bg-purple-500/15 hover:text-purple-300 transition-colors cursor-pointer text-left"
-                        >
-                          <PenTool className="w-4 h-4 text-purple-400" />
-                          <span>Insérer emplacement manuscrit</span>
-                        </button>
-                      )}
-
-                      {/* Importer Markdown */}
                       <button
                         type="button"
                         onClick={() => {
                           setIsMoreMenuOpen(false);
                           markdownFileInputRef.current?.click();
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs hover:bg-cyan-500/15 hover:text-cyan-300 transition-colors cursor-pointer text-left"
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                          theme === 'dark' ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                        }`}
                       >
-                        <FileCode className="w-4 h-4 text-cyan-400" />
-                        <span>Importer fichier Markdown (.md)</span>
+                        <FileCode className="w-3.5 h-3.5 opacity-70" />
+                        <span>Importer Markdown (.md)</span>
                       </button>
 
-                      {/* Joindre un document */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          editorFilePickerRef.current?.click();
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs hover:bg-indigo-500/15 hover:text-indigo-300 transition-colors cursor-pointer text-left"
-                      >
-                        <Paperclip className="w-4 h-4 text-indigo-400" />
-                        <span>Joindre un document / PDF / image</span>
-                      </button>
+                      {currentNote.format !== 'ink' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsMoreMenuOpen(false);
+                              window.print();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                              theme === 'dark' ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                            }`}
+                          >
+                            <Download className="w-3.5 h-3.5 opacity-70" />
+                            <span>Imprimer / Export PDF</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsMoreMenuOpen(false);
+                              handleExportNoteToTex();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                              theme === 'dark' ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                            }`}
+                          >
+                            <FileText className="w-3.5 h-3.5 opacity-70" />
+                            <span>Exporter en LaTeX (.tex)</span>
+                          </button>
+                        </>
+                      )}
 
-                      {/* Exporter en TeX */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          handleExportNoteToTex();
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs hover:bg-emerald-500/15 hover:text-emerald-300 transition-colors cursor-pointer text-left"
-                      >
-                        <Download className="w-4 h-4 text-emerald-400" />
-                        <span>Exporter en LaTeX (.tex)</span>
-                      </button>
+                      <div className={`my-1 border-t ${theme === 'dark' ? 'border-zinc-800' : 'border-zinc-200'}`} />
 
-                      {/* Tuto LaTeX */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          setIsLatexTutorialOpen(true);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs hover:bg-indigo-500/15 hover:text-indigo-300 transition-colors cursor-pointer text-left"
-                      >
-                        <BookOpen className="w-4 h-4 text-indigo-400" />
-                        <span>Guide & Aide LaTeX</span>
-                      </button>
-
-                      {/* Épingler / Détacher */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          const next = !isPinned;
-                          setIsPinned(next);
-                          triggerAutoSave(title, content, category, folderId, projectId, tagsInput, next, attachments);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs hover:bg-amber-500/15 hover:text-amber-300 transition-colors cursor-pointer text-left"
-                      >
-                        <Pin className={`w-4 h-4 ${isPinned ? 'text-amber-400 fill-amber-400' : 'text-zinc-400'}`} />
-                        <span>{isPinned ? 'Détacher la note' : 'Épingler la note'}</span>
-                      </button>
-
-                      <div className="my-1 border-t border-inherit/40" />
-
-                      {/* Supprimer */}
                       <button
                         type="button"
                         onClick={() => {
                           setIsMoreMenuOpen(false);
                           handleDeleteNote(currentNote.id);
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors cursor-pointer text-left"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs text-red-500 hover:bg-red-500/10 cursor-pointer"
                       >
-                        <Trash2 className="w-4 h-4" />
-                        <span>Supprimer définitivement</span>
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Supprimer ce document</span>
                       </button>
                     </div>
                   )}
@@ -2027,1009 +1899,40 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
               </div>
             </header>
 
-            {/* Palette LaTeX Dépliable (ouverte uniquement sur clic de ∑ Math) */}
-            {isLatexToolbarOpen && viewMode !== 'preview' && viewMode !== 'ink' && (
-              <div className="border-b border-inherit bg-zinc-950/40 animate-in fade-in slide-in-from-top-2 duration-150 flex-shrink-0">
-                <LatexToolbar
-                  onInsert={handleInsertFromLatexToolbar}
-                  labels={extractedLatexLabels}
-                  onExportTex={handleExportNoteToTex}
-                  onOpenTutorial={() => setIsLatexTutorialOpen(true)}
-                  onOpenGallery={() => setIsLatexModalOpen(true)}
+            {/* Zone principale : Éditeur A4 Word/Docs ou Note Manuscrite existante */}
+            <div className="flex-1 min-h-0 overflow-hidden">
+              {currentNote.format === 'ink' ? (
+                <InkNoteEditor
+                  key={currentNote.id}
+                  note={currentNote}
+                  onSaveInk={handleSaveInk}
+                  className="w-full h-full"
                 />
-              </div>
-            )}
-
-            {/* Zone Principale de Rédaction / Affichage */}
-            <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-32 md:pb-12 space-y-5 max-w-6xl mx-auto w-full scrollbar-thin">
-              {/* Métadonnées contextuelles de la note (Dossier, Catégorie PARA, Projet, Format mobile) */}
-              <div className={`flex items-center gap-2 sm:gap-3 text-xs flex-wrap pb-2.5 border-b ${
-                theme === 'dark' ? 'border-zinc-800/60 text-zinc-400' : 'border-zinc-200 text-zinc-600'
-              }`}>
-                {/* Badge de Format & Conversion Interactive Rapide sur Mobile */}
-                <button
-                  type="button"
-                  onClick={handleToggleFormat}
-                  className={`md:hidden flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
-                    currentNote.format === 'ink'
-                      ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
-                      : 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
-                  }`}
-                  title="Cliquer pour convertir le format (Classique <-> Manuscrit)"
-                >
-                  {currentNote.format === 'ink' ? (
-                    <>
-                      <PenTool className="w-3 h-3 text-purple-400" />
-                      <span>Manuscrit</span>
-                      <ArrowLeftRight className="w-2.5 h-2.5 text-purple-400/70" />
-                    </>
-                  ) : (
-                    <>
-                      <FileText className="w-3 h-3 text-indigo-400" />
-                      <span>Classique</span>
-                      <ArrowLeftRight className="w-2.5 h-2.5 text-indigo-400/70" />
-                    </>
-                  )}
-                </button>
-
-                {/* Catégorie PARA */}
-                <div className="flex items-center gap-1">
-                  <span className="text-zinc-500">PARA :</span>
-                  <select
-                    value={category}
-                    onChange={(e) => {
-                      const next = e.target.value as ParaCategory;
-                      setCategory(next);
-                      triggerAutoSave(title, content, next, folderId, projectId, tagsInput, isPinned, attachments);
-                    }}
-                    className={`bg-transparent text-xs font-medium focus:outline-none cursor-pointer rounded px-1.5 py-0.5 transition-colors ${
-                      theme === 'dark'
-                        ? 'text-zinc-300 hover:bg-zinc-800/60'
-                        : 'text-zinc-700 hover:bg-zinc-100'
-                    }`}
-                  >
-                    <option value="project" className={theme === 'dark' ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}>Projet (P)</option>
-                    <option value="area" className={theme === 'dark' ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}>Domaine (A)</option>
-                    <option value="resource" className={theme === 'dark' ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}>Ressource (R)</option>
-                    <option value="archive" className={theme === 'dark' ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}>Archive (A)</option>
-                  </select>
-                </div>
-
-                {/* Projet associé si disponible */}
-                {projects && projects.length > 0 && (
-                  <>
-                    <span className="text-zinc-500 hidden sm:inline">•</span>
-                    <div className="flex items-center gap-1">
-                      <span className="text-zinc-500">Projet :</span>
-                      <select
-                        value={projectId}
-                        onChange={(e) => {
-                          const next = e.target.value;
-                          setProjectId(next);
-                          triggerAutoSave(title, content, category, folderId, next, tagsInput, isPinned, attachments);
-                        }}
-                        className={`bg-transparent text-xs font-medium focus:outline-none cursor-pointer rounded px-1.5 py-0.5 max-w-[150px] truncate transition-colors ${
-                          theme === 'dark'
-                            ? 'text-zinc-300 hover:bg-zinc-800/60'
-                            : 'text-zinc-700 hover:bg-zinc-100'
-                        }`}
-                      >
-                        <option value="" className={theme === 'dark' ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}>Aucun projet</option>
-                        {projects.map((p) => (
-                          <option key={p.id} value={p.id} className={theme === 'dark' ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}>
-                            {p.title}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Titre & Tags */}
-              <div className="space-y-2">
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setTitle(next);
-                    triggerAutoSave(next, content, category, folderId, projectId, tagsInput, isPinned, attachments);
+              ) : (
+                <DocsEditor
+                  key={`${currentNote.id}-${docsOverride?.noteId === currentNote.id ? docsOverride.ver : 0}`}
+                  noteId={currentNote.id}
+                  title={title}
+                  onTitleChange={(nextTitle) => {
+                    setTitle(nextTitle);
+                    triggerAutoSave(nextTitle, content, category, folderId, projectId, tagsInput, isPinned, attachments);
                   }}
-                  placeholder="Titre de votre note..."
-                  className={`w-full text-2xl md:text-3xl font-extrabold bg-transparent border-none outline-none py-1 transition-colors ${
-                    theme === 'dark'
-                      ? 'text-zinc-100 placeholder:text-zinc-600'
-                      : 'text-zinc-900 placeholder:text-zinc-400'
-                  }`}
-                />
-
-                <div className="flex items-center gap-2">
-                  <Tag
-                    className={`w-3.5 h-3.5 flex-shrink-0 ${
-                      theme === 'dark' ? 'text-zinc-500' : 'text-zinc-400'
-                    }`}
-                  />
-                  <input
-                    type="text"
-                    value={tagsInput}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setTagsInput(next);
-                      triggerAutoSave(title, content, category, folderId, projectId, next, isPinned, attachments);
-                    }}
-                    placeholder="Tags séparés par des virgules (ex: Mathématiques, Physique, Synthèse)"
-                    className={`w-full text-xs bg-transparent border-none outline-none ${
-                      theme === 'dark'
-                        ? 'text-zinc-400 placeholder:text-zinc-600'
-                        : 'text-zinc-700 placeholder:text-zinc-400'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              {/* Visualiseur de PDF Intégré (si un PDF est sélectionné pour lecture) */}
-              {activePdfAttachment && (
-                <div className="w-full rounded-2xl border border-zinc-700/80 overflow-hidden shadow-2xl bg-zinc-900 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-950 border-b border-zinc-800 text-xs text-zinc-300">
-                    <div className="flex items-center gap-2 truncate">
-                      <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold font-mono text-[10px] border border-rose-500/30">
-                        LECTEUR PDF
-                      </span>
-                      <span className="font-semibold truncate text-zinc-100">{activePdfAttachment.name}</span>
-                      <span className="text-zinc-500 font-mono text-[10px]">
-                        ({formatFileSize(activePdfAttachment.size)})
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleDownloadAttachment(activePdfAttachment)}
-                        className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs flex items-center gap-1 font-medium transition-colors cursor-pointer"
-                        title="Télécharger ce PDF"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        Télécharger
-                      </button>
-                      <button
-                        onClick={() => setActivePdfAttachment(null)}
-                        className="p-1 rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
-                        title="Fermer le lecteur PDF"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="w-full h-[620px] bg-zinc-800 flex items-center justify-center">
-                    {activePdfAttachment.dataUrl ? (
-                      <iframe
-                        src={activePdfAttachment.dataUrl}
-                        className="w-full h-full border-none"
-                        title={activePdfAttachment.name}
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center gap-3 text-zinc-400">
-                        <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
-                        <span className="text-sm font-medium">Chargement du document PDF depuis le Cloud...</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Liste des Documents & Pièces Jointes Attachés */}
-              {attachments.length > 0 && (
-                <div
-                  className={`p-4 rounded-2xl border transition-colors ${
-                    theme === 'dark' ? 'bg-zinc-900/50 border-zinc-800' : 'bg-zinc-100/70 border-zinc-200'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                    <div className="flex items-center gap-2">
-                      <Paperclip className="w-4 h-4 text-indigo-400" />
-                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                        Documents joints ({attachments.length})
-                      </span>
-                      {syncSuccessToast && (
-                        <span className="text-xs font-medium text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Synchronisé sur le Cloud !
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleForceSyncAllAttachments}
-                        disabled={isSyncingAllAttachments}
-                        className="text-xs text-purple-400 hover:text-purple-300 font-medium flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 transition-all cursor-pointer disabled:opacity-50"
-                        title="Synchroniser immédiatement tous les fichiers vers le Cloud pour votre tablette et vos autres appareils"
-                      >
-                        {isSyncingAllAttachments ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-400" />
-                            <span>Envoi vers le Cloud...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Cloud className="w-3.5 h-3.5 text-purple-400" />
-                            <span>Synchroniser vers le Cloud</span>
-                          </>
-                        )}
-                      </button>
-
-                      <label
-                        className="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1 cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition-all"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Ajouter un autre fichier
-                        <input
-                          type="file"
-                          multiple
-                          accept="application/pdf,image/*,.txt,.md,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.ods,.odt,.rtf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-                          className="hidden"
-                          onChange={(e) => {
-                            if (e.target.files && e.target.files.length > 0) {
-                              handleAttachFilesToCurrentNote(e.target.files);
-                              e.target.value = '';
-                            }
-                          }}
-                        />
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                    {attachments.map((att) => {
-                      const docType = detectDocumentType(att.name, att.type);
-                      const isPdf = docType === 'pdf';
-                      const isImg = docType === 'image';
-                      const isPpt = docType === 'presentation';
-                      const isSpreadsheet = docType === 'spreadsheet';
-                      const isWord = docType === 'word';
-                      return (
-                        <div
-                          key={att.id}
-                          className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-all ${
-                            theme === 'dark'
-                              ? 'bg-zinc-950/70 border-zinc-800/80 hover:border-zinc-700'
-                              : 'bg-white border-zinc-200 hover:border-zinc-300 shadow-xs'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5 truncate">
-                            {isPdf ? (
-                              <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center flex-shrink-0 border border-rose-500/20" title="Document PDF">
-                                <FileText className="w-4 h-4" />
-                              </div>
-                            ) : isPpt ? (
-                              <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center flex-shrink-0 border border-amber-500/20" title="Présentation PowerPoint">
-                                <Presentation className="w-4 h-4" />
-                              </div>
-                            ) : isSpreadsheet ? (
-                              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center flex-shrink-0 border border-emerald-500/20" title="Tableur Excel / Données">
-                                <FileSpreadsheet className="w-4 h-4" />
-                              </div>
-                            ) : isWord ? (
-                              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-500/20" title="Document Texte / Word">
-                                <FileText className="w-4 h-4" />
-                              </div>
-                            ) : isImg ? (
-                              <div
-                                onClick={async () => {
-                                  let targetAtt = att;
-                                  if (!targetAtt.dataUrl) {
-                                    const url = await ensureAttachmentDataUrl(att);
-                                    if (!url) return;
-                                    targetAtt = { ...att, dataUrl: url };
-                                  }
-                                  setPreviewImageModal(targetAtt);
-                                }}
-                                className="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0 cursor-pointer border border-indigo-500/20 relative group/thumb bg-zinc-900"
-                                title="Cliquer pour agrandir l'image"
-                              >
-                                {att.thumbnailUrl || att.dataUrl ? (
-                                  <img src={(att.thumbnailUrl || att.dataUrl) || ''} alt={att.name} className="w-full h-full object-cover" />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-indigo-400 bg-indigo-500/10">
-                                    <Eye className="w-3.5 h-3.5" />
-                                  </div>
-                                )}
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center transition-opacity">
-                                  {loadingAttId === att.id ? (
-                                    <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
-                                  ) : (
-                                    <Eye className="w-3.5 h-3.5 text-white" />
-                                  )}
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-400 flex items-center justify-center flex-shrink-0">
-                                <File className="w-4 h-4" />
-                              </div>
-                            )}
-                            <div className="flex flex-col truncate">
-                              <span className="text-xs font-medium truncate" title={att.name}>
-                                {att.name}
-                              </span>
-                              <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[10px] text-zinc-500 font-mono">
-                                  {formatFileSize(att.size)}
-                                </span>
-                                {att.isCloudSynced ? (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 font-medium flex items-center gap-0.5" title="Synchronisé dans le Cloud (accessible sur tablette & PC)">
-                                    <Cloud className="w-2.5 h-2.5" />
-                                    <span>Cloud</span>
-                                  </span>
-                                ) : (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium flex items-center gap-0.5" title="Stocké localement sur cet appareil - synchronisation Cloud en attente">
-                                    <span>💾 Local</span>
-                                  </span>
-                                )}
-                                {isPpt && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 font-semibold">
-                                    Diapo
-                                  </span>
-                                )}
-                                {isSpreadsheet && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-                                    Tableur
-                                  </span>
-                                )}
-                                {isWord && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold">
-                                    Doc
-                                  </span>
-                                )}
-                                {isPdf && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 font-semibold">
-                                    PDF
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1 flex-shrink-0">
-                            {isPdf && (
-                              <button
-                                disabled={loadingAttId === att.id}
-                                onClick={async () => {
-                                  if (activePdfAttachment?.id === att.id) {
-                                    setActivePdfAttachment(null);
-                                  } else {
-                                    let targetAtt = att;
-                                    if (!targetAtt.dataUrl) {
-                                      const url = await ensureAttachmentDataUrl(att);
-                                      if (!url) return;
-                                      targetAtt = { ...att, dataUrl: url };
-                                    }
-                                    setActivePdfAttachment(targetAtt);
-                                  }
-                                }}
-                                className={`px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50 ${
-                                  activePdfAttachment?.id === att.id
-                                    ? 'bg-rose-600 text-white'
-                                    : 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/30'
-                                }`}
-                                title={activePdfAttachment?.id === att.id ? 'Fermer le lecteur' : 'Lire le document PDF'}
-                              >
-                                {loadingAttId === att.id ? (
-                                  <Loader2 className="w-3 h-3 animate-spin" />
-                                ) : (
-                                  <Eye className="w-3 h-3" />
-                                )}
-                                <span>{activePdfAttachment?.id === att.id ? 'Fermer' : 'Lire'}</span>
-                              </button>
-                            )}
-                            {isImg && (
-                              <button
-                                onClick={() => handleInsertImageToMarkdown(att)}
-                                className="p-1 rounded text-zinc-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors cursor-pointer"
-                                title="Insérer l'image dans le texte Markdown"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                            <button
-                              disabled={loadingAttId === att.id}
-                              onClick={() => handleDownloadAttachment(att)}
-                              className="p-1 rounded text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50"
-                              title="Télécharger ce document"
-                            >
-                              {loadingAttId === att.id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-400" />
-                              ) : (
-                                <Download className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                            <button
-                              onClick={() => handleDeleteAttachment(att.id)}
-                              className="p-1 rounded text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                              title="Supprimer cette pièce jointe"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Suggestions rapides de Modèles si la note est vierge */}
-              {isContentBlank && (
-                <div
-                  className={`p-3.5 sm:p-4 rounded-2xl border transition-all ${
-                    theme === 'dark'
-                      ? 'bg-purple-950/20 border-purple-800/40 text-purple-200'
-                      : 'bg-purple-50/70 border-purple-200 text-purple-900'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-purple-400" />
-                      <span className="text-xs font-bold">Démarrer rapidement avec un modèle structuré :</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsTemplateModalOpen(true)}
-                      className="text-[11px] font-semibold text-purple-400 hover:text-purple-300 hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Tous les modèles ({NOTE_TEMPLATES.length})</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                    {NOTE_TEMPLATES.slice(0, 5).map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => handleApplyTemplate(tpl, 'apply_current')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shadow-xs ${
-                          theme === 'dark'
-                            ? 'bg-zinc-900/80 hover:bg-zinc-800 border-zinc-700/80 text-zinc-200 hover:border-purple-500/50'
-                            : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-800 hover:border-purple-400'
-                        }`}
-                        title={tpl.summary}
-                      >
-                        <span className="text-sm">
-                          {tpl.id === 'cornell'
-                            ? '🎓'
-                            : tpl.id === 'revision-sheet'
-                            ? '🧠'
-                            : tpl.id === 'lab-report'
-                            ? '🔬'
-                            : tpl.id === 'project-brief'
-                            ? '🚀'
-                            : '📖'}
-                        </span>
-                        <span>{tpl.title.split('(')[0].trim()}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Corps de la note selon le mode */}
-              <div className="flex-1 min-h-[480px]">
-                {viewMode === 'write' && (
-                  (() => {
-                    const segments = parseSegments(content);
-                    const hasInk = segments.some((s) => s.type === 'ink');
-
-                    if (!hasInk) {
-                      return (
-                        <textarea
-                          ref={textareaRef}
-                          value={content}
-                          onPaste={handleTextareaPaste}
-                          onChange={(e) => {
-                            const next = e.target.value;
-                            setContent(next);
-                            triggerAutoSave(title, next, category, folderId, projectId, tagsInput, isPinned, attachments);
-                            checkMathContext(next, e.target.selectionStart);
-                          }}
-                          onKeyDown={handleTextareaKeyDown}
-                          onKeyUp={(e) => checkMathContext(e.currentTarget.value, e.currentTarget.selectionStart)}
-                          onClick={(e) => checkMathContext(e.currentTarget.value, e.currentTarget.selectionStart)}
-                          onSelect={(e) => checkMathContext(e.currentTarget.value, e.currentTarget.selectionStart)}
-                          placeholder="Écrivez vos pensées simplement en Markdown ou utilisez $formule$ pour du LaTeX... Astuce : tapez /frac ou /sqrt puis Tab !"
-                          className={`w-full h-full min-h-[480px] p-4 rounded-2xl border text-sm md:text-base leading-relaxed resize-none focus:outline-none transition-all font-sans ${
-                            theme === 'dark'
-                              ? 'bg-zinc-900/50 border-zinc-800 text-zinc-100 focus:border-indigo-500/60'
-                              : 'bg-white border-zinc-200 text-zinc-900 focus:border-indigo-500 shadow-xs'
-                          }`}
-                        />
-                      );
-                    }
-
-                    return (
-                      <div className="flex flex-col space-y-4 w-full">
-                        {segments.map((seg, idx) => {
-                          if (seg.type === 'ink' && seg.blockId) {
-                            return (
-                              <InlineInkBlock
-                                key={seg.blockId}
-                                noteId={currentNote.id}
-                                blockId={seg.blockId}
-                                data={inkBlocks[seg.blockId]}
-                                onChange={handleInkBlockChange}
-                                onDelete={handleDeleteInkBlock}
-                              />
-                            );
-                          }
-
-                          return (
-                            <textarea
-                              key={`text-${idx}`}
-                              value={seg.text || ''}
-                              ref={idx === 0 ? textareaRef : undefined}
-                              onPaste={handleTextareaPaste}
-                              onFocus={(e) => {
-                                textareaRef.current = e.currentTarget;
-                              }}
-                              onChange={(e) => {
-                                const newText = e.target.value;
-                                const updatedSegments = [...segments];
-                                updatedSegments[idx] = { ...updatedSegments[idx], text: newText };
-                                const reconstructed = updatedSegments
-                                  .map((s) => (s.type === 'ink' ? `\n\n@@ink:${s.blockId}@@\n\n` : s.text || ''))
-                                  .join('');
-                                setContent(reconstructed);
-                                triggerAutoSave(title, reconstructed, category, folderId, projectId, tagsInput, isPinned, attachments);
-                                checkMathContext(reconstructed, seg.startOffset + e.target.selectionStart);
-                              }}
-                              onKeyDown={handleTextareaKeyDown}
-                              onKeyUp={(e) => checkMathContext(content, seg.startOffset + e.currentTarget.selectionStart)}
-                              onClick={(e) => checkMathContext(content, seg.startOffset + e.currentTarget.selectionStart)}
-                              onSelect={(e) => checkMathContext(content, seg.startOffset + e.currentTarget.selectionStart)}
-                              placeholder="Continuez d'écrire ici en Markdown ou LaTeX..."
-                              rows={Math.max(3, (seg.text || '').split('\n').length + 1)}
-                              className={`w-full p-4 rounded-2xl border text-sm md:text-base leading-relaxed resize-y focus:outline-none transition-all font-sans ${
-                                theme === 'dark'
-                                  ? 'bg-zinc-900/50 border-zinc-800 text-zinc-100 focus:border-indigo-500/60'
-                                  : 'bg-white border-zinc-200 text-zinc-900 focus:border-indigo-500 shadow-xs'
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                    );
-                  })()
-                )}
-
-                {viewMode === 'split' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full min-h-[480px]">
-                    <div className="flex flex-col h-full">
-                      <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                        <Edit3 className="w-3 h-3" />
-                        Éditeur de texte
-                      </div>
-                      {(() => {
-                        const segments = parseSegments(content);
-                        const hasInk = segments.some((s) => s.type === 'ink');
-
-                        if (!hasInk) {
-                          return (
-                            <textarea
-                              ref={textareaRef}
-                              value={content}
-                              onPaste={handleTextareaPaste}
-                              onChange={(e) => {
-                                const next = e.target.value;
-                                setContent(next);
-                                triggerAutoSave(title, next, category, folderId, projectId, tagsInput, isPinned, attachments);
-                                checkMathContext(next, e.target.selectionStart);
-                              }}
-                              onKeyDown={handleTextareaKeyDown}
-                              onKeyUp={(e) => checkMathContext(e.currentTarget.value, e.currentTarget.selectionStart)}
-                              onClick={(e) => checkMathContext(e.currentTarget.value, e.currentTarget.selectionStart)}
-                              onSelect={(e) => checkMathContext(e.currentTarget.value, e.currentTarget.selectionStart)}
-                              placeholder="Tapez vos formules en Markdown ou /frac, /sum, /int puis Tab..."
-                              className={`w-full flex-1 min-h-[460px] p-4 rounded-2xl border text-sm leading-relaxed resize-none focus:outline-none transition-all font-mono ${
-                                theme === 'dark'
-                                  ? 'bg-zinc-900/50 border-zinc-800 text-zinc-100 focus:border-indigo-500/60'
-                                  : 'bg-white border-zinc-200 text-zinc-900 focus:border-indigo-500 shadow-xs'
-                              }`}
-                            />
-                          );
-                        }
-
-                        return (
-                          <div className="flex flex-col space-y-4 w-full flex-1">
-                            {segments.map((seg, idx) => {
-                              if (seg.type === 'ink' && seg.blockId) {
-                                return (
-                                  <InlineInkBlock
-                                    key={seg.blockId}
-                                    noteId={currentNote.id}
-                                    blockId={seg.blockId}
-                                    data={inkBlocks[seg.blockId]}
-                                    onChange={handleInkBlockChange}
-                                    onDelete={handleDeleteInkBlock}
-                                  />
-                                );
-                              }
-
-                              return (
-                                <textarea
-                                  key={`text-split-${idx}`}
-                                  value={seg.text || ''}
-                                  ref={idx === 0 ? textareaRef : undefined}
-                                  onPaste={handleTextareaPaste}
-                                  onFocus={(e) => {
-                                    textareaRef.current = e.currentTarget;
-                                  }}
-                                  onChange={(e) => {
-                                    const newText = e.target.value;
-                                    const updatedSegments = [...segments];
-                                    updatedSegments[idx] = { ...updatedSegments[idx], text: newText };
-                                    const reconstructed = updatedSegments
-                                      .map((s) => (s.type === 'ink' ? `\n\n@@ink:${s.blockId}@@\n\n` : s.text || ''))
-                                      .join('');
-                                    setContent(reconstructed);
-                                    triggerAutoSave(title, reconstructed, category, folderId, projectId, tagsInput, isPinned, attachments);
-                                    checkMathContext(reconstructed, seg.startOffset + e.target.selectionStart);
-                                  }}
-                                  onKeyDown={handleTextareaKeyDown}
-                                  onKeyUp={(e) => checkMathContext(content, seg.startOffset + e.currentTarget.selectionStart)}
-                                  onClick={(e) => checkMathContext(content, seg.startOffset + e.currentTarget.selectionStart)}
-                                  onSelect={(e) => checkMathContext(content, seg.startOffset + e.currentTarget.selectionStart)}
-                                  placeholder="Tapez vos formules en Markdown ou LaTeX..."
-                                  rows={Math.max(3, (seg.text || '').split('\n').length + 1)}
-                                  className={`w-full p-4 rounded-2xl border text-sm leading-relaxed resize-y focus:outline-none transition-all font-mono ${
-                                    theme === 'dark'
-                                      ? 'bg-zinc-900/50 border-zinc-800 text-zinc-100 focus:border-indigo-500/60'
-                                      : 'bg-white border-zinc-200 text-zinc-900 focus:border-indigo-500 shadow-xs'
-                                  }`}
-                                />
-                              );
-                            })}
-                          </div>
-                        );
-                      })()}
-                    </div>
-
-                    <div className="flex flex-col h-full">
-                      <div className="text-[11px] font-semibold text-purple-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3" />
-                        Rendu Présentation & LaTeX
-                      </div>
-                      <div
-                        className={`w-full flex-1 min-h-[460px] p-6 rounded-2xl border overflow-y-auto transition-all ${
-                          theme === 'dark'
-                            ? 'bg-zinc-950/80 border-zinc-800'
-                            : 'bg-white border-zinc-200 shadow-xs'
-                        }`}
-                      >
-                        <LatexRenderer
-                          content={content}
-                          attachments={attachments}
-                          onImageClick={async (att) => {
-                            let targetAtt = att;
-                            if (!targetAtt.dataUrl) {
-                              const url = await ensureAttachmentDataUrl(att);
-                              if (url) targetAtt = { ...att, dataUrl: url };
-                            }
-                            setPreviewImageModal(targetAtt);
-                          }}
-                          onToggleCheckbox={handleToggleCheckbox}
-                          renderInkBlock={(blockId) => (
-                            <InlineInkBlock
-                              noteId={currentNote.id}
-                              blockId={blockId}
-                              data={inkBlocks[blockId]}
-                              readOnly
-                            />
-                          )}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {viewMode === 'preview' && (
-                  <div
-                    className={`p-6 md:p-10 rounded-2xl border shadow-sm transition-all min-h-[480px] ${
-                      theme === 'dark'
-                        ? 'bg-zinc-950/70 border-zinc-800/80 shadow-black/20'
-                        : 'bg-white border-zinc-200 shadow-sm'
-                    }`}
-                  >
-                    <div className="pb-4 mb-6 border-b border-inherit">
-                      <h1 className="text-3xl font-extrabold tracking-tight mb-2">
-                        {title || 'Sans titre'}
-                      </h1>
-                      <div className="flex items-center gap-3 text-xs text-zinc-500 flex-wrap">
-                        <span className="capitalize px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-medium">
-                          {category}
-                        </span>
-                        {(() => {
-                          const noteFol = folders.find((f) => f.id === folderId);
-                          if (!noteFol) return null;
-                          return (
-                            <span
-                              className="px-2 py-0.5 rounded font-medium flex items-center gap-1"
-                              style={{
-                                backgroundColor: `${noteFol.color || '#6366f1'}20`,
-                                color: noteFol.color || '#6366f1',
-                              }}
-                            >
-                              📁 {noteFol.name}
-                            </span>
-                          );
-                        })()}
-                        <span>
-                          Dernière mise à jour :{' '}
-                          {new Date(currentNote.updatedAt).toLocaleDateString('fr-FR', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                    <LatexRenderer
-                      content={content}
-                      attachments={attachments}
-                      onImageClick={async (att) => {
-                        let targetAtt = att;
-                        if (!targetAtt.dataUrl) {
-                          const url = await ensureAttachmentDataUrl(att);
-                          if (url) targetAtt = { ...att, dataUrl: url };
-                        }
-                        setPreviewImageModal(targetAtt);
-                      }}
-                      onToggleCheckbox={handleToggleCheckbox}
-                      renderInkBlock={(blockId) => (
-                        <InlineInkBlock
-                          noteId={currentNote.id}
-                          blockId={blockId}
-                          data={inkBlocks[blockId]}
-                          onChange={handleInkBlockChange}
-                          onDelete={handleDeleteInkBlock}
-                        />
-                      )}
-                    />
-                  </div>
-                )}
-
-                {viewMode === 'ink' && (
-                  <div className="w-full h-full min-h-[620px] flex flex-col">
-                    <InkNoteEditor
-                      key={currentNote.id}
-                      note={currentNote}
-                      onSaveInk={handleSaveInk}
-                      className="w-full flex-1"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Compteur de mots & Temps de lecture (si activé dans les paramètres) */}
-              {settings.showWordCount && viewMode !== 'ink' && (
-                <div
-                  className={`mt-4 px-4 py-2.5 rounded-xl border flex items-center justify-between text-xs font-mono transition-colors ${
-                    theme === 'dark'
-                      ? 'bg-zinc-900/50 border-zinc-800 text-zinc-400'
-                      : 'bg-zinc-100/80 border-zinc-200 text-zinc-600'
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span>
-                      <strong className="text-zinc-200">{noteMetrics.words}</strong> mots
-                    </span>
-                    <span>
-                      <strong className="text-zinc-200">{noteMetrics.chars}</strong> caractères
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-zinc-400">
-                    <Clock className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Lecture ~{noteMetrics.readTimeMinutes} min</span>
-                  </div>
-                </div>
-              )}
-
-              {/* Infobulle d'aperçu KaTeX en direct quand le curseur est dans une formule */}
-              {activeMathContext && viewMode !== 'preview' && viewMode !== 'ink' && (
-                <LatexLivePreview
-                  math={activeMathContext.math}
-                  displayMode={activeMathContext.displayMode}
-                  onClose={() => setActiveMathContext(null)}
+                  initialContent={currentNote.content || ''}
+                  initialRichContent={
+                    docsOverride?.noteId === currentNote.id ? docsOverride.html : currentNote.richContent
+                  }
+                  onContentChange={({ html, markdown }) => {
+                    richContentRef.current = html;
+                    setContent(markdown);
+                    triggerAutoSave(title, markdown, category, folderId, projectId, tagsInput, isPinned, attachments);
+                  }}
+                  onRequestImageUpload={() => imageInputRef.current?.click()}
+                  onRegisterInsertImage={(fn) => {
+                    insertImageIntoDocsRef.current = fn;
+                  }}
                 />
               )}
             </div>
-
-            {/* Barre de Formatage Flottante Contextuelle (Style Notion / Bear / Craft) */}
-            {viewMode !== 'preview' && viewMode !== 'ink' && (
-              <div className="pointer-events-none absolute bottom-5 inset-x-0 flex justify-center z-30 select-none">
-                <div
-                  className={`pointer-events-auto flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-2xl shadow-2xl backdrop-blur-xl border transition-all animate-in slide-in-from-bottom-3 duration-200 ${
-                    theme === 'dark'
-                      ? 'bg-zinc-900/90 border-zinc-700/70 text-zinc-200 shadow-black/60'
-                      : 'bg-white/95 border-zinc-300 text-zinc-800 shadow-indigo-900/15'
-                  }`}
-                >
-                  {/* Titres H1 & H2 */}
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('# ')}
-                    className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Grand Titre H1 (# )"
-                  >
-                    <Heading1 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('## ')}
-                    className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Titre de Section H2 (## )"
-                  >
-                    <Heading2 className="w-3.5 h-3.5" />
-                  </button>
-
-                  <div className={`w-px h-4 mx-0.5 ${theme === 'dark' ? 'bg-zinc-700/60' : 'bg-zinc-300'}`} />
-
-                  {/* Styles de texte */}
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('**', '**')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Gras (**texte**)"
-                  >
-                    <Bold className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('*', '*')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Italique (*texte*)"
-                  >
-                    <Italic className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('<u>', '</u>')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Souligné (<u>texte</u>)"
-                  >
-                    <Underline className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('~~', '~~')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Barré (~~texte~~)"
-                  >
-                    <Strikethrough className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('==', '==')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer text-amber-400 hover:text-amber-300 ${
-                      theme === 'dark' ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
-                    }`}
-                    title="Surligner (==texte==)"
-                  >
-                    <Highlighter className="w-3.5 h-3.5" />
-                  </button>
-
-                  <div className={`w-px h-4 mx-0.5 ${theme === 'dark' ? 'bg-zinc-700/60' : 'bg-zinc-300'}`} />
-
-                  {/* Listes & Éléments structurés */}
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('- [ ] ')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Case à cocher (- [ ])"
-                  >
-                    <CheckSquare className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('- ')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Liste à puces (- )"
-                  >
-                    <List className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('1. ')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Liste numérotée (1. )"
-                  >
-                    <ListOrdered className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('> ')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Citation (> )"
-                  >
-                    <Quote className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('```\n', '\n```')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Bloc de code (```)"
-                  >
-                    <Code2 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('\n\n---\n\n')}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark' ? 'hover:bg-zinc-800 text-zinc-300 hover:text-white' : 'hover:bg-zinc-100 text-zinc-700'
-                    }`}
-                    title="Ligne de séparation (---)"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-
-                  <div className={`w-px h-4 mx-0.5 ${theme === 'dark' ? 'bg-zinc-700/60' : 'bg-zinc-300'}`} />
-
-                  {/* Math rapide */}
-                  <button
-                    type="button"
-                    onClick={() => insertSyntax('$', '$')}
-                    className="p-1.5 rounded-lg hover:bg-purple-500/20 text-purple-400 font-serif font-bold text-xs transition-colors cursor-pointer"
-                    title="Formule mathématique rapide ($...$)"
-                  >
-                    ∑
-                  </button>
-
-                  {/* Emplacement manuscrit direct */}
-                  {currentNote.format !== 'ink' && (
-                    <button
-                      type="button"
-                      onClick={handleAddInkPlacement}
-                      className="p-1.5 rounded-lg hover:bg-purple-500/20 text-purple-400 transition-colors cursor-pointer"
-                      title="Ajouter un bloc stylet manuscrit dans la note"
-                    >
-                      <PenTool className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
-                  {/* Insérer Image dans le texte */}
-                  <button
-                    type="button"
-                    onClick={() => imageInputRef.current?.click()}
-                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                      theme === 'dark'
-                        ? 'hover:bg-indigo-500/20 text-indigo-400'
-                        : 'hover:bg-indigo-100 text-indigo-600'
-                    }`}
-                    title="Insérer une image dans la note (ou collez avec Ctrl+V)"
-                  >
-                    <ImageIcon className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         ) : (
           <NotesLibraryView
@@ -3038,6 +1941,7 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
             currentFolderId={isRealFolderId(selectedFolderFilter) ? selectedFolderFilter : null}
             onChangeFolder={(id) => setSelectedFolderFilter(id)}
             onOpenNote={(id) => setSelectedNoteId(id)}
+            onQuickCreateTextNote={handleQuickCreateTextNote}
             onOpenCreateNote={() => setIsCreateNoteModalOpen(true)}
             onOpenCreateFolder={(parentId) => handleOpenCreateFolderModal(parentId)}
             onEditFolder={(folder) => handleOpenEditFolderModal(folder)}

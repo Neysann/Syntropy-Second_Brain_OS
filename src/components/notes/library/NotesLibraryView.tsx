@@ -1,25 +1,29 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   Plus,
   Search,
+  Folder,
   FolderPlus,
+  FileText,
+  PenTool,
   LayoutGrid,
   List,
+  MoreVertical,
   Pin,
-  PenTool,
-  FileText,
-  Tag,
-  X,
+  FolderInput,
+  Trash2,
+  Pencil,
   ChevronRight,
-  Home,
-  ArrowUpDown,
+  ChevronDown,
+  ChevronLeft,
+  Check,
+  X,
   UploadCloud,
   LayoutTemplate,
   FileCode,
-  Folder,
+  ArrowUpDown,
 } from 'lucide-react';
 import type { Note, NoteFolder } from '@/types';
 import { useTheme } from '@/context/ThemeContext';
@@ -27,12 +31,14 @@ import {
   LibrarySmartFilter,
   LibraryViewMode,
   NoteSortOption,
+  buildFolderTree,
+  flattenFolderTree,
+  formatRelativeDate,
   getFolderDescendantIds,
   getFolderPath,
   sortNotes,
+  stripMarkdownPreview,
 } from '@/lib/notes/folderUtils';
-import FolderCard from './FolderCard';
-import NoteCard from './NoteCard';
 
 interface NotesLibraryViewProps {
   notes: Note[];
@@ -40,6 +46,7 @@ interface NotesLibraryViewProps {
   currentFolderId: string | null;
   onChangeFolder: (folderId: string | null) => void;
   onOpenNote: (noteId: string) => void;
+  onQuickCreateTextNote: () => void;
   onOpenCreateNote: () => void;
   onOpenCreateFolder: (parentId: string | null) => void;
   onEditFolder: (folder: NoteFolder) => void;
@@ -58,6 +65,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
   currentFolderId,
   onChangeFolder,
   onOpenNote,
+  onQuickCreateTextNote,
   onOpenCreateNote,
   onOpenCreateFolder,
   onEditFolder,
@@ -74,715 +82,826 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
 
   const [searchQuery, setSearchQuery] = useState('');
   const [smartFilter, setSmartFilter] = useState<LibrarySmartFilter>('all');
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<NoteSortOption>('pinned_first');
-  const [viewMode, setViewMode] = useState<LibraryViewMode>('grid');
+  const [viewMode, setViewMode] = useState<LibraryViewMode>('list');
   const [isDraggingExternalFile, setIsDraggingExternalFile] = useState(false);
-  const [dragOverCrumbId, setDragOverCrumbId] = useState<string | null>(null);
+  const [dragOverTargetId, setDragOverTargetId] = useState<string | null>(null);
 
-  const isSearchingOrSpecialFilter =
-    searchQuery.trim().length > 0 || smartFilter !== 'all' || selectedTag !== null;
+  const [createMenuOpen, setCreateMenuOpen] = useState(false);
+  const createMenuRef = useRef<HTMLDivElement>(null);
+
+  const [openFolderMenuId, setOpenFolderMenuId] = useState<string | null>(null);
+  const [openNoteMenuId, setOpenNoteMenuId] = useState<string | null>(null);
+  const [moveSubmenuNoteId, setMoveSubmenuNoteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (createMenuRef.current && !createMenuRef.current.contains(e.target as Node)) {
+        setCreateMenuOpen(false);
+      }
+      const target = e.target as HTMLElement;
+      if (!target.closest('[data-menu-root]')) {
+        setOpenFolderMenuId(null);
+        setOpenNoteMenuId(null);
+        setMoveSubmenuNoteId(null);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  const folderIdSet = useMemo(() => new Set(folders.map((f) => f.id)), [folders]);
+  const flattenedFolders = useMemo(() => flattenFolderTree(buildFolderTree(folders)), [folders]);
+  const isFiltering = searchQuery.trim().length > 0 || smartFilter !== 'all';
 
   const folderPath = useMemo(
     () => (currentFolderId ? getFolderPath(currentFolderId, folders) : []),
     [currentFolderId, folders]
   );
 
-  const folderIdSet = useMemo(() => new Set(folders.map((f) => f.id)), [folders]);
-
-  // Compteurs globaux
-  const pinnedCount = useMemo(() => notes.filter((n) => n.isPinned).length, [notes]);
-  const inkCount = useMemo(() => notes.filter((n) => n.format === 'ink').length, [notes]);
-  const unassignedCount = useMemo(
-    () => notes.filter((n) => !n.folderId || !folderIdSet.has(n.folderId)).length,
-    [notes, folderIdSet]
-  );
-
-  const allTags = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const n of notes) {
-      for (const t of n.tags || []) {
-        counts.set(t, (counts.get(t) || 0) + 1);
-      }
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .map(([tag]) => tag);
-  }, [notes]);
-
-  // Dossiers affichés au niveau courant
   const visibleFolders = useMemo(() => {
-    if (isSearchingOrSpecialFilter) return [];
+    if (isFiltering) return [];
     return folders
       .filter((f) => (currentFolderId ? f.parentId === currentFolderId : !f.parentId))
       .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
-  }, [folders, currentFolderId, isSearchingOrSpecialFilter]);
+  }, [folders, currentFolderId, isFiltering]);
 
-  // Comptage récursif des notes / sous-dossiers par dossier
-  const folderStats = useMemo(() => {
-    const map = new Map<string, { noteCount: number; subfolderCount: number }>();
+  const folderCounts = useMemo(() => {
+    const map = new Map<string, number>();
     for (const f of folders) {
       const descendants = getFolderDescendantIds(f.id, folders);
-      const noteCount = notes.filter((n) => n.folderId && descendants.has(n.folderId)).length;
-      const subfolderCount = folders.filter((sf) => sf.parentId === f.id).length;
-      map.set(f.id, { noteCount, subfolderCount });
+      map.set(f.id, notes.filter((n) => n.folderId && descendants.has(n.folderId)).length);
     }
     return map;
   }, [folders, notes]);
 
-  // Notes affichées
   const visibleNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-
     const filtered = notes.filter((note) => {
-      // Filtres rapides globaux
       if (smartFilter === 'pinned' && !note.isPinned) return false;
       if (smartFilter === 'ink' && note.format !== 'ink') return false;
       if (smartFilter === 'unassigned' && note.folderId && folderIdSet.has(note.folderId)) return false;
 
-      // Filtrage par dossier courant quand on navigue normalement
-      if (!isSearchingOrSpecialFilter) {
-        if (currentFolderId) {
-          if (note.folderId !== currentFolderId) return false;
-        } else {
-          // À la racine, montrer les notes sans dossier (ou dont le dossier n'existe plus)
-          if (folders.length > 0 && note.folderId && folderIdSet.has(note.folderId)) return false;
-        }
-      } else if (currentFolderId && smartFilter === 'all' && !q && !selectedTag) {
-        const descendants = getFolderDescendantIds(currentFolderId, folders);
-        if (!note.folderId || !descendants.has(note.folderId)) return false;
+      if (!isFiltering && currentFolderId) {
+        if (note.folderId !== currentFolderId) return false;
       }
-
-      if (selectedTag && !note.tags?.includes(selectedTag)) return false;
 
       if (q) {
         const matchTitle = (note.title || '').toLowerCase().includes(q);
         const matchContent = (note.content || '').toLowerCase().includes(q);
-        const matchTag = note.tags?.some((t) => t.toLowerCase().includes(q));
-        const matchAtt = note.attachments?.some((a) => a.name.toLowerCase().includes(q));
         const matchFolder =
           note.folderId &&
-          folders
-            .find((f) => f.id === note.folderId)
-            ?.name.toLowerCase()
-            .includes(q);
-        if (!matchTitle && !matchContent && !matchTag && !matchAtt && !matchFolder) return false;
+          folders.find((f) => f.id === note.folderId)?.name.toLowerCase().includes(q);
+        if (!matchTitle && !matchContent && !matchFolder) return false;
       }
-
       return true;
     });
-
     return sortNotes(filtered, sortBy);
-  }, [
-    notes,
-    folders,
-    currentFolderId,
-    smartFilter,
-    selectedTag,
-    searchQuery,
-    sortBy,
-    isSearchingOrSpecialFilter,
-  ]);
+  }, [notes, folders, folderIdSet, currentFolderId, smartFilter, searchQuery, sortBy, isFiltering]);
 
-  // Notes récentes globales affichées à la racine uniquement pour accès instantané
-  const recentNotesAtRoot = useMemo(() => {
-    if (currentFolderId || isSearchingOrSpecialFilter || folders.length === 0) return [];
-    return sortNotes(notes, 'updated_desc').slice(0, 6);
-  }, [notes, currentFolderId, isSearchingOrSpecialFilter, folders.length]);
-
-  const handleExternalDragOver = (e: React.DragEvent) => {
-    if (e.dataTransfer.types.includes('Files')) {
-      e.preventDefault();
-      setIsDraggingExternalFile(true);
-    }
-  };
-
-  const handleExternalDrop = (e: React.DragEvent) => {
-    setIsDraggingExternalFile(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      e.preventDefault();
-      onImportFiles(Array.from(e.dataTransfer.files));
-    }
-  };
-
-  const handleCrumbDragOver = (e: React.DragEvent, crumbKey: string) => {
-    if (e.dataTransfer.types.includes('text/syntropy-note-id')) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      setDragOverCrumbId(crumbKey);
-    }
-  };
-
-  const handleCrumbDrop = (e: React.DragEvent, targetFolderId: string | undefined) => {
+  const handleDropOnFolder = (e: React.DragEvent, targetFolderId: string | undefined) => {
     const noteId = e.dataTransfer.getData('text/syntropy-note-id');
-    setDragOverCrumbId(null);
+    setDragOverTargetId(null);
     if (noteId) {
       e.preventDefault();
+      e.stopPropagation();
       onMoveNoteToFolder(noteId, targetFolderId);
     }
   };
 
-  const currentFolder = currentFolderId ? folders.find((f) => f.id === currentFolderId) : null;
+  const renderNoteMenu = (note: Note) => {
+    const isOpen = openNoteMenuId === note.id;
+    const isMoving = moveSubmenuNoteId === note.id;
+    return (
+      <div className="relative flex-shrink-0" data-menu-root onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          onClick={() => {
+            if (isOpen) {
+              setOpenNoteMenuId(null);
+              setMoveSubmenuNoteId(null);
+            } else {
+              setOpenFolderMenuId(null);
+              setOpenNoteMenuId(note.id);
+              setMoveSubmenuNoteId(null);
+            }
+          }}
+          className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+            isDark ? 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800' : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100'
+          }`}
+          aria-label="Actions du document"
+        >
+          <MoreVertical className="w-4 h-4" />
+        </button>
+
+        {isOpen && (
+          <div
+            className={`absolute right-0 top-full mt-1 w-52 rounded-lg border shadow-xl p-1 z-50 ${
+              isDark ? 'bg-zinc-900 border-zinc-700 text-zinc-200' : 'bg-white border-zinc-200 text-zinc-800'
+            }`}
+          >
+            {!isMoving ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenNoteMenuId(null);
+                    onTogglePinNote(note);
+                  }}
+                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
+                >
+                  <Pin className="w-3.5 h-3.5 opacity-70" />
+                  <span>{note.isPinned ? 'Désépingler' : 'Épingler'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMoveSubmenuNoteId(note.id)}
+                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
+                >
+                  <FolderInput className="w-3.5 h-3.5 opacity-70" />
+                  <span>Déplacer vers…</span>
+                </button>
+                <div className={`my-1 border-t ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenNoteMenuId(null);
+                    onDeleteNote(note.id);
+                  }}
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-500 hover:bg-red-500/10 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Supprimer</span>
+                </button>
+              </>
+            ) : (
+              <div className="max-h-56 overflow-y-auto scrollbar-thin">
+                <button
+                  type="button"
+                  onClick={() => setMoveSubmenuNoteId(null)}
+                  className={`w-full flex items-center gap-1 px-2 py-1.5 rounded-md text-[11px] font-semibold mb-1 cursor-pointer opacity-70 ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Choisir un dossier</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenNoteMenuId(null);
+                    onMoveNoteToFolder(note.id, undefined);
+                  }}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
+                >
+                  <span>Sans dossier</span>
+                  {!note.folderId && <Check className="w-3.5 h-3.5" />}
+                </button>
+                {flattenedFolders.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      setOpenNoteMenuId(null);
+                      onMoveNoteToFolder(note.id, f.id);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                      isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                    }`}
+                    style={{ paddingLeft: `${10 + f.level * 12}px` }}
+                  >
+                    <span className="truncate">
+                      {f.icon ? `${f.icon} ` : ''}
+                      {f.name}
+                    </span>
+                    {note.folderId === f.id && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const tabItems: { id: LibrarySmartFilter; label: string }[] = [
+    { id: 'all', label: 'Tous' },
+    { id: 'pinned', label: 'Épinglés' },
+    { id: 'unassigned', label: 'Sans dossier' },
+    { id: 'ink', label: 'Manuscrits' },
+  ];
 
   return (
     <div
-      className="relative flex flex-col h-full w-full overflow-hidden"
-      onDragOver={handleExternalDragOver}
+      className={`relative flex flex-col h-full w-full overflow-hidden ${
+        isDark ? 'bg-[#0e0e11] text-zinc-100' : 'bg-[#f8f9fa] text-zinc-900'
+      }`}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes('Files')) {
+          e.preventDefault();
+          setIsDraggingExternalFile(true);
+        }
+      }}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) {
           setIsDraggingExternalFile(false);
         }
       }}
-      onDrop={handleExternalDrop}
+      onDrop={(e) => {
+        setIsDraggingExternalFile(false);
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          e.preventDefault();
+          onImportFiles(Array.from(e.dataTransfer.files));
+        }
+      }}
     >
-      {/* Overlay Drag & Drop externe */}
+      {/* Overlay import fichier */}
       {isDraggingExternalFile && (
         <div
-          className="absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center backdrop-blur-sm border-2 border-dashed animate-in fade-in duration-150"
-          style={{
-            borderColor: 'var(--accent-primary, #6366f1)',
-            backgroundColor: isDark ? 'rgba(9,9,11,0.82)' : 'rgba(255,255,255,0.86)',
-          }}
+          className={`absolute inset-0 z-50 flex flex-col items-center justify-center border-2 border-dashed backdrop-blur-xs ${
+            isDark ? 'bg-zinc-950/85 border-zinc-500' : 'bg-white/90 border-zinc-400'
+          }`}
         >
-          <UploadCloud
-            className="w-12 h-12 mb-3 animate-bounce"
-            style={{ color: 'var(--accent-primary, #6366f1)' }}
-          />
-          <h3 className="text-base font-bold">Déposez vos fichiers pour les importer</h3>
-          <p className={`text-xs mt-1 max-w-sm ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-            Markdown (.md), PDF, Word, Excel, PowerPoint ou images — ajoutés dans{' '}
-            <strong>{currentFolder ? currentFolder.name : 'Sans dossier'}</strong>.
-          </p>
+          <UploadCloud className="w-10 h-10 mb-2 opacity-70" />
+          <p className="text-sm font-semibold">Déposer pour importer (.md, PDF, image, Office)</p>
         </div>
       )}
 
-      {/* En-tête Bibliothèque */}
+      {/* En-tête minimaliste style Google Docs */}
       <header
-        className={`flex-shrink-0 border-b px-4 sm:px-6 lg:px-8 py-4 space-y-3.5 ${
-          isDark
-            ? 'glass-surface border-zinc-800/80'
-            : 'glass-surface border-zinc-200'
+        className={`flex-shrink-0 border-b px-4 sm:px-8 h-16 flex items-center justify-between gap-4 ${
+          isDark ? 'bg-[#121216] border-zinc-800/80' : 'bg-white border-zinc-200'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Titre & compteur */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border"
-              style={{
-                backgroundColor: 'var(--accent-subtle, rgba(99,102,241,0.12))',
-                borderColor: 'color-mix(in srgb, var(--accent-primary, #6366f1) 30%, transparent)',
-                color: 'var(--accent-text, #818cf8)',
-              }}
-            >
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate">
-                  {currentFolder ? (
-                    <span className="flex items-center gap-2 truncate">
-                      {currentFolder.icon && <span>{currentFolder.icon}</span>}
-                      <span className="truncate">{currentFolder.name}</span>
-                    </span>
-                  ) : (
-                    'Notes'
-                  )}
-                </h1>
-                <span
-                  className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full ${
-                    isDark ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-600'
-                  }`}
-                >
-                  {notes.length}
-                </span>
-              </div>
-              <p className={`text-xs truncate ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {currentFolder
-                  ? `${folderStats.get(currentFolder.id)?.noteCount || 0} note(s) dans ce dossier`
-                  : `${folders.length} dossier(s) • Texte Markdown/LaTeX & Manuscrit au stylet`}
-              </p>
-            </div>
-          </div>
-
-          {/* Actions principales */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              onClick={onOpenTemplates}
-              className={`hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                isDark
-                  ? 'border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:bg-zinc-800 hover:text-white'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
-              }`}
-              title="Modèles de notes"
-            >
-              <LayoutTemplate className="w-3.5 h-3.5 text-[var(--accent-text,#818cf8)]" />
-              <span>Modèles</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenCreateFolder(currentFolderId)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                isDark
-                  ? 'border-zinc-800 bg-zinc-900/60 text-zinc-200 hover:bg-zinc-800'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
-              }`}
-              title="Créer un dossier"
-            >
-              <FolderPlus className="w-3.5 h-3.5" style={{ color: 'var(--accent-text, #818cf8)' }} />
-              <span className="hidden xs:inline">Dossier</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenCreateNote}
-              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
-              style={{ backgroundColor: 'var(--accent-primary, #6366f1)' }}
-            >
-              <Plus className="w-4 h-4" />
-              <span>Nouvelle note</span>
-            </button>
-          </div>
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="text-lg font-semibold tracking-tight flex-shrink-0">Notes</h1>
+          <span className={`text-xs hidden sm:inline ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
+            {notes.length} document{notes.length > 1 ? 's' : ''}
+          </span>
         </div>
 
-        {/* Barre recherche + filtres rapides + tri + vue */}
-        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
-          {/* Recherche */}
-          <div
-            className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs flex-1 max-w-md transition-colors ${
+        {/* Barre de recherche centrale sobre */}
+        <div
+          className={`flex-1 max-w-md flex items-center gap-2 px-3.5 py-2 rounded-full text-sm transition-colors ${
+            isDark
+              ? 'bg-zinc-900 text-zinc-100 focus-within:ring-1 focus-within:ring-zinc-600'
+              : 'bg-[#f1f3f4] text-zinc-900 focus-within:bg-white focus-within:ring-1 focus-within:ring-zinc-300'
+          }`}
+        >
+          <Search className="w-4 h-4 opacity-50 flex-shrink-0" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Rechercher dans vos notes"
+            className="w-full bg-transparent outline-none text-xs sm:text-sm placeholder:opacity-55"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="opacity-50 hover:opacity-100 cursor-pointer"
+              aria-label="Effacer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Actions droites */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => onOpenCreateFolder(currentFolderId)}
+            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
               isDark
-                ? 'bg-zinc-950/60 border-zinc-800 focus-within:border-[var(--accent-primary,#6366f1)]'
-                : 'bg-white border-zinc-200 focus-within:border-[var(--accent-primary,#6366f1)]'
+                ? 'border-zinc-800 text-zinc-300 hover:bg-zinc-800'
+                : 'border-zinc-200 text-zinc-700 hover:bg-zinc-100'
             }`}
           >
-            <Search className={`w-4 h-4 flex-shrink-0 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher par titre, contenu, tag, dossier…"
-              className={`w-full bg-transparent outline-none ${
-                isDark ? 'text-zinc-100 placeholder:text-zinc-500' : 'text-zinc-900 placeholder:text-zinc-400'
-              }`}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="text-zinc-400 hover:text-zinc-200 cursor-pointer"
-                aria-label="Effacer la recherche"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+            <FolderPlus className="w-3.5 h-3.5" />
+            <span>Dossier</span>
+          </button>
 
-          <div className="flex items-center justify-between gap-2 flex-1 min-w-0 flex-wrap sm:flex-nowrap">
-            {/* Vues rapides */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-              {(
-                [
-                  { id: 'all', label: 'Toutes', icon: BookOpen, count: notes.length },
-                  { id: 'pinned', label: 'Épinglées', icon: Pin, count: pinnedCount },
-                  { id: 'ink', label: 'Manuscrites', icon: PenTool, count: inkCount },
-                  { id: 'unassigned', label: 'Sans dossier', icon: FileText, count: unassignedCount },
-                ] as { id: LibrarySmartFilter; label: string; icon: React.ElementType; count: number }[]
-              ).map((item) => {
-                const Icon = item.icon;
-                const active = smartFilter === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setSmartFilter(item.id);
-                      if (item.id !== 'all') setSelectedTag(null);
-                    }}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border transition-colors cursor-pointer ${
-                      active
-                        ? 'text-white border-transparent'
-                        : isDark
-                        ? 'bg-zinc-900/50 border-zinc-800 text-zinc-300 hover:bg-zinc-800'
-                        : 'bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-100'
-                    }`}
-                    style={
-                      active
-                        ? { backgroundColor: 'var(--accent-primary, #6366f1)' }
-                        : undefined
-                    }
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                    <span className={`text-[10px] font-mono ${active ? 'opacity-90' : 'opacity-50'}`}>
-                      {item.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Tri + Grille/Liste */}
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <div
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs ${
-                  isDark
-                    ? 'bg-zinc-900/60 border-zinc-800 text-zinc-300'
-                    : 'bg-white border-zinc-200 text-zinc-700'
-                }`}
-              >
-                <ArrowUpDown className="w-3.5 h-3.5 opacity-60 flex-shrink-0" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as NoteSortOption)}
-                  className={`bg-transparent outline-none cursor-pointer text-xs font-medium ${
-                    isDark ? 'text-zinc-200' : 'text-zinc-700'
-                  }`}
-                  aria-label="Trier les notes"
-                >
-                  <option value="pinned_first" className={isDark ? 'bg-zinc-900' : 'bg-white'}>
-                    Épinglées d&apos;abord
-                  </option>
-                  <option value="updated_desc" className={isDark ? 'bg-zinc-900' : 'bg-white'}>
-                    Modifiées récemment
-                  </option>
-                  <option value="created_desc" className={isDark ? 'bg-zinc-900' : 'bg-white'}>
-                    Créées récemment
-                  </option>
-                  <option value="title_asc" className={isDark ? 'bg-zinc-900' : 'bg-white'}>
-                    Titre (A–Z)
-                  </option>
-                </select>
-              </div>
-
-              <div
-                className={`flex items-center p-0.5 rounded-xl border ${
-                  isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-100 border-zinc-200'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    viewMode === 'grid'
-                      ? isDark
-                        ? 'bg-zinc-700 text-white'
-                        : 'bg-white text-zinc-900 shadow-xs'
-                      : isDark
-                      ? 'text-zinc-400 hover:text-zinc-200'
-                      : 'text-zinc-500 hover:text-zinc-800'
-                  }`}
-                  title="Vue grille"
-                  aria-label="Vue grille"
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    viewMode === 'list'
-                      ? isDark
-                        ? 'bg-zinc-700 text-white'
-                        : 'bg-white text-zinc-900 shadow-xs'
-                      : isDark
-                      ? 'text-zinc-400 hover:text-zinc-200'
-                      : 'text-zinc-500 hover:text-zinc-800'
-                  }`}
-                  title="Vue liste"
-                  aria-label="Vue liste"
-                >
-                  <List className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Tags */}
-        {allTags.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-            <Tag className={`w-3.5 h-3.5 flex-shrink-0 mr-0.5 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`} />
-            {allTags.slice(0, 14).map((tag) => {
-              const active = selectedTag === tag;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setSelectedTag(active ? null : tag)}
-                  className={`px-2 py-0.5 rounded-lg text-[11px] font-medium whitespace-nowrap border transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.14))] text-[var(--accent-text,#818cf8)]'
-                      : isDark
-                      ? 'border-zinc-800 bg-zinc-900/40 text-zinc-400 hover:text-zinc-200'
-                      : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:text-zinc-900'
-                  }`}
-                >
-                  #{tag}
-                </button>
-              );
-            })}
-            {selectedTag && (
-              <button
-                type="button"
-                onClick={() => setSelectedTag(null)}
-                className="text-[11px] text-[var(--accent-text,#818cf8)] hover:underline whitespace-nowrap ml-1 cursor-pointer"
-              >
-                Effacer
-              </button>
-            )}
-          </div>
-        )}
-      </header>
-
-      {/* Contenu principal scrollable */}
-      <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 space-y-7 scrollbar-thin">
-        {/* Fil d'Ariane interactif (cibles de glisser-déposer pour remonter une note) */}
-        {folderPath.length > 0 && !isSearchingOrSpecialFilter && (
-          <nav
-            aria-label="Fil d'Ariane des dossiers"
-            className="flex items-center gap-1.5 flex-wrap text-xs"
-          >
+          {/* Split button : clic direct = document vierge instantané */}
+          <div className="relative flex items-center" ref={createMenuRef}>
             <button
               type="button"
-              onClick={() => onChangeFolder(null)}
-              onDragOver={(e) => handleCrumbDragOver(e, '__root__')}
-              onDragLeave={() => setDragOverCrumbId(null)}
-              onDrop={(e) => handleCrumbDrop(e, undefined)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition-colors cursor-pointer ${
-                dragOverCrumbId === '__root__'
-                  ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.15))]'
-                  : isDark
-                  ? 'border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:bg-zinc-800'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100'
-              }`}
+              onClick={onQuickCreateTextNote}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-l-lg text-xs font-semibold text-white cursor-pointer transition-opacity hover:opacity-92"
+              style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
             >
-              <Home className="w-3.5 h-3.5" />
-              <span>Bibliothèque</span>
+              <Plus className="w-4 h-4" />
+              <span className="hidden xs:inline">Nouveau</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCreateMenuOpen((o) => !o)}
+              className="px-2 py-2 rounded-r-lg border-l border-white/20 text-white cursor-pointer transition-opacity hover:opacity-92"
+              style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
+              aria-label="Autres options de création"
+            >
+              <ChevronDown className="w-4 h-4" />
             </button>
 
-            {folderPath.map((f, idx) => {
-              const isLast = idx === folderPath.length - 1;
-              return (
-                <React.Fragment key={f.id}>
-                  <ChevronRight className={`w-3.5 h-3.5 ${isDark ? 'text-zinc-600' : 'text-zinc-400'}`} />
-                  <button
-                    type="button"
-                    onClick={() => onChangeFolder(f.id)}
-                    onDragOver={(e) => handleCrumbDragOver(e, f.id)}
-                    onDragLeave={() => setDragOverCrumbId(null)}
-                    onDrop={(e) => handleCrumbDrop(e, f.id)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition-colors cursor-pointer ${
-                      dragOverCrumbId === f.id
-                        ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.15))]'
-                        : isLast
-                        ? isDark
-                          ? 'border-zinc-700 bg-zinc-800/80 text-white font-semibold'
-                          : 'border-zinc-300 bg-zinc-100 text-zinc-900 font-semibold'
-                        : isDark
-                        ? 'border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:bg-zinc-800'
-                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100'
-                    }`}
-                  >
-                    {f.icon ? (
-                      <span>{f.icon}</span>
-                    ) : (
-                      <Folder className="w-3.5 h-3.5" style={{ color: f.color || '#6366f1' }} />
-                    )}
-                    <span className="max-w-[160px] truncate">{f.name}</span>
-                  </button>
-                </React.Fragment>
-              );
-            })}
-          </nav>
-        )}
-
-        {/* Section Dossiers */}
-        {visibleFolders.length > 0 && (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {currentFolder ? 'Sous-dossiers' : 'Dossiers'} ({visibleFolders.length})
-              </h2>
-              <span className={`hidden sm:inline text-[11px] ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                Glissez une note sur un dossier pour la déplacer
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {visibleFolders.map((folder) => {
-                const st = folderStats.get(folder.id) || { noteCount: 0, subfolderCount: 0 };
-                return (
-                  <FolderCard
-                    key={folder.id}
-                    folder={folder}
-                    noteCount={st.noteCount}
-                    subfolderCount={st.subfolderCount}
-                    onOpen={(id) => {
-                      setSmartFilter('all');
-                      setSelectedTag(null);
-                      onChangeFolder(id);
-                    }}
-                    onEdit={onEditFolder}
-                    onCreateSubfolder={(parentId) => onOpenCreateFolder(parentId)}
-                    onDelete={onDeleteFolder}
-                    onDropNote={(noteId, targetFolderId) => onMoveNoteToFolder(noteId, targetFolderId)}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* Section Notes récentes (uniquement à la racine avec dossiers) */}
-        {recentNotesAtRoot.length > 0 && (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                Récemment modifiées
-              </h2>
-            </div>
-            <div
-              className={
-                viewMode === 'grid'
-                  ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5'
-                  : 'space-y-2'
-              }
-            >
-              {recentNotesAtRoot.map((note) => (
-                <NoteCard
-                  key={`recent-${note.id}`}
-                  note={note}
-                  folders={folders}
-                  viewMode={viewMode}
-                  showFolderBadge
-                  onOpen={onOpenNote}
-                  onTogglePin={onTogglePinNote}
-                  onMoveToFolder={onMoveNoteToFolder}
-                  onDelete={onDeleteNote}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Section Notes du niveau courant / résultats filtrés */}
-        {(visibleNotes.length > 0 || visibleFolders.length === 0 || isSearchingOrSpecialFilter) && (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {searchQuery.trim()
-                  ? `Résultats de recherche (${visibleNotes.length})`
-                  : selectedTag
-                  ? `Notes #${selectedTag} (${visibleNotes.length})`
-                  : smartFilter === 'pinned'
-                  ? `Notes épinglées (${visibleNotes.length})`
-                  : smartFilter === 'ink'
-                  ? `Notes manuscrites (${visibleNotes.length})`
-                  : smartFilter === 'unassigned'
-                  ? `Sans dossier (${visibleNotes.length})`
-                  : currentFolder
-                  ? `Notes (${visibleNotes.length})`
-                  : folders.length > 0
-                  ? `Sans dossier (${visibleNotes.length})`
-                  : `Toutes les notes (${visibleNotes.length})`}
-              </h2>
-              {isSearchingOrSpecialFilter && (
+            {createMenuOpen && (
+              <div
+                className={`absolute right-0 top-full mt-1.5 w-52 rounded-lg border shadow-xl p-1 z-50 ${
+                  isDark ? 'bg-zinc-900 border-zinc-700 text-zinc-200' : 'bg-white border-zinc-200 text-zinc-800'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => {
-                    setSearchQuery('');
-                    setSmartFilter('all');
-                    setSelectedTag(null);
+                    setCreateMenuOpen(false);
+                    onQuickCreateTextNote();
                   }}
-                  className="text-xs font-medium text-[var(--accent-text,#818cf8)] hover:underline cursor-pointer"
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
                 >
-                  Réinitialiser les filtres
+                  <FileText className="w-4 h-4 opacity-70" />
+                  <span>Document vierge</span>
                 </button>
-              )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateMenuOpen(false);
+                    onOpenTemplates();
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
+                >
+                  <LayoutTemplate className="w-4 h-4 opacity-70" />
+                  <span>Depuis un modèle</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateMenuOpen(false);
+                    onImportMarkdownClick();
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
+                >
+                  <FileCode className="w-4 h-4 opacity-70" />
+                  <span>Importer .md</span>
+                </button>
+                <div className={`my-1 border-t ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateMenuOpen(false);
+                    onOpenCreateNote();
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+                    isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                  }`}
+                >
+                  <PenTool className="w-4 h-4 opacity-70" />
+                  <span>Note manuscrite / options…</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Contenu centré calme */}
+      <main className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 scrollbar-thin">
+        <div className="max-w-5xl mx-auto space-y-7">
+          {/* Fil d'Ariane sobre */}
+          {folderPath.length > 0 && !isFiltering && (
+            <nav className="flex items-center gap-1 text-sm">
+              <button
+                type="button"
+                onClick={() => onChangeFolder(null)}
+                onDragOver={(e) => {
+                  if (e.dataTransfer.types.includes('text/syntropy-note-id')) {
+                    e.preventDefault();
+                    setDragOverTargetId('__root__');
+                  }
+                }}
+                onDragLeave={() => setDragOverTargetId(null)}
+                onDrop={(e) => handleDropOnFolder(e, undefined)}
+                className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+                  dragOverTargetId === '__root__'
+                    ? 'bg-[var(--accent-subtle,rgba(99,102,241,0.16))]'
+                    : isDark
+                    ? 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'
+                    : 'text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900'
+                }`}
+              >
+                Notes
+              </button>
+              {folderPath.map((f, idx) => {
+                const isLast = idx === folderPath.length - 1;
+                return (
+                  <React.Fragment key={f.id}>
+                    <ChevronRight className="w-4 h-4 opacity-40" />
+                    <button
+                      type="button"
+                      onClick={() => onChangeFolder(f.id)}
+                      onDragOver={(e) => {
+                        if (e.dataTransfer.types.includes('text/syntropy-note-id')) {
+                          e.preventDefault();
+                          setDragOverTargetId(f.id);
+                        }
+                      }}
+                      onDragLeave={() => setDragOverTargetId(null)}
+                      onDrop={(e) => handleDropOnFolder(e, f.id)}
+                      className={`px-2 py-1 rounded-md cursor-pointer transition-colors truncate max-w-[200px] ${
+                        dragOverTargetId === f.id
+                          ? 'bg-[var(--accent-subtle,rgba(99,102,241,0.16))]'
+                          : isLast
+                          ? 'font-semibold'
+                          : isDark
+                          ? 'text-zinc-400 hover:bg-zinc-800'
+                          : 'text-zinc-500 hover:bg-zinc-200/70'
+                      }`}
+                    >
+                      {f.icon ? `${f.icon} ` : ''}
+                      {f.name}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+            </nav>
+          )}
+
+          {/* Dossiers sobres */}
+          {visibleFolders.length > 0 && (
+            <section className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h2 className={`text-xs font-medium ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Dossiers
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => onOpenCreateFolder(currentFolderId)}
+                  className={`sm:hidden text-xs font-medium opacity-70 hover:opacity-100 cursor-pointer`}
+                >
+                  + Nouveau dossier
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                {visibleFolders.map((folder) => {
+                  const isOver = dragOverTargetId === folder.id;
+                  const count = folderCounts.get(folder.id) || 0;
+                  return (
+                    <div
+                      key={folder.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => {
+                        setSmartFilter('all');
+                        onChangeFolder(folder.id);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSmartFilter('all');
+                          onChangeFolder(folder.id);
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        if (e.dataTransfer.types.includes('text/syntropy-note-id')) {
+                          e.preventDefault();
+                          setDragOverTargetId(folder.id);
+                        }
+                      }}
+                      onDragLeave={() => setDragOverTargetId(null)}
+                      onDrop={(e) => handleDropOnFolder(e, folder.id)}
+                      className={`group flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border transition-colors cursor-pointer select-none ${
+                        isOver
+                          ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.1))]'
+                          : isDark
+                          ? 'bg-[#15151a] border-zinc-800/80 hover:bg-zinc-800/70'
+                          : 'bg-white border-zinc-200 hover:bg-zinc-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {folder.icon ? (
+                          <span className="text-base flex-shrink-0">{folder.icon}</span>
+                        ) : (
+                          <Folder
+                            className="w-4 h-4 flex-shrink-0"
+                            style={{ color: folder.color || (isDark ? '#a1a1aa' : '#52525b') }}
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium truncate">{folder.name}</div>
+                          <div className={`text-[11px] ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                            {count} doc{count > 1 ? 's' : ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="relative flex-shrink-0" data-menu-root onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenNoteMenuId(null);
+                            setOpenFolderMenuId(openFolderMenuId === folder.id ? null : folder.id);
+                          }}
+                          className={`p-1 rounded-md transition-colors cursor-pointer ${
+                            isDark ? 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-700/60' : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/70'
+                          }`}
+                          aria-label={`Actions pour ${folder.name}`}
+                        >
+                          <MoreVertical className="w-3.5 h-3.5" />
+                        </button>
+                        {openFolderMenuId === folder.id && (
+                          <div
+                            className={`absolute right-0 top-full mt-1 w-44 rounded-lg border shadow-xl p-1 z-50 ${
+                              isDark ? 'bg-zinc-900 border-zinc-700 text-zinc-200' : 'bg-white border-zinc-200 text-zinc-800'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenFolderMenuId(null);
+                                onOpenCreateFolder(folder.id);
+                              }}
+                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                                isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                              }`}
+                            >
+                              <FolderPlus className="w-3.5 h-3.5 opacity-70" />
+                              <span>Sous-dossier</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenFolderMenuId(null);
+                                onEditFolder(folder);
+                              }}
+                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                                isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                              }`}
+                            >
+                              <Pencil className="w-3.5 h-3.5 opacity-70" />
+                              <span>Renommer / Icône</span>
+                            </button>
+                            <div className={`my-1 border-t ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`} />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenFolderMenuId(null);
+                                onDeleteFolder(folder);
+                              }}
+                              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-500 hover:bg-red-500/10 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Supprimer</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Barre onglets + tri + bascule Liste / Miniatures A4 */}
+          <section className="space-y-3">
+            <div
+              className={`flex items-center justify-between gap-3 border-b ${
+                isDark ? 'border-zinc-800/80' : 'border-zinc-200'
+              }`}
+            >
+              <div className="flex items-center gap-4 overflow-x-auto scrollbar-none">
+                {tabItems.map((tab) => {
+                  const active = smartFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSmartFilter(tab.id)}
+                      className={`pb-2.5 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[var(--accent-primary,#6366f1)]'
+                          : isDark
+                          ? 'border-transparent text-zinc-400 hover:text-zinc-200'
+                          : 'border-transparent text-zinc-500 hover:text-zinc-900'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2 pb-2 flex-shrink-0">
+                <div className={`hidden sm:flex items-center gap-1 text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as NoteSortOption)}
+                    className="bg-transparent outline-none cursor-pointer text-xs"
+                    aria-label="Trier"
+                  >
+                    <option value="pinned_first" className={isDark ? 'bg-zinc-900' : 'bg-white'}>Épinglés</option>
+                    <option value="updated_desc" className={isDark ? 'bg-zinc-900' : 'bg-white'}>Récents</option>
+                    <option value="created_desc" className={isDark ? 'bg-zinc-900' : 'bg-white'}>Création</option>
+                    <option value="title_asc" className={isDark ? 'bg-zinc-900' : 'bg-white'}>Titre A–Z</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    className={`p-1.5 rounded-md cursor-pointer transition-colors ${
+                      viewMode === 'list'
+                        ? isDark
+                          ? 'bg-zinc-800 text-white'
+                          : 'bg-zinc-200 text-zinc-900'
+                        : 'opacity-50 hover:opacity-100'
+                    }`}
+                    title="Vue liste"
+                  >
+                    <List className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    className={`p-1.5 rounded-md cursor-pointer transition-colors ${
+                      viewMode === 'grid'
+                        ? isDark
+                          ? 'bg-zinc-800 text-white'
+                          : 'bg-zinc-200 text-zinc-900'
+                        : 'opacity-50 hover:opacity-100'
+                    }`}
+                    title="Vue miniatures A4"
+                  >
+                    <LayoutGrid className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
             </div>
 
+            {/* État vide */}
             {visibleNotes.length === 0 ? (
+              <div className="py-16 text-center space-y-3">
+                <p className={`text-sm ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  {isFiltering ? 'Aucun document ne correspond.' : 'Aucun document ici pour le moment.'}
+                </p>
+                {!isFiltering && (
+                  <button
+                    type="button"
+                    onClick={onQuickCreateTextNote}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
+                  >
+                    <Plus className="w-4 h-4" />
+                    Créer un document
+                  </button>
+                )}
+              </div>
+            ) : viewMode === 'list' ? (
+              /* Liste tabulaire sobre style Google Drive */
               <div
-                className={`rounded-2xl border border-dashed py-14 px-6 text-center space-y-4 ${
+                className={`rounded-xl border divide-y overflow-visible ${
                   isDark
-                    ? 'border-zinc-800 bg-zinc-900/25'
-                    : 'border-zinc-300 bg-zinc-50/70'
+                    ? 'bg-[#15151a] border-zinc-800/80 divide-zinc-800/70'
+                    : 'bg-white border-zinc-200 divide-zinc-100'
                 }`}
               >
                 <div
-                  className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center border"
-                  style={{
-                    backgroundColor: 'var(--accent-subtle, rgba(99,102,241,0.1))',
-                    borderColor: 'color-mix(in srgb, var(--accent-primary, #6366f1) 25%, transparent)',
-                    color: 'var(--accent-text, #818cf8)',
-                  }}
+                  className={`hidden sm:grid grid-cols-[1fr_160px_120px_36px] gap-4 px-4 py-2 text-[11px] font-medium ${
+                    isDark ? 'text-zinc-500' : 'text-zinc-400'
+                  }`}
                 >
-                  <BookOpen className="w-6 h-6" />
+                  <span>Titre</span>
+                  <span>Dossier</span>
+                  <span className="text-right">Modifié</span>
+                  <span />
                 </div>
-                <div className="space-y-1">
-                  <h3 className="text-sm font-bold">
-                    {isSearchingOrSpecialFilter
-                      ? 'Aucune note ne correspond à votre filtre'
-                      : currentFolder
-                      ? 'Ce dossier est vide pour le moment'
-                      : 'Commencez votre bibliothèque de notes'}
-                  </h3>
-                  <p className={`text-xs max-w-sm mx-auto ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                    {isSearchingOrSpecialFilter
-                      ? 'Essayez un autre mot-clé ou réinitialisez les filtres actifs.'
-                      : 'Créez une note texte, une note manuscrite au stylet, ou importez un fichier .md / PDF / Office.'}
-                  </p>
-                </div>
-                <div className="flex items-center justify-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={onOpenCreateNote}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm cursor-pointer"
-                    style={{ backgroundColor: 'var(--accent-primary, #6366f1)' }}
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Nouvelle note</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onImportMarkdownClick}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                      isDark
-                        ? 'border-zinc-700 text-zinc-300 hover:bg-zinc-800'
-                        : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
-                    }`}
-                  >
-                    <FileCode className="w-3.5 h-3.5 text-cyan-500" />
-                    <span>Importer .md</span>
-                  </button>
-                </div>
+
+                {visibleNotes.map((note) => {
+                  const isInk = note.format === 'ink';
+                  const noteFolder = folders.find((f) => f.id === note.folderId);
+                  return (
+                    <div
+                      key={note.id}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/syntropy-note-id', note.id);
+                        e.dataTransfer.effectAllowed = 'move';
+                      }}
+                      onClick={() => onOpenNote(note.id)}
+                      className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_160px_120px_36px] items-center gap-3 sm:gap-4 px-4 py-3 cursor-pointer transition-colors ${
+                        isDark ? 'hover:bg-zinc-800/45' : 'hover:bg-zinc-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {isInk ? (
+                          <PenTool className="w-4 h-4 opacity-60 flex-shrink-0" />
+                        ) : (
+                          <FileText
+                            className="w-4 h-4 flex-shrink-0"
+                            style={{ color: isDark ? '#93c5fd' : '#2563eb' }}
+                          />
+                        )}
+                        <span className="text-sm font-medium truncate">
+                          {note.title || 'Document sans titre'}
+                        </span>
+                        {note.isPinned && (
+                          <Pin className="w-3 h-3 text-amber-400 flex-shrink-0" />
+                        )}
+                      </div>
+
+                      <div className={`hidden sm:block text-xs truncate ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                        {noteFolder ? `${noteFolder.icon ? `${noteFolder.icon} ` : ''}${noteFolder.name}` : '—'}
+                      </div>
+
+                      <div className={`hidden sm:block text-xs text-right ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                        {formatRelativeDate(note.updatedAt)}
+                      </div>
+
+                      {renderNoteMenu(note)}
+                    </div>
+                  );
+                })}
               </div>
             ) : (
-              <div
-                className={
-                  viewMode === 'grid'
-                    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5'
-                    : 'space-y-2'
-                }
-              >
-                {visibleNotes.map((note) => (
-                  <NoteCard
-                    key={note.id}
-                    note={note}
-                    folders={folders}
-                    viewMode={viewMode}
-                    showFolderBadge={isSearchingOrSpecialFilter || !currentFolderId}
-                    onOpen={onOpenNote}
-                    onTogglePin={onTogglePinNote}
-                    onMoveToFolder={onMoveNoteToFolder}
-                    onDelete={onDeleteNote}
-                  />
-                ))}
+              /* Grille de miniatures A4 style Google Docs */
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {visibleNotes.map((note) => {
+                  const isInk = note.format === 'ink';
+                  const excerpt = stripMarkdownPreview(note.content);
+                  const noteFolder = folders.find((f) => f.id === note.folderId);
+                  return (
+                    <div
+                      key={note.id}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/syntropy-note-id', note.id);
+                        e.dataTransfer.effectAllowed = 'move';
+                      }}
+                      onClick={() => onOpenNote(note.id)}
+                      className={`group rounded-lg border overflow-hidden cursor-pointer transition-all ${
+                        isDark
+                          ? 'bg-[#15151a] border-zinc-800 hover:border-zinc-600'
+                          : 'bg-white border-zinc-200 hover:border-zinc-400'
+                      }`}
+                    >
+                      {/* Miniature feuille A4 */}
+                      <div
+                        className={`h-40 p-4 border-b overflow-hidden ${
+                          isDark ? 'bg-[#18181d] border-zinc-800 text-zinc-400' : 'bg-white border-zinc-100 text-zinc-500'
+                        }`}
+                      >
+                        {isInk ? (
+                          <div className="h-full flex items-center justify-center opacity-40">
+                            <PenTool className="w-7 h-7" />
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <div className={`text-[11px] font-bold truncate ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
+                              {note.title || 'Sans titre'}
+                            </div>
+                            <p className="text-[10px] leading-relaxed line-clamp-6 opacity-75">
+                              {excerpt || 'Document vierge'}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="px-3 py-2.5 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-medium truncate">
+                              {note.title || 'Document sans titre'}
+                            </span>
+                            {note.isPinned && <Pin className="w-2.5 h-2.5 text-amber-400 flex-shrink-0" />}
+                          </div>
+                          <div className={`text-[10px] truncate mt-0.5 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                            {noteFolder ? `${noteFolder.name} · ` : ''}
+                            {formatRelativeDate(note.updatedAt)}
+                          </div>
+                        </div>
+                        {renderNoteMenu(note)}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
-        )}
+        </div>
       </main>
     </div>
   );

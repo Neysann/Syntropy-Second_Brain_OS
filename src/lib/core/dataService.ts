@@ -872,6 +872,7 @@ export const saveNote = async (note: Note, userId?: string): Promise<void> => {
       await setDoc(doc(db, 'notes', note.id), {
         title: note.title || 'Note sans titre',
         content: note.content || '',
+        richContent: note.richContent || null,
         category: note.category || 'resource',
         folderId: note.folderId || null,
         projectId: note.projectId || null,
