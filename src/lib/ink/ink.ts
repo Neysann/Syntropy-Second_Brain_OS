@@ -101,8 +101,17 @@ export const TOOL_WIDTH_RANGE: Record<InkPenTool | 'eraser', { min: number; max:
   eraser: { min: 4, max: 64, step: 1 },
 };
 
+export const AUTO_COLOR_TOKEN = 'auto';
+
+export function isAutoInkHex(hex: string, paper: InkPaperColor): boolean {
+  const c = hex.toLowerCase();
+  if (isLightPaper(paper)) {
+    return c === '#18181b' || c === '#000000' || c === '#000' || c === '#09090b';
+  }
+  return c === '#f4f4f5' || c === '#ffffff' || c === '#fff';
+}
+
 export const INK_COLORS_DARK: { hex: string; label: string }[] = [
-  { hex: '#f4f4f5', label: 'Ivoire' },
   { hex: '#94a3b8', label: 'Gris ardoise' },
   { hex: '#818cf8', label: 'Indigo clair' },
   { hex: '#38bdf8', label: 'Bleu ciel' },
@@ -113,7 +122,6 @@ export const INK_COLORS_DARK: { hex: string; label: string }[] = [
 ];
 
 export const INK_COLORS_LIGHT: { hex: string; label: string }[] = [
-  { hex: '#18181b', label: 'Encre noire' },
   { hex: '#475569', label: 'Ardoise' },
   { hex: '#4f46e5', label: 'Indigo' },
   { hex: '#0284c7', label: 'Bleu océan' },

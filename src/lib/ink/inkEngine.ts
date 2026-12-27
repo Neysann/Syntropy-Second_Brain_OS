@@ -40,6 +40,8 @@ import {
   inkAllPagesToSvgList,
   inkPageToSvg,
   inkToSvg,
+  getDefaultPenColor,
+  isAutoInkHex,
   isLightPaper,
   pointInPolygon,
   recognizeShape,
@@ -317,7 +319,39 @@ export class InkEngine {
   }
 
   setPaperColor(paper: InkPaperColor) {
+    const prevPaper = this.paperColor;
     this.paperColor = paper;
+    const prevLight = isLightPaper(prevPaper);
+    const nextLight = isLightPaper(paper);
+    if (prevLight !== nextLight) {
+      const nextAuto = getDefaultPenColor(paper);
+      let strokesChanged = false;
+      const nextStrokes = this.strokes.map((s) => {
+        if (s.tool === 'highlighter') return s;
+        if (isAutoInkHex(s.color, prevPaper)) {
+          strokesChanged = true;
+          return { ...s, color: nextAuto };
+        }
+        return s;
+      });
+      let textChanged = false;
+      const nextText = this.textBlocks.map((tb) => {
+        if (isAutoInkHex(tb.color, prevPaper)) {
+          textChanged = true;
+          return { ...tb, color: nextAuto };
+        }
+        return tb;
+      });
+      if (strokesChanged || textChanged) {
+        this.commit(
+          strokesChanged ? nextStrokes : this.strokes,
+          undefined,
+          undefined,
+          textChanged ? nextText : this.textBlocks
+        );
+        return;
+      }
+    }
     this.cacheDirty = true;
     this.requestRender();
     this.onChange(this.getDocument());

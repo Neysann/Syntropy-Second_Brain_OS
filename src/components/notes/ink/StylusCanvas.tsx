@@ -71,6 +71,7 @@ import type {
 } from '@/types';
 import { InkEngine, InkUiState } from '@/lib/ink/inkEngine';
 import {
+  AUTO_COLOR_TOKEN,
   DEFAULT_ERASER_WIDTHS,
   DEFAULT_INK_TOOL_PRESETS,
   DEFAULT_PEN_WIDTHS,
@@ -82,6 +83,7 @@ import {
   TOOL_WIDTH_RANGE,
   getDefaultPenColor,
   getPageDimensions,
+  isAutoInkHex,
   isLightPaper,
   resolvePresetColor,
   uid,
@@ -175,7 +177,11 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   const [tool, setTool] = useState<InkTool>('pen');
   const [eraserMode, setEraserMode] = useState<InkEraserMode>('stroke');
   const [paperColor, setPaperColor] = useState<InkPaperColor>(initialDocument.paperColor || 'dark');
-  const [color, setColor] = useState<string>(() => getDefaultPenColor(initialDocument.paperColor || 'dark'));
+  const [colorChoice, setColorChoice] = useState<string>(AUTO_COLOR_TOKEN);
+  const color = useMemo(
+    () => (colorChoice === AUTO_COLOR_TOKEN ? getDefaultPenColor(paperColor) : colorChoice),
+    [colorChoice, paperColor]
+  );
   const [widthPreset, setWidthPreset] = useState<InkWidthPreset>('medium');
   const [customWidth, setCustomWidth] = useState<number | undefined>(undefined);
   const [shapeAssist, setShapeAssist] = useState<boolean>(true);
@@ -284,12 +290,9 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       setTool((prev) => {
         if (prev === newTool) return prev;
         if (newTool === 'highlighter') {
-          setColor((c) => {
-            const lc = c.toLowerCase();
-            return lc === '#18181b' || lc === '#f4f4f5' || lc === '#ffffff' ? '#facc15' : c;
-          });
-        } else if (newTool === 'pen' || newTool === 'fountain') {
-          setColor((c) => (c.toLowerCase() === '#facc15' ? getDefaultPenColor(paperColor) : c));
+          setColorChoice((c) => (c === AUTO_COLOR_TOKEN || isAutoInkHex(c, paperColor) ? '#facc15' : c));
+        } else if (newTool === 'pen' || newTool === 'fountain' || newTool === 'shape' || newTool === 'text') {
+          setColorChoice((c) => (c.toLowerCase() === '#facc15' ? AUTO_COLOR_TOKEN : c));
         }
         return newTool;
       });
@@ -467,18 +470,15 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   };
 
   // Actions Trousse (stylets enregistrés -> AppSettings / Firestore)
-  const applyStylusPreset = useCallback(
-    (preset: InkStylusPreset) => {
-      setTool(preset.tool);
-      setColor(resolvePresetColor(preset.color, paperColor));
-      setCustomWidth(preset.width);
-      if (typeof preset.shapeAssist === 'boolean') {
-        setShapeAssist(preset.shapeAssist);
-      }
-      setActivePresetId(preset.id);
-    },
-    [paperColor]
-  );
+  const applyStylusPreset = useCallback((preset: InkStylusPreset) => {
+    setTool(preset.tool);
+    setColorChoice(preset.color === AUTO_COLOR_TOKEN ? AUTO_COLOR_TOKEN : preset.color);
+    setCustomWidth(preset.width);
+    if (typeof preset.shapeAssist === 'boolean') {
+      setShapeAssist(preset.shapeAssist);
+    }
+    setActivePresetId(preset.id);
+  }, []);
 
   const handleStartNewPreset = () => {
     const baseTool: InkPenTool =
@@ -498,7 +498,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
 
   const handleCaptureCurrentAsPreset = () => {
     if (tool !== 'pen' && tool !== 'fountain' && tool !== 'highlighter') return;
-    const isDefaultAuto = color.toLowerCase() === getDefaultPenColor(paperColor).toLowerCase() && tool !== 'highlighter';
+    const isDefaultAuto = (colorChoice === AUTO_COLOR_TOKEN || isAutoInkHex(colorChoice, paperColor)) && tool !== 'highlighter';
     const nextName =
       tool === 'highlighter'
         ? 'Surligneur'
@@ -512,7 +512,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       id: `preset-${uid()}`,
       name: nextName,
       tool,
-      color: isDefaultAuto ? 'auto' : color,
+      color: isDefaultAuto ? AUTO_COLOR_TOKEN : color,
       width: Math.round(effectiveWidth * 2) / 2,
       shapeAssist,
     });
@@ -600,18 +600,13 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   };
 
   const handlePaperColorChange = (pc: InkPaperColor) => {
-    const prevDefault = getDefaultPenColor(paperColor);
-    const nextDefault = getDefaultPenColor(pc);
+    const prevPaper = paperColor;
     setPaperColor(pc);
     engineRef.current?.setPaperColor(pc);
 
-    const lc = color.toLowerCase();
-    const isContrastIssue =
-      (isLightPaper(pc) && (lc === '#ffffff' || lc === '#fff' || lc === '#f4f4f5')) ||
-      (!isLightPaper(pc) && (lc === '#18181b' || lc === '#000000' || lc === '#09090b'));
-
-    if (lc === prevDefault.toLowerCase() || isContrastIssue) {
-      setColor(nextDefault);
+    // Si la couleur courante n'était pas déjà 'auto' mais correspondait à l'ancienne couleur auto, basculer en 'auto'
+    if (colorChoice !== AUTO_COLOR_TOKEN && isAutoInkHex(colorChoice, prevPaper) && tool !== 'highlighter') {
+      setColorChoice(AUTO_COLOR_TOKEN);
     }
   };
 
@@ -1094,15 +1089,19 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
                   {editingPreset.tool !== 'highlighter' && (
                     <button
                       type="button"
-                      onClick={() => setEditingPreset({ ...editingPreset, color: 'auto' })}
-                      title="S'adapte automatiquement au papier (noir sur clair, ivoire sur sombre)"
-                      className={`h-7 px-2 rounded-[var(--radius-sm)] border text-[10px] font-semibold cursor-pointer ${
-                        editingPreset.color === 'auto'
-                          ? 'border-accent bg-accent-soft text-accent-text ring-1 ring-accent'
-                          : 'border-line bg-elevated text-fg-secondary hover:text-fg'
+                      onClick={() => setEditingPreset({ ...editingPreset, color: AUTO_COLOR_TOKEN })}
+                      title="Auto : ivoire sur fond sombre / encre noire sur fond clair"
+                      className={`relative flex items-center justify-center w-6 h-6 rounded-[var(--radius-sm)] border cursor-pointer ${
+                        editingPreset.color === AUTO_COLOR_TOKEN
+                          ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface border-transparent'
+                          : 'border-line-strong'
                       }`}
+                      style={{
+                        backgroundColor: getDefaultPenColor(paperColor),
+                        color: isLightPaper(paperColor) ? '#f4f4f5' : '#18181b',
+                      }}
                     >
-                      Auto
+                      <span className="font-mono text-[9px] font-bold leading-none">A</span>
                     </button>
                   )}
                   {(editingPreset.tool === 'highlighter'
@@ -1408,21 +1407,37 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
                     <input
                       type="color"
                       value={color}
-                      onChange={(e) => setColor(e.target.value)}
+                      onChange={(e) => setColorChoice(e.target.value)}
                       className="sr-only"
                     />
                   </label>
                 </div>
-                <div className="grid grid-cols-6 gap-2">
+                <div className="grid grid-cols-4 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setColorChoice(AUTO_COLOR_TOKEN)}
+                    title="Auto : ivoire sur fond sombre / encre noire sur fond clair"
+                    className={`anim-press relative flex items-center justify-center w-full h-8 rounded-[var(--radius-sm)] border cursor-pointer ${
+                      colorChoice === AUTO_COLOR_TOKEN
+                        ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface border-transparent scale-105'
+                        : 'border-line-strong hover:scale-105'
+                    }`}
+                    style={{
+                      backgroundColor: getDefaultPenColor(paperColor),
+                      color: isLightPaper(paperColor) ? '#f4f4f5' : '#18181b',
+                    }}
+                  >
+                    <span className="font-mono text-[10px] font-bold leading-none">A</span>
+                  </button>
                   {(isLightPaper(paperColor) ? INK_COLORS_LIGHT : INK_COLORS_DARK).map((sw) => {
-                    const selected = color.toLowerCase() === sw.hex.toLowerCase();
+                    const selected = colorChoice !== AUTO_COLOR_TOKEN && color.toLowerCase() === sw.hex.toLowerCase();
                     return (
                       <button
                         key={sw.hex}
                         type="button"
-                        onClick={() => setColor(sw.hex)}
+                        onClick={() => setColorChoice(sw.hex)}
                         title={sw.label}
-                        className={`anim-press w-8 h-8 rounded-[var(--radius-sm)] border cursor-pointer ${
+                        className={`anim-press w-full h-8 rounded-[var(--radius-sm)] border cursor-pointer ${
                           selected
                             ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface border-transparent scale-105'
                             : 'border-line-strong hover:scale-105'
@@ -1502,21 +1517,39 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
                   <input
                     type="color"
                     value={color}
-                    onChange={(e) => setColor(e.target.value)}
+                    onChange={(e) => setColorChoice(e.target.value)}
                     className="sr-only"
                   />
                 </label>
               </div>
-              <div className="grid grid-cols-6 gap-2">
+              <div className={tool === 'highlighter' ? 'grid grid-cols-6 gap-2' : 'grid grid-cols-4 gap-2'}>
+                {tool !== 'highlighter' && (
+                  <button
+                    type="button"
+                    onClick={() => setColorChoice(AUTO_COLOR_TOKEN)}
+                    title="Auto : ivoire sur fond sombre / encre noire sur fond clair"
+                    className={`anim-press relative flex items-center justify-center w-full h-8 rounded-[var(--radius-sm)] border transition-all cursor-pointer ${
+                      colorChoice === AUTO_COLOR_TOKEN
+                        ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface border-transparent scale-105'
+                        : 'border-line-strong hover:scale-105'
+                    }`}
+                    style={{
+                      backgroundColor: getDefaultPenColor(paperColor),
+                      color: isLightPaper(paperColor) ? '#f4f4f5' : '#18181b',
+                    }}
+                  >
+                    <span className="font-mono text-[10px] font-bold leading-none">A</span>
+                  </button>
+                )}
                 {swatches.map((sw) => {
-                  const selected = color.toLowerCase() === sw.hex.toLowerCase();
+                  const selected = colorChoice !== AUTO_COLOR_TOKEN && color.toLowerCase() === sw.hex.toLowerCase();
                   return (
                     <button
                       key={sw.hex}
                       type="button"
-                      onClick={() => setColor(sw.hex)}
+                      onClick={() => setColorChoice(sw.hex)}
                       title={sw.label}
-                      className={`anim-press w-8 h-8 rounded-[var(--radius-sm)] border transition-all cursor-pointer ${
+                      className={`anim-press w-full h-8 rounded-[var(--radius-sm)] border transition-all cursor-pointer ${
                         selected
                           ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface border-transparent scale-105'
                           : 'border-line-strong hover:scale-105'
@@ -2043,7 +2076,21 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
               <Plus className="w-3 h-3" />
             </button>
             <div className="h-4 w-px bg-line mx-0.5" />
-            {(paperIsLight ? INK_COLORS_LIGHT : INK_COLORS_DARK).slice(0, 4).map((sw) => (
+            <button
+              type="button"
+              onClick={() =>
+                engineRef.current?.updateSelectedTextStyle({ color: getDefaultPenColor(paperColor) })
+              }
+              title="Couleur : Auto (ivoire sur sombre / noir sur clair)"
+              className="flex items-center justify-center w-4 h-4 rounded-full border border-line-strong hover:scale-110 transition-transform cursor-pointer"
+              style={{
+                backgroundColor: getDefaultPenColor(paperColor),
+                color: paperIsLight ? '#f4f4f5' : '#18181b',
+              }}
+            >
+              <span className="font-mono text-[8px] font-bold leading-none">A</span>
+            </button>
+            {(paperIsLight ? INK_COLORS_LIGHT : INK_COLORS_DARK).slice(0, 3).map((sw) => (
               <button
                 key={sw.hex}
                 type="button"
@@ -2081,7 +2128,19 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
               <span className="hidden sm:inline">Dupliquer</span>
             </button>
             <div className="h-4 w-px bg-line mx-0.5" />
-            {(paperIsLight ? INK_COLORS_LIGHT : INK_COLORS_DARK).slice(0, 4).map((sw) => (
+            <button
+              type="button"
+              onClick={() => engineRef.current?.recolorSelection(getDefaultPenColor(paperColor))}
+              title="Recolorer : Auto (ivoire sur sombre / noir sur clair)"
+              className="flex items-center justify-center w-5 h-5 rounded-full border border-line-strong hover:scale-110 transition-transform cursor-pointer"
+              style={{
+                backgroundColor: getDefaultPenColor(paperColor),
+                color: paperIsLight ? '#f4f4f5' : '#18181b',
+              }}
+            >
+              <span className="font-mono text-[9px] font-bold leading-none">A</span>
+            </button>
+            {(paperIsLight ? INK_COLORS_LIGHT : INK_COLORS_DARK).slice(0, 3).map((sw) => (
               <button
                 key={sw.hex}
                 type="button"

@@ -2,6 +2,16 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.4.2] - 2026-12-27 (1ère Couleur « Auto » & Recoloration des Tracés / Textes)
+--------------------------------------------------------------------------------
+1. 1ère pastille explicitement « Automatique » (`src/lib/ink/ink.ts`, `StylusCanvas.tsx`) :
+- Conservation des teintes douces actuelles : **`#f4f4f5`** (ivoire) sur feuilles sombres (`Fond sombre`, `Ardoise`) et **`#18181b`** (encre noire) sur feuilles claires (`Blanc pur`, `Crème`).
+- Ajout de `AUTO_COLOR_TOKEN` et `isAutoInkHex()` (reconnaît aussi les anciens `#ffffff`/`#fff` et `#000000`/`#09090b`).
+- La 1ère pastille des palettes (`Stylo`, `Formes & Flèches`, `Zone de Texte`, `Trousse`, et mini-barres de sélection lasso/texte) est désormais la pastille **`Auto` (badge `A`)** + 7 couleurs fixes.
+
+2. Recoloration automatique des anciens tracés & zones de texte (`src/lib/ink/inkEngine.ts`) :
+- Dans `setPaperColor()`, basculer entre un papier sombre et un papier clair recolore automatiquement tous les tracés (hors surligneur) et les zones de texte utilisant l'ancienne couleur auto vers la nouvelle (annulable via `Ctrl+Z`).
+
 #### [V3.4.1] - 2026-12-27 (Correctif : Angles Vifs sur Formes Géométriques & Flèches)
 --------------------------------------------------------------------------------
 1. Rendu net à segments droits (`src/types/index.ts`, `src/lib/ink/ink.ts`, `src/lib/ink/inkCodec.ts`) :
