@@ -41,6 +41,15 @@ import {
   Briefcase,
   Pencil,
   Check,
+  Minus,
+  ArrowUpRight,
+  MoveHorizontal,
+  Circle,
+  Triangle,
+  Diamond,
+  Type,
+  Bold,
+  Shapes,
 } from 'lucide-react';
 import type {
   InkBackground,
@@ -53,7 +62,9 @@ import type {
   InkPageViewMode,
   InkPaperColor,
   InkPenTool,
+  InkShapeKind,
   InkStylusPreset,
+  InkTextBlock,
   InkTool,
   InkWidthPreset,
   InkWidthPresetsMap,
@@ -67,6 +78,7 @@ import {
   INK_COLORS_DARK,
   INK_COLORS_LIGHT,
   PAPER_COLORS,
+  TEXT_LINE_HEIGHT,
   TOOL_WIDTH_RANGE,
   getDefaultPenColor,
   getPageDimensions,
@@ -107,6 +119,16 @@ const PATTERN_OPTIONS: { id: InkBackground; label: string }[] = [
   { id: 'lined', label: 'Ligné' },
   { id: 'grid', label: 'Quadrillé' },
   { id: 'dots', label: 'Pointillé' },
+];
+
+const SHAPE_OPTIONS: { id: InkShapeKind; label: string; icon: React.ReactNode }[] = [
+  { id: 'line', label: 'Ligne', icon: <Minus className="w-4 h-4 -rotate-45" /> },
+  { id: 'arrow', label: 'Flèche', icon: <ArrowUpRight className="w-4 h-4" /> },
+  { id: 'double_arrow', label: 'Double', icon: <MoveHorizontal className="w-4 h-4" /> },
+  { id: 'rect', label: 'Rectangle', icon: <Square className="w-3.5 h-3.5" /> },
+  { id: 'ellipse', label: 'Ellipse', icon: <Circle className="w-3.5 h-3.5" /> },
+  { id: 'triangle', label: 'Triangle', icon: <Triangle className="w-3.5 h-3.5" /> },
+  { id: 'diamond', label: 'Losange', icon: <Diamond className="w-3.5 h-3.5" /> },
 ];
 
 function computePopoverCoords(triggerEl: HTMLElement | null, panelW: number, align: 'left' | 'right' = 'left') {
@@ -176,6 +198,13 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   const [confirmDeletePresetId, setConfirmDeletePresetId] = useState<string | null>(null);
   const [confirmResetKit, setConfirmResetKit] = useState<boolean>(false);
 
+  // État Formes & Zones de Texte
+  const [shapeKind, setShapeKind] = useState<InkShapeKind>('arrow');
+  const [textFontSize, setTextFontSize] = useState<number>(18);
+  const [textBold, setTextBold] = useState<boolean>(false);
+  const [textEditor, setTextEditor] = useState<InkTextBlock | null>(null);
+  const textEditorRef = useRef<HTMLTextAreaElement>(null);
+
   const [uiState, setUiState] = useState<InkUiState>({
     canUndo: false,
     canRedo: false,
@@ -183,7 +212,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     hasSelection: false,
     selectedCount: 0,
     selectionBounds: null,
-    hasStrokes: initialDocument.strokes.length > 0,
+    hasStrokes: initialDocument.strokes.length > 0 || (initialDocument.textBlocks?.length ?? 0) > 0,
     view: { x: 0, y: 0, scale: 1 },
     layout: initialDocument.layout === 'pages' ? 'pages' : 'infinite',
     pageSize: initialDocument.pageSize || 'a4',
@@ -192,6 +221,9 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     pageCount: Math.max(1, initialDocument.pageCount || 1),
     activePage: 0,
     activePageHasStrokes: false,
+    selectedTextBlock: null,
+    selectedTextScreenPos: null,
+    editingTextId: null,
   });
 
   // Préréglages d'épaisseur synchronisés avec AppSettings (Firestore)
@@ -297,6 +329,10 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       onUiChange: (nextUi) => setUiState(nextUi),
       onToolShortcut: (shortcutTool) => handleSelectToolRef.current(shortcutTool),
       onToggleShapeAssist: () => setShapeAssist((v) => !v),
+      onTextEditRequest: (block) => {
+        setTextEditor(block);
+        setOpenPopover(null);
+      },
     });
 
     engineRef.current = engine;
@@ -333,8 +369,25 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       eraserWidths,
       shapeAssist,
       fingerDraws,
+      shapeKind,
+      textFontSize,
+      textBold,
     });
-  }, [tool, eraserMode, color, widthPreset, customWidth, penWidths, eraserWidths, shapeAssist, fingerDraws]);
+  }, [tool, eraserMode, color, widthPreset, customWidth, penWidths, eraserWidths, shapeAssist, fingerDraws, shapeKind, textFontSize, textBold]);
+
+  // Focus automatique de la zone de texte inline à l'ouverture
+  const activeTextEditorId = textEditor?.id ?? null;
+  useEffect(() => {
+    if (!activeTextEditorId) return;
+    const raf = requestAnimationFrame(() => {
+      const el = textEditorRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [activeTextEditorId]);
 
   // Synchronisation du thème (rafraîchit le fond bureau autour des pages)
   useEffect(() => {
@@ -709,11 +762,26 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
 
   const tools: { id: InkTool; label: string; shortcut: string; icon: React.ReactNode }[] = [
     { id: 'pen', label: 'Stylo', shortcut: 'P', icon: <Pen className="w-4 h-4" /> },
-    { id: 'fountain', label: 'Plume', shortcut: 'F', icon: <Feather className="w-4 h-4" /> },
     { id: 'highlighter', label: 'Surligneur', shortcut: 'H', icon: <Highlighter className="w-4 h-4" /> },
+    { id: 'shape', label: 'Formes & Flèches', shortcut: 'R', icon: <Shapes className="w-4 h-4" /> },
+    { id: 'text', label: 'Zone de Texte', shortcut: 'T', icon: <Type className="w-4 h-4" /> },
     { id: 'eraser', label: 'Gomme', shortcut: 'E', icon: <Eraser className="w-4 h-4" /> },
     { id: 'lasso', label: 'Lasso', shortcut: 'L', icon: <Lasso className="w-4 h-4" /> },
   ];
+
+  const activeShapeOption = SHAPE_OPTIONS.find((s) => s.id === shapeKind) || SHAPE_OPTIONS[1];
+
+  const commitInlineText = () => {
+    if (!textEditor) return;
+    engineRef.current?.commitTextBlock(textEditor);
+    setTextEditor(null);
+  };
+
+  const cancelInlineText = () => {
+    if (!textEditor) return;
+    engineRef.current?.cancelTextEdit();
+    setTextEditor(null);
+  };
 
   const activePatternLabel = PATTERN_OPTIONS.find((p) => p.id === background)?.label || 'Uni';
   const zoomPercent = Math.round(uiState.scale * 100);
@@ -810,13 +878,19 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
 
           <div className="h-5 w-px bg-line mx-0.5 flex-shrink-0" />
 
-          {/* Trigger Popover : Couleur & Épaisseur */}
+          {/* Trigger Popover : Couleur, Forme, Taille & Texte */}
           <button
             ref={styleBtnRef}
             type="button"
             disabled={tool === 'lasso'}
             onClick={() => togglePopover('style')}
-            title="Couleur et épaisseur du trait"
+            title={
+              tool === 'shape'
+                ? 'Forme, couleur et épaisseur'
+                : tool === 'text'
+                ? 'Style de texte (couleur, taille, gras)'
+                : 'Couleur et épaisseur du trait'
+            }
             className={`anim-press flex items-center gap-1.5 h-8 px-2.5 rounded-[var(--radius-sm)] border text-xs font-medium transition-colors cursor-pointer flex-shrink-0 disabled:opacity-40 disabled:pointer-events-none ${
               openPopover === 'style'
                 ? 'bg-accent-soft border-accent-border text-accent-text'
@@ -825,13 +899,23 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
           >
             {tool === 'eraser' ? (
               <span className="flex items-center justify-center w-4 h-4 rounded-full border-2 border-fg-secondary" />
+            ) : tool === 'shape' ? (
+              <span className="flex items-center gap-1">
+                <span
+                  className="w-3 h-3 rounded-full border border-black/20 flex-shrink-0"
+                  style={{ backgroundColor: color }}
+                />
+                {activeShapeOption.icon}
+              </span>
             ) : (
               <span
                 className="w-3.5 h-3.5 rounded-full border border-black/20 flex-shrink-0"
                 style={{ backgroundColor: color, opacity: tool === 'highlighter' ? 0.65 : 1 }}
               />
             )}
-            <span className="font-mono text-[11px] tabular-nums">{formatWidth(effectiveWidth)}px</span>
+            <span className="font-mono text-[11px] tabular-nums">
+              {tool === 'text' ? `${textFontSize}px` : `${formatWidth(effectiveWidth)}px`}
+            </span>
           </button>
 
           {/* Trigger Popover : Papier & Options */}
@@ -958,11 +1042,10 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
 
               <div className="space-y-1">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Type de stylet</div>
-                <div className="grid grid-cols-3 gap-1 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
+                <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
                   {([
                     { id: 'pen' as InkPenTool, label: 'Stylo' },
-                    { id: 'fountain' as InkPenTool, label: 'Plume' },
-                    { id: 'highlighter' as InkPenTool, label: 'Surlign.' },
+                    { id: 'highlighter' as InkPenTool, label: 'Surligneur' },
                   ]).map((opt) => (
                     <button
                       key={opt.id}
@@ -1281,10 +1364,108 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       {openPopover === 'style' && (
         <div
           ref={popoverRef}
-          style={{ top: popoverCoords.top, left: popoverCoords.left, width: 276 }}
+          style={{ top: popoverCoords.top, left: popoverCoords.left, width: tool === 'shape' ? 296 : 276 }}
           className="fixed z-[150] p-3.5 rounded-[var(--radius-md)] bg-surface border border-line-strong shadow-[var(--shadow-modal)] space-y-3.5 anim-modal-in"
         >
-          {tool === 'eraser' ? (
+          {tool === 'shape' && (
+            <div className="space-y-1.5 pb-2.5 border-b border-line">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Forme géométrique</span>
+                <span className="text-[10px] font-mono text-fg-muted">Maj = 45°/carré</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {SHAPE_OPTIONS.map((opt) => {
+                  const active = shapeKind === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setShapeKind(opt.id)}
+                      title={opt.label}
+                      className={`anim-press flex flex-col items-center gap-0.5 py-1.5 rounded-[var(--radius-sm)] border text-[10px] font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-accent text-accent-fg border-accent'
+                          : 'bg-elevated border-line text-fg-secondary hover:text-fg hover:bg-subtle'
+                      }`}
+                    >
+                      {opt.icon}
+                      <span className="truncate w-full text-center px-0.5">{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {tool === 'text' ? (
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Couleur du texte</span>
+                  <label className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-text hover:underline cursor-pointer">
+                    <Plus className="w-3 h-3" />
+                    <span>Personnaliser</span>
+                    <input
+                      type="color"
+                      value={color}
+                      onChange={(e) => setColor(e.target.value)}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+                <div className="grid grid-cols-6 gap-2">
+                  {(isLightPaper(paperColor) ? INK_COLORS_LIGHT : INK_COLORS_DARK).map((sw) => {
+                    const selected = color.toLowerCase() === sw.hex.toLowerCase();
+                    return (
+                      <button
+                        key={sw.hex}
+                        type="button"
+                        onClick={() => setColor(sw.hex)}
+                        title={sw.label}
+                        className={`anim-press w-8 h-8 rounded-[var(--radius-sm)] border cursor-pointer ${
+                          selected
+                            ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface border-transparent scale-105'
+                            : 'border-line-strong hover:scale-105'
+                        }`}
+                        style={{ backgroundColor: sw.hex }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-2.5 border-t border-line">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Taille</span>
+                  <span className="font-mono text-xs font-medium text-fg tabular-nums">{textFontSize} px</span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={72}
+                  step={1}
+                  value={textFontSize}
+                  onChange={(e) => setTextFontSize(parseInt(e.target.value, 10))}
+                  className="w-full accent-[var(--accent)] cursor-pointer h-1.5"
+                />
+                <button
+                  type="button"
+                  onClick={() => setTextBold((v) => !v)}
+                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[var(--radius-sm)] border text-xs font-medium cursor-pointer ${
+                    textBold
+                      ? 'bg-accent-soft border-accent-border text-accent-text'
+                      : 'bg-elevated border-line text-fg-secondary hover:text-fg'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Bold className="w-3.5 h-3.5" />
+                    Texte en gras
+                  </span>
+                  <span className="font-mono text-[10px]">{textBold ? 'ON' : 'OFF'}</span>
+                </button>
+              </div>
+            </div>
+          ) : tool === 'eraser' ? (
             <div className="space-y-1.5">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Mode de gomme</div>
               <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
@@ -1348,7 +1529,8 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
             </div>
           )}
 
-          {/* Préréglages + slider libre + remplacement */}
+          {/* Préréglages + slider libre + remplacement (masqués pour l'outil Texte) */}
+          {tool !== 'text' && (
           <div className="space-y-2.5 pt-2.5 border-t border-line">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
@@ -1444,6 +1626,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
               </button>
             )}
           </div>
+          )}
         </div>
       )}
 
@@ -1753,9 +1936,132 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
               <Pen className="w-5 h-5 opacity-60" />
               <span className="text-xs font-medium">Commencez à dessiner au stylet ou à la souris</span>
               <span className="text-[11px] opacity-70 font-mono">
-                P Stylo · E Gomme · L Lasso · Espace Déplacer
+                P Stylo · R Formes · T Texte · E Gomme · L Lasso
               </span>
             </div>
+          </div>
+        )}
+
+        {/* Éditeur inline pour Zone de Texte (zéro window.prompt) */}
+        {textEditor && (
+          <textarea
+            ref={textEditorRef}
+            value={textEditor.text}
+            onChange={(e) => setTextEditor({ ...textEditor, text: e.target.value })}
+            onBlur={commitInlineText}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                cancelInlineText();
+              } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                commitInlineText();
+              }
+            }}
+            rows={Math.max(1, textEditor.text.split('\n').length)}
+            placeholder="Tapez votre texte…"
+            style={{
+              left: textEditor.x * uiState.view.scale + uiState.view.x,
+              top: textEditor.y * uiState.view.scale + uiState.view.y,
+              fontSize: Math.max(10, textEditor.fontSize * uiState.view.scale),
+              lineHeight: TEXT_LINE_HEIGHT,
+              fontWeight: textEditor.bold ? 700 : 400,
+              color: textEditor.color,
+              minWidth: Math.max(120, 180 * uiState.view.scale),
+            }}
+            className="absolute z-40 px-1 py-0 bg-transparent border border-dashed border-accent rounded-[3px] outline-none resize-none overflow-hidden whitespace-pre font-sans shadow-xs"
+          />
+        )}
+
+        {/* Mini-barre flottante pour bloc Texte sélectionné */}
+        {uiState.selectedTextBlock && uiState.selectedTextScreenPos && !textEditor && (
+          <div
+            style={{
+              top: Math.max(8, uiState.selectedTextScreenPos.y - 44),
+              left: Math.max(12, uiState.selectedTextScreenPos.x + uiState.selectedTextScreenPos.w / 2),
+              transform: 'translateX(-50%)',
+            }}
+            className="absolute z-30 flex items-center gap-1 px-1.5 py-1 rounded-[var(--radius-md)] bg-surface border border-line-strong shadow-[var(--shadow-md)] anim-modal-in"
+          >
+            <button
+              type="button"
+              onClick={() => engineRef.current?.editSelectedText()}
+              title="Modifier le texte"
+              className="anim-press flex items-center gap-1 px-2 h-7 rounded-[var(--radius-sm)] text-xs font-medium text-fg hover:bg-elevated cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => engineRef.current?.duplicateSelectedText()}
+              title="Dupliquer (Ctrl+D)"
+              className="anim-press flex items-center justify-center w-7 h-7 rounded-[var(--radius-sm)] text-fg hover:bg-elevated cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                engineRef.current?.updateSelectedTextStyle({ bold: !uiState.selectedTextBlock?.bold })
+              }
+              title="Gras"
+              className={`anim-press flex items-center justify-center w-7 h-7 rounded-[var(--radius-sm)] cursor-pointer ${
+                uiState.selectedTextBlock.bold
+                  ? 'bg-accent-soft text-accent-text'
+                  : 'text-fg-secondary hover:bg-elevated'
+              }`}
+            >
+              <Bold className="w-3.5 h-3.5" />
+            </button>
+            <div className="h-4 w-px bg-line mx-0.5" />
+            <button
+              type="button"
+              onClick={() =>
+                engineRef.current?.updateSelectedTextStyle({
+                  fontSize: (uiState.selectedTextBlock?.fontSize ?? 18) - 2,
+                })
+              }
+              title="Réduire la taille"
+              className="flex items-center justify-center w-6 h-7 rounded-[var(--radius-sm)] text-fg-secondary hover:bg-elevated cursor-pointer"
+            >
+              <Minus className="w-3 h-3" />
+            </button>
+            <span className="font-mono text-[10px] text-fg tabular-nums min-w-[26px] text-center">
+              {Math.round(uiState.selectedTextBlock.fontSize)}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                engineRef.current?.updateSelectedTextStyle({
+                  fontSize: (uiState.selectedTextBlock?.fontSize ?? 18) + 2,
+                })
+              }
+              title="Augmenter la taille"
+              className="flex items-center justify-center w-6 h-7 rounded-[var(--radius-sm)] text-fg-secondary hover:bg-elevated cursor-pointer"
+            >
+              <Plus className="w-3 h-3" />
+            </button>
+            <div className="h-4 w-px bg-line mx-0.5" />
+            {(paperIsLight ? INK_COLORS_LIGHT : INK_COLORS_DARK).slice(0, 4).map((sw) => (
+              <button
+                key={sw.hex}
+                type="button"
+                onClick={() => engineRef.current?.updateSelectedTextStyle({ color: sw.hex })}
+                title={`Couleur : ${sw.label}`}
+                className="w-4 h-4 rounded-full border border-line-strong hover:scale-110 transition-transform cursor-pointer"
+                style={{ backgroundColor: sw.hex }}
+              />
+            ))}
+            <div className="h-4 w-px bg-line mx-0.5" />
+            <button
+              type="button"
+              onClick={() => engineRef.current?.deleteSelectedText()}
+              title="Supprimer (Suppr)"
+              className="anim-press flex items-center justify-center w-7 h-7 rounded-[var(--radius-sm)] text-danger hover:bg-danger/10 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
 

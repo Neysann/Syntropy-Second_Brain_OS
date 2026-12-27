@@ -2,6 +2,25 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.4.0] - 2026-12-27 (Outils Formes & Flèches + Zones de Texte Inline)
+--------------------------------------------------------------------------------
+1. Remplacement de la Plume dans la barre d'outils & la Trousse (`StylusCanvas.tsx`, `src/lib/ink/ink.ts`) :
+- Barre d'outils réorganisée : **`Stylo (P)` · `Surligneur (H)` · `Formes & Flèches (R)` · `Zone de Texte (T)` · `Gomme (E)` · `Lasso (L)`**.
+- `Plume indigo` remplacée par `Stylo indigo` dans les 6 stylets par défaut de la Trousse (le rendu des anciennes notes utilisant `'fountain'` reste 100 % préservé).
+
+2. Nouvel outil **Formes & Flèches** (`R`) (`src/types/index.ts`, `src/lib/ink/ink.ts`, `src/lib/ink/inkEngine.ts`) :
+- **7 formes complètes** : `Ligne`, `Flèche`, `Double flèche`, `Rectangle`, `Ellipse`, `Triangle`, `Losange`.
+- Tracé par **cliquer-glisser** avec aperçu vectoriel en direct.
+- Maintenir **`Maj`** (`Shift`) pour aligner à **45°** (lignes/flèches) ou verrouiller **carré / cercle parfait**.
+- Génération directe en `InkStroke`s vectoriels (entièrement compatibles avec gomme, lasso, undo/redo, PNG/SVG/PDF) + respect strict des limites de page en mode **Pages**.
+
+3. Nouvel outil **Zone de Texte** (`T`) (`src/types/index.ts`, `src/lib/ink/inkCodec.ts`, `src/lib/ink/ink.ts`, `src/lib/ink/inkEngine.ts`, `StylusCanvas.tsx`) :
+- Nouveau modèle `InkTextBlock` (`id`, `text`, `x`, `y`, `color`, `fontSize`, `bold`) persisté dans le codec `v: 1` (champ optionnel `tb`, 100 % rétrocompatible).
+- Clic sur une zone libre (dans une page en mode Pages) → **éditeur inline `<textarea>`** sans `window.prompt` (validation au clic extérieur ou `Ctrl+Entrée`, annulation `Escape`, suppression auto si vide).
+- Double-clic ou bouton **Éditer** pour modifier ; glisser-déposer pour déplacer (borné à la page en mode Pages).
+- **Mini-barre flottante de sélection** : *Éditer*, *Dupliquer (`Ctrl+D`)*, *Gras (`B`)*, *Taille (`- / +`)*, *4 couleurs rapides*, *Supprimer (`Suppr`)*.
+- Rendu vectoriel intégré dans le canevas (clippé par page), `PNG` (page / complet), `SVG`, **PDF multi-pages** et miniatures, avec support complet **`undo/redo`** et décalage automatique lors de l'ajout/duplication/suppression de pages.
+
 #### [V3.3.2] - 2026-12-27 (Correctif : Zone de Dessin Strictement Limitée à la Page)
 --------------------------------------------------------------------------------
 1. Restriction stricte d'écriture et de rendu aux bords de la feuille (`src/lib/ink/inkEngine.ts`) :

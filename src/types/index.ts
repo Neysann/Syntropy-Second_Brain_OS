@@ -136,7 +136,8 @@ export interface NoteFolder {
 
 // ===== Syntropy Stylus & Star Canvas =====
 export type InkPenTool = 'pen' | 'fountain' | 'highlighter';
-export type InkTool = InkPenTool | 'eraser' | 'lasso';
+export type InkShapeKind = 'line' | 'arrow' | 'double_arrow' | 'rect' | 'ellipse' | 'triangle' | 'diamond';
+export type InkTool = InkPenTool | 'eraser' | 'lasso' | 'shape' | 'text';
 export type InkEraserMode = 'stroke' | 'pixel';
 export type InkBackground = 'dark' | 'lined' | 'grid' | 'dots';
 export type InkPaperColor = 'dark' | 'white' | 'sepia' | 'slate';
@@ -147,6 +148,16 @@ export type InkLayout = 'infinite' | 'pages';
 export type InkPageSize = 'a4' | 'a5' | 'letter';
 export type InkPageOrientation = 'portrait' | 'landscape';
 export type InkPageViewMode = 'vertical' | 'single';
+
+export interface InkTextBlock {
+  id: string;
+  text: string;
+  x: number; // coordonnée monde (coin haut-gauche)
+  y: number;
+  color: string;
+  fontSize: number; // px monde
+  bold?: boolean;
+}
 
 /** Stylet pré-enregistré dans la Trousse manuscrite (synchronisé dans AppSettings / Firestore). */
 export interface InkStylusPreset {
@@ -172,6 +183,7 @@ export interface InkDocument {
   background: InkBackground;
   paperColor?: InkPaperColor;
   strokes: InkStroke[];
+  textBlocks?: InkTextBlock[];
   // Métadonnées optionnelles du mode Pages (absentes => 'infinite' pour rétrocompatibilité)
   layout?: InkLayout;
   pageSize?: InkPageSize;

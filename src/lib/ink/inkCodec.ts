@@ -12,10 +12,12 @@ import type {
   InkPaperColor,
   InkPenTool,
   InkStroke,
+  InkTextBlock,
 } from '@/types';
 import { uid } from '@/lib/ink/ink';
 
 type PackedStroke = [string, string, number, number[]]; // [outil, couleur, largeur×10, deltas xyp]
+type PackedTextBlock = [string, string, number, number, string, number, number?]; // [id, text, x×10, y×10, color, fontSize, bold]
 interface Packed {
   v: 1;
   b: string;
@@ -26,6 +28,7 @@ interface Packed {
   pcnt?: number;
   pm?: 'v' | 's';
   s: PackedStroke[];
+  tb?: PackedTextBlock[];
 }
 
 const TOOL_TO_CODE: Record<InkPenTool, string> = { pen: 'p', fountain: 'f', highlighter: 'h' };
@@ -80,6 +83,19 @@ function pack(doc: InkDocument): Packed {
       return [TOOL_TO_CODE[st.tool], st.color, Math.round(st.width * 10), d];
     });
   const packed: Packed = { v: 1, b: doc.background, pc: doc.paperColor || 'dark', s };
+  if (doc.textBlocks && doc.textBlocks.length > 0) {
+    packed.tb = doc.textBlocks
+      .filter((t) => t.text.trim().length > 0)
+      .map((t) => [
+        t.id,
+        t.text,
+        Math.round(t.x * 10),
+        Math.round(t.y * 10),
+        t.color,
+        Math.round(t.fontSize * 10) / 10,
+        t.bold ? 1 : 0,
+      ]);
+  }
   if (doc.layout === 'pages') {
     packed.l = 'p';
     packed.ps = doc.pageSize || 'a4';
@@ -129,11 +145,31 @@ function unpack(raw: unknown): InkDocument | null {
     if (!ok) continue;
     strokes.push({ id: uid(), tool, color, width: Math.max(0.5, Math.min(200, w10 / 10)), points });
   }
+  const textBlocks: InkTextBlock[] = [];
+  if (Array.isArray(o.tb)) {
+    for (const entry of o.tb) {
+      if (!Array.isArray(entry) || entry.length < 6) continue;
+      const [id, text, x10, y10, color, fontSize, bold] = entry;
+      if (typeof text !== 'string' || !text.trim()) continue;
+      if (typeof x10 !== 'number' || typeof y10 !== 'number' || !Number.isFinite(x10) || !Number.isFinite(y10)) continue;
+      if (typeof color !== 'string' || !/^#[0-9a-fA-F]{3,8}$/.test(color)) continue;
+      textBlocks.push({
+        id: typeof id === 'string' && id ? id : uid(),
+        text: text.slice(0, 4000),
+        x: x10 / 10,
+        y: y10 / 10,
+        color,
+        fontSize: typeof fontSize === 'number' && Number.isFinite(fontSize) ? Math.max(8, Math.min(96, fontSize)) : 18,
+        bold: bold === 1,
+      });
+    }
+  }
   return {
     version: 1,
     background,
     paperColor,
     strokes,
+    ...(textBlocks.length > 0 ? { textBlocks } : {}),
     layout,
     ...(layout === 'pages' ? { pageSize, pageOrientation, pageCount, pageViewMode } : {}),
   };

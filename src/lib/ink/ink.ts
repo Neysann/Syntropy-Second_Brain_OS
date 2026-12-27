@@ -12,7 +12,9 @@ import type {
   InkEraserWidthsMap,
   InkPageSize,
   InkPageOrientation,
+  InkShapeKind,
   InkStylusPreset,
+  InkTextBlock,
 } from '@/types';
 
 export const BG_COLOR = '#09090b'; // zinc-950
@@ -80,7 +82,7 @@ export const DEFAULT_ERASER_WIDTHS: InkEraserWidthsMap = {
 /** 6 stylets pré-enregistrés par défaut dans la Trousse (4 écriture + 2 surligneurs). */
 export const DEFAULT_INK_TOOL_PRESETS: InkStylusPreset[] = [
   { id: 'preset-pen-main', name: 'Stylo fin', tool: 'pen', color: 'auto', width: 2.5, shapeAssist: false },
-  { id: 'preset-fountain-title', name: 'Plume indigo', tool: 'fountain', color: '#4f46e5', width: 5.5, shapeAssist: false },
+  { id: 'preset-pen-indigo', name: 'Stylo indigo', tool: 'pen', color: '#4f46e5', width: 3.5, shapeAssist: false },
   { id: 'preset-pen-red', name: 'Correction', tool: 'pen', color: '#e11d48', width: 2.5, shapeAssist: false },
   { id: 'preset-pen-green', name: 'Schéma', tool: 'pen', color: '#059669', width: 3.5, shapeAssist: true },
   { id: 'preset-hl-yellow', name: 'Surligneur jaune', tool: 'highlighter', color: '#facc15', width: 20, shapeAssist: false },
@@ -201,7 +203,9 @@ export function strokeBounds(s: InkStroke): Bounds {
 }
 
 export function docBounds(doc: InkDocument): Bounds | null {
-  if (doc.strokes.length === 0) return null;
+  const hasStrokes = doc.strokes.length > 0;
+  const hasText = !!(doc.textBlocks && doc.textBlocks.length > 0);
+  if (!hasStrokes && !hasText) return null;
   let b: Bounds | null = null;
   for (const s of doc.strokes) {
     if (s.points.length < 3) continue;
@@ -215,7 +219,237 @@ export function docBounds(doc: InkDocument): Bounds | null {
         }
       : sb;
   }
+  if (doc.textBlocks) {
+    for (const tb of doc.textBlocks) {
+      const tbBounds = textBlockBounds(tb);
+      b = b
+        ? {
+            minX: Math.min(b.minX, tbBounds.minX),
+            minY: Math.min(b.minY, tbBounds.minY),
+            maxX: Math.max(b.maxX, tbBounds.maxX),
+            maxY: Math.max(b.maxY, tbBounds.maxY),
+          }
+        : tbBounds;
+    }
+  }
   return b;
+}
+
+// -------------------------------------------------------------------
+// Zones de Texte (annotations clavier dans l'espace monde)
+// -------------------------------------------------------------------
+export const TEXT_LINE_HEIGHT = 1.3;
+
+export function textBlockBounds(tb: InkTextBlock): Bounds {
+  const lines = (tb.text || ' ').split('\n');
+  const maxChars = Math.max(1, ...lines.map((l) => l.length));
+  const charW = tb.fontSize * (tb.bold ? 0.61 : 0.56);
+  const w = Math.max(tb.fontSize * 1.5, maxChars * charW + 8);
+  const h = Math.max(tb.fontSize * TEXT_LINE_HEIGHT, lines.length * tb.fontSize * TEXT_LINE_HEIGHT);
+  return { minX: tb.x - 2, minY: tb.y - 2, maxX: tb.x + w + 2, maxY: tb.y + h + 2 };
+}
+
+export function getTextBlockPageIndex(
+  tb: InkTextBlock,
+  size: InkPageSize = 'a4',
+  orientation: InkPageOrientation = 'portrait',
+  pageCount = 1
+): number {
+  const b = textBlockBounds(tb);
+  const cy = (b.minY + b.maxY) / 2;
+  const stride = getPageStride(size, orientation);
+  if (stride <= 0) return 0;
+  return Math.max(0, Math.min(Math.max(0, pageCount - 1), Math.floor(Math.max(0, cy + PAGE_GAP / 2) / stride)));
+}
+
+export function drawTextBlock(ctx: CanvasRenderingContext2D, tb: InkTextBlock) {
+  if (!tb.text) return;
+  const lines = tb.text.split('\n');
+  const lh = tb.fontSize * TEXT_LINE_HEIGHT;
+  ctx.save();
+  ctx.font = `${tb.bold ? '700' : '400'} ${tb.fontSize}px "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  ctx.fillStyle = safeColor(tb.color);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  for (let i = 0; i < lines.length; i++) {
+    ctx.fillText(lines[i], tb.x, tb.y + i * lh);
+  }
+  ctx.restore();
+}
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function textBlocksToSvgMarkup(blocks: InkTextBlock[]): string {
+  const out: string[] = [];
+  for (const tb of blocks) {
+    if (!tb.text) continue;
+    const lines = tb.text.split('\n');
+    const lh = tb.fontSize * TEXT_LINE_HEIGHT;
+    const weight = tb.bold ? '700' : '400';
+    const color = safeColor(tb.color);
+    const tspans = lines
+      .map((line, i) => `<tspan x="${f2(tb.x)}" y="${f2(tb.y + i * lh)}">${escapeXml(line || ' ')}</tspan>`)
+      .join('');
+    out.push(
+      `<text font-family="Poppins, -apple-system, Segoe UI, sans-serif" font-size="${f2(tb.fontSize)}" font-weight="${weight}" fill="${color}" dominant-baseline="text-before-edge">${tspans}</text>`
+    );
+  }
+  return out.join('');
+}
+
+// -------------------------------------------------------------------
+// Générateur de Formes & Flèches vectorielles (cliquer-glisser)
+// -------------------------------------------------------------------
+function toTriplets(xy: [number, number][]): number[] {
+  const pts: number[] = [];
+  for (const [x, y] of xy) pts.push(x, y, 0.5);
+  return pts;
+}
+
+function arrowHeadStroke(
+  tipX: number,
+  tipY: number,
+  fromX: number,
+  fromY: number,
+  width: number,
+  color: string
+): InkStroke {
+  const angle = Math.atan2(tipY - fromY, tipX - fromX);
+  const len = Math.max(12, width * 4.2);
+  const spread = Math.PI / 6;
+  const x1 = tipX - len * Math.cos(angle - spread);
+  const y1 = tipY - len * Math.sin(angle - spread);
+  const x2 = tipX - len * Math.cos(angle + spread);
+  const y2 = tipY - len * Math.sin(angle + spread);
+  return {
+    id: uid(),
+    tool: 'pen',
+    color,
+    width,
+    points: toTriplets([
+      [x1, y1],
+      [tipX, tipY],
+      [x2, y2],
+    ]),
+  };
+}
+
+export function buildShapeStrokes(
+  kind: InkShapeKind,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  color: string,
+  width: number,
+  constrain = false
+): InkStroke[] {
+  let ex = x1;
+  let ey = y1;
+  if (constrain) {
+    if (kind === 'line' || kind === 'arrow' || kind === 'double_arrow') {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const dist = Math.hypot(dx, dy);
+      const snapAngle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+      ex = x0 + Math.cos(snapAngle) * dist;
+      ey = y0 + Math.sin(snapAngle) * dist;
+    } else {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const size = Math.max(Math.abs(dx), Math.abs(dy));
+      ex = x0 + Math.sign(dx || 1) * size;
+      ey = y0 + Math.sign(dy || 1) * size;
+    }
+  }
+
+  if (Math.hypot(ex - x0, ey - y0) < 2) return [];
+
+  if (kind === 'line') {
+    return [{ id: uid(), tool: 'pen', color, width, points: toTriplets([[x0, y0], [ex, ey]]) }];
+  }
+  if (kind === 'arrow') {
+    return [
+      { id: uid(), tool: 'pen', color, width, points: toTriplets([[x0, y0], [ex, ey]]) },
+      arrowHeadStroke(ex, ey, x0, y0, width, color),
+    ];
+  }
+  if (kind === 'double_arrow') {
+    return [
+      { id: uid(), tool: 'pen', color, width, points: toTriplets([[x0, y0], [ex, ey]]) },
+      arrowHeadStroke(ex, ey, x0, y0, width, color),
+      arrowHeadStroke(x0, y0, ex, ey, width, color),
+    ];
+  }
+
+  const minX = Math.min(x0, ex);
+  const maxX = Math.max(x0, ex);
+  const minY = Math.min(y0, ey);
+  const maxY = Math.max(y0, ey);
+  const midX = (minX + maxX) / 2;
+  const midY = (minY + maxY) / 2;
+
+  if (kind === 'rect') {
+    return [{
+      id: uid(),
+      tool: 'pen',
+      color,
+      width,
+      points: toTriplets([
+        [minX, minY],
+        [maxX, minY],
+        [maxX, maxY],
+        [minX, maxY],
+        [minX, minY],
+      ]),
+    }];
+  }
+  if (kind === 'triangle') {
+    return [{
+      id: uid(),
+      tool: 'pen',
+      color,
+      width,
+      points: toTriplets([
+        [midX, minY],
+        [maxX, maxY],
+        [minX, maxY],
+        [midX, minY],
+      ]),
+    }];
+  }
+  if (kind === 'diamond') {
+    return [{
+      id: uid(),
+      tool: 'pen',
+      color,
+      width,
+      points: toTriplets([
+        [midX, minY],
+        [maxX, midY],
+        [midX, maxY],
+        [minX, midY],
+        [midX, minY],
+      ]),
+    }];
+  }
+
+  const rx = (maxX - minX) / 2;
+  const ry = (maxY - minY) / 2;
+  const segs = 36;
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    pts.push([midX + Math.cos(a) * rx, midY + Math.sin(a) * ry]);
+  }
+  return [{ id: uid(), tool: 'pen', color, width, points: toTriplets(pts) }];
 }
 
 export function boundsIntersect(a: Bounds, b: Bounds): boolean {
@@ -604,6 +838,9 @@ export function renderInkToBlob(doc: InkDocument): Promise<Blob | null> {
   ctx.translate(-b.minX, -b.minY);
   drawBackgroundWorld(ctx, doc.background, b, 1, doc.paperColor || 'dark');
   for (const s of doc.strokes) drawStroke(ctx, s);
+  if (doc.textBlocks) {
+    for (const tb of doc.textBlocks) drawTextBlock(ctx, tb);
+  }
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
 
@@ -628,6 +865,11 @@ export function renderInkPageToBlob(doc: InkDocument, pageIndex: number): Promis
   ctx.clip();
   for (const s of doc.strokes) {
     if (boundsIntersect(strokeBounds(s), rect)) drawStroke(ctx, s);
+  }
+  if (doc.textBlocks) {
+    for (const tb of doc.textBlocks) {
+      if (boundsIntersect(textBlockBounds(tb), rect)) drawTextBlock(ctx, tb);
+    }
   }
   ctx.restore();
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
@@ -660,6 +902,11 @@ export function renderInkAllPagesToBlob(doc: InkDocument): Promise<Blob | null> 
     drawBackgroundWorld(ctx, doc.background, srcRect, 1, doc.paperColor || 'dark');
     for (const s of doc.strokes) {
       if (boundsIntersect(strokeBounds(s), srcRect)) drawStroke(ctx, s);
+    }
+    if (doc.textBlocks) {
+      for (const tb of doc.textBlocks) {
+        if (boundsIntersect(textBlockBounds(tb), srcRect)) drawTextBlock(ctx, tb);
+      }
     }
     ctx.restore();
   }
@@ -726,7 +973,8 @@ export function inkPageToSvg(doc: InkDocument, pageIndex: number): string {
       `<rect x="${f2(rect.minX)}" y="${f2(rect.minY)}" width="${f2(w)}" height="${f2(h)}" fill="url(#${doc.background})"/>`
     );
   }
-  parts.push(`<g clip-path="url(#${clipId})">${strokesToSvgMarkup(visibleStrokes)}</g>`);
+  const visibleText = (doc.textBlocks || []).filter((tb) => boundsIntersect(textBlockBounds(tb), rect));
+  parts.push(`<g clip-path="url(#${clipId})">${strokesToSvgMarkup(visibleStrokes)}${textBlocksToSvgMarkup(visibleText)}</g>`);
   parts.push('</svg>');
   return parts.join('');
 }
@@ -808,6 +1056,9 @@ export function inkToSvg(doc: InkDocument): string {
         );
       }
     }
+  }
+  if (doc.textBlocks && doc.textBlocks.length > 0) {
+    parts.push(textBlocksToSvgMarkup(doc.textBlocks));
   }
 
   parts.push('</svg>');

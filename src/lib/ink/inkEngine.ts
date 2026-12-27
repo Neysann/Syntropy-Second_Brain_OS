@@ -14,7 +14,9 @@ import type {
   InkPageViewMode,
   InkPaperColor,
   InkPenTool,
+  InkShapeKind,
   InkStroke,
+  InkTextBlock,
   InkTool,
   InkWidthPreset,
   InkWidthPresetsMap,
@@ -25,13 +27,16 @@ import {
   DEFAULT_PEN_WIDTHS,
   PAGE_GAP,
   boundsIntersect,
+  buildShapeStrokes,
   drawBackgroundWorld,
   drawPageSheetWorld,
   drawStroke,
+  drawTextBlock,
   getPageDimensions,
   getPageRect,
   getPageStride,
   getStrokePageIndex,
+  getTextBlockPageIndex,
   inkAllPagesToSvgList,
   inkPageToSvg,
   inkToSvg,
@@ -45,6 +50,7 @@ import {
   splitStrokeByCircle,
   strokeBounds,
   strokeHitsCircle,
+  textBlockBounds,
   uid,
 } from '@/lib/ink/ink';
 
@@ -60,6 +66,12 @@ export interface InkSettings {
   eraserWidths?: InkEraserWidthsMap;
   shapeAssist: boolean;
   fingerDraws: boolean;
+  /** Forme active pour l'outil Formes & Flèches */
+  shapeKind?: InkShapeKind;
+  /** Taille de police (px monde) pour l'outil Zone de Texte */
+  textFontSize?: number;
+  /** Gras pour l'outil Zone de Texte */
+  textBold?: boolean;
 }
 
 export interface InkUiState {
@@ -79,10 +91,15 @@ export interface InkUiState {
   pageCount: number;
   activePage: number;
   activePageHasStrokes: boolean;
+  // Zones de texte
+  selectedTextBlock: InkTextBlock | null;
+  selectedTextScreenPos: { x: number; y: number; w: number; h: number } | null;
+  editingTextId: string | null;
 }
 
 interface HistoryEntry {
   strokes: InkStroke[];
+  textBlocks: InkTextBlock[];
   pageCount: number;
 }
 
@@ -93,6 +110,7 @@ interface InkEngineOptions {
   onUiChange: (ui: InkUiState) => void;
   onToolShortcut?: (tool: InkTool) => void;
   onToggleShapeAssist?: () => void;
+  onTextEditRequest?: (block: InkTextBlock) => void;
 }
 
 export const PEN_WIDTHS: InkWidthPresetsMap = DEFAULT_PEN_WIDTHS;
@@ -100,7 +118,7 @@ const MIN_SCALE = 0.2;
 const MAX_SCALE = 6;
 const HISTORY_MAX = 60;
 
-type Gesture = 'none' | 'draw' | 'erase' | 'lassoSelect' | 'lassoMove' | 'lassoScale' | 'pan' | 'pinch';
+type Gesture = 'none' | 'draw' | 'shape' | 'textMove' | 'erase' | 'lassoSelect' | 'lassoMove' | 'lassoScale' | 'pan' | 'pinch';
 
 interface Live {
   tool: InkPenTool;
@@ -163,6 +181,7 @@ export class InkEngine {
   private dpr = 1;
 
   private strokes: InkStroke[];
+  private textBlocks: InkTextBlock[] = [];
   private background: InkBackground;
   private paperColor: InkPaperColor = 'dark';
   private layout: InkLayout = 'infinite';
@@ -179,6 +198,21 @@ export class InkEngine {
   private onUiChange: (ui: InkUiState) => void;
   private onToolShortcut?: (tool: InkTool) => void;
   private onToggleShapeAssist?: () => void;
+  private onTextEditRequest?: (block: InkTextBlock) => void;
+
+  private shapeDraft: {
+    kind: InkShapeKind;
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+    constrain: boolean;
+    pageRect?: Bounds;
+  } | null = null;
+  private selectedTextId: string | null = null;
+  private editingTextId: string | null = null;
+  private textMoveStart: { wx: number; wy: number; origX: number; origY: number; pageRect?: Bounds } | null = null;
+  private lastTextClick: { id: string; t: number } = { id: '', t: 0 };
 
   private cacheDirty = true;
   private raf = 0;
@@ -218,6 +252,7 @@ export class InkEngine {
     this.cache = document.createElement('canvas');
     this.cctx = this.cache.getContext('2d')!;
     this.strokes = opts.doc.strokes;
+    this.textBlocks = opts.doc.textBlocks ? opts.doc.textBlocks.map((b) => ({ ...b })) : [];
     this.background = opts.doc.background;
     this.paperColor = opts.doc.paperColor || 'dark';
     this.layout = opts.doc.layout === 'pages' ? 'pages' : 'infinite';
@@ -231,7 +266,8 @@ export class InkEngine {
     this.onUiChange = opts.onUiChange;
     this.onToolShortcut = opts.onToolShortcut;
     this.onToggleShapeAssist = opts.onToggleShapeAssist;
-    this.needsFit = this.layout === 'pages' || this.strokes.length > 0;
+    this.onTextEditRequest = opts.onTextEditRequest;
+    this.needsFit = this.layout === 'pages' || this.strokes.length > 0 || this.textBlocks.length > 0;
 
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', this.onPointerDown);
@@ -268,6 +304,7 @@ export class InkEngine {
     const prev = this.settings;
     this.settings = s;
     if (prev.tool !== s.tool && prev.tool === 'lasso') this.clearSelection();
+    if (prev.tool !== s.tool && prev.tool === 'text') this.clearTextSelection();
     this.updateCursor();
     this.requestRender();
   }
@@ -288,6 +325,7 @@ export class InkEngine {
 
   setDocument(doc: InkDocument) {
     this.strokes = doc.strokes;
+    this.textBlocks = doc.textBlocks ? doc.textBlocks.map((b) => ({ ...b })) : [];
     this.background = doc.background;
     this.paperColor = doc.paperColor || 'dark';
     this.layout = doc.layout === 'pages' ? 'pages' : 'infinite';
@@ -296,11 +334,13 @@ export class InkEngine {
     this.pageViewMode = doc.pageViewMode || 'vertical';
     this.pageCount = Math.max(1, Math.round(doc.pageCount || 1));
     this.activePage = 0;
+    this.selectedTextId = null;
+    this.editingTextId = null;
     this.undoStack = [];
     this.redoStack = [];
     this.clearSelection(false);
     this.cacheDirty = true;
-    this.needsFit = this.layout === 'pages' || doc.strokes.length > 0;
+    this.needsFit = this.layout === 'pages' || doc.strokes.length > 0 || this.textBlocks.length > 0;
     if (this.cssW > 0) this.applyPendingFit();
     this.emitUi();
     this.requestRender();
@@ -312,6 +352,7 @@ export class InkEngine {
       background: this.background,
       paperColor: this.paperColor,
       strokes: this.strokes,
+      ...(this.textBlocks.length > 0 ? { textBlocks: this.textBlocks } : {}),
       layout: this.layout,
       ...(this.layout === 'pages'
         ? {
@@ -345,21 +386,115 @@ export class InkEngine {
   undo() {
     const prev = this.undoStack.pop();
     if (!prev) return;
-    this.redoStack.push({ strokes: this.strokes, pageCount: this.pageCount });
+    this.redoStack.push({ strokes: this.strokes, textBlocks: this.textBlocks, pageCount: this.pageCount });
     this.strokes = prev.strokes;
+    this.textBlocks = prev.textBlocks;
     this.pageCount = Math.max(1, prev.pageCount);
     this.activePage = Math.min(this.activePage, this.pageCount - 1);
+    this.selectedTextId = null;
+    this.editingTextId = null;
     this.afterHistoryChange();
   }
 
   redo() {
     const next = this.redoStack.pop();
     if (!next) return;
-    this.undoStack.push({ strokes: this.strokes, pageCount: this.pageCount });
+    this.undoStack.push({ strokes: this.strokes, textBlocks: this.textBlocks, pageCount: this.pageCount });
     this.strokes = next.strokes;
+    this.textBlocks = next.textBlocks;
     this.pageCount = Math.max(1, next.pageCount);
     this.activePage = Math.min(this.activePage, this.pageCount - 1);
+    this.selectedTextId = null;
+    this.editingTextId = null;
     this.afterHistoryChange();
+  }
+
+  // ------------------------------------------------------------------
+  // Zones de Texte (annotations clavier)
+  // ------------------------------------------------------------------
+  commitTextBlock(block: InkTextBlock) {
+    this.editingTextId = null;
+    const trimmed = block.text.replace(/\s+$/g, '');
+    const exists = this.textBlocks.some((b) => b.id === block.id);
+    if (!trimmed) {
+      if (exists) {
+        const nextText = this.textBlocks.filter((b) => b.id !== block.id);
+        this.selectedTextId = null;
+        this.commit(this.strokes, undefined, undefined, nextText);
+      } else {
+        this.selectedTextId = null;
+        this.cacheDirty = true;
+        this.emitUi();
+        this.requestRender();
+      }
+      return;
+    }
+    const clean: InkTextBlock = { ...block, text: trimmed };
+    const nextText = exists
+      ? this.textBlocks.map((b) => (b.id === clean.id ? clean : b))
+      : [...this.textBlocks, clean];
+    this.selectedTextId = clean.id;
+    this.commit(this.strokes, undefined, undefined, nextText);
+  }
+
+  cancelTextEdit() {
+    this.editingTextId = null;
+    this.cacheDirty = true;
+    this.emitUi();
+    this.requestRender();
+  }
+
+  editSelectedText() {
+    if (!this.selectedTextId) return;
+    const b = this.textBlocks.find((tb) => tb.id === this.selectedTextId);
+    if (!b) return;
+    this.editingTextId = b.id;
+    this.cacheDirty = true;
+    this.emitUi();
+    this.requestRender();
+    this.onTextEditRequest?.({ ...b });
+  }
+
+  updateSelectedTextStyle(partial: { color?: string; fontSize?: number; bold?: boolean }) {
+    if (!this.selectedTextId) return;
+    const id = this.selectedTextId;
+    const nextText = this.textBlocks.map((tb) => {
+      if (tb.id !== id) return tb;
+      return {
+        ...tb,
+        ...(partial.color !== undefined ? { color: partial.color } : {}),
+        ...(partial.fontSize !== undefined
+          ? { fontSize: Math.max(8, Math.min(96, Math.round(partial.fontSize))) }
+          : {}),
+        ...(partial.bold !== undefined ? { bold: partial.bold } : {}),
+      };
+    });
+    this.commit(this.strokes, undefined, undefined, nextText);
+  }
+
+  duplicateSelectedText() {
+    if (!this.selectedTextId) return;
+    const b = this.textBlocks.find((tb) => tb.id === this.selectedTextId);
+    if (!b) return;
+    const offset = 20 / Math.max(0.25, this.view.scale);
+    const clone: InkTextBlock = { ...b, id: uid(), x: b.x + offset, y: b.y + offset };
+    this.selectedTextId = clone.id;
+    this.commit(this.strokes, undefined, undefined, [...this.textBlocks, clone]);
+  }
+
+  deleteSelectedText() {
+    if (!this.selectedTextId) return;
+    const id = this.selectedTextId;
+    this.selectedTextId = null;
+    this.editingTextId = null;
+    this.commit(this.strokes, undefined, undefined, this.textBlocks.filter((tb) => tb.id !== id));
+  }
+
+  clearTextSelection() {
+    if (!this.selectedTextId && !this.editingTextId) return;
+    this.selectedTextId = null;
+    this.emitUi();
+    this.requestRender();
   }
 
   // ------------------------------------------------------------------
@@ -435,13 +570,18 @@ export class InkEngine {
         : this.pageCount;
     const stride = getPageStride(this.pageSize, this.pageOrientation);
     let nextStrokes = this.strokes;
+    let nextText = this.textBlocks;
     if (insertAt < this.pageCount) {
       nextStrokes = this.strokes.map((s) => {
         const pi = getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount);
         return pi >= insertAt ? shiftStrokeY(s, stride) : s;
       });
+      nextText = this.textBlocks.map((tb) => {
+        const pi = getTextBlockPageIndex(tb, this.pageSize, this.pageOrientation, this.pageCount);
+        return pi >= insertAt ? { ...tb, y: tb.y + stride } : tb;
+      });
     }
-    this.commit(nextStrokes, undefined, this.pageCount + 1);
+    this.commit(nextStrokes, undefined, this.pageCount + 1, nextText);
     this.activePage = insertAt;
     this.fitPage(insertAt, this.pageViewMode === 'single' ? 'center' : 'top');
   }
@@ -462,7 +602,19 @@ export class InkEngine {
         shifted.push(s);
       }
     }
-    this.commit([...shifted, ...clones], undefined, this.pageCount + 1);
+    const nextText: InkTextBlock[] = [];
+    for (const tb of this.textBlocks) {
+      const pi = getTextBlockPageIndex(tb, this.pageSize, this.pageOrientation, this.pageCount);
+      if (pi === index) {
+        nextText.push(tb);
+        nextText.push({ ...tb, id: uid(), y: tb.y + stride });
+      } else if (pi > index) {
+        nextText.push({ ...tb, y: tb.y + stride });
+      } else {
+        nextText.push(tb);
+      }
+    }
+    this.commit([...shifted, ...clones], undefined, this.pageCount + 1, nextText);
     this.activePage = index + 1;
     this.fitPage(this.activePage, this.pageViewMode === 'single' ? 'center' : 'top');
   }
@@ -477,9 +629,17 @@ export class InkEngine {
       if (pi > index) nextStrokes.push(shiftStrokeY(s, -stride));
       else nextStrokes.push(s);
     }
+    const nextText: InkTextBlock[] = [];
+    for (const tb of this.textBlocks) {
+      const pi = getTextBlockPageIndex(tb, this.pageSize, this.pageOrientation, this.pageCount);
+      if (pi === index) continue;
+      if (pi > index) nextText.push({ ...tb, y: tb.y - stride });
+      else nextText.push(tb);
+    }
     this.clearSelection(false);
+    this.selectedTextId = null;
     const nextCount = this.pageCount - 1;
-    this.commit(nextStrokes, undefined, nextCount);
+    this.commit(nextStrokes, undefined, nextCount, nextText);
     this.activePage = Math.min(index, nextCount - 1);
     this.fitPage(this.activePage, this.pageViewMode === 'single' ? 'center' : 'top');
   }
@@ -509,8 +669,10 @@ export class InkEngine {
   }
 
   clear() {
-    if (this.strokes.length === 0) return;
-    this.commit([]);
+    if (this.strokes.length === 0 && this.textBlocks.length === 0) return;
+    this.selectedTextId = null;
+    this.editingTextId = null;
+    this.commit([], undefined, undefined, []);
     this.clearSelection(false);
   }
 
@@ -630,11 +792,21 @@ export class InkEngine {
   // ------------------------------------------------------------------
   // État / historique
   // ------------------------------------------------------------------
-  private commit(next: InkStroke[], prevOverride?: InkStroke[], nextPageCount?: number) {
-    this.undoStack.push({ strokes: prevOverride ?? this.strokes, pageCount: this.pageCount });
+  private commit(
+    next: InkStroke[],
+    prevOverride?: InkStroke[],
+    nextPageCount?: number,
+    nextTextBlocks?: InkTextBlock[]
+  ) {
+    this.undoStack.push({
+      strokes: prevOverride ?? this.strokes,
+      textBlocks: this.textBlocks,
+      pageCount: this.pageCount,
+    });
     if (this.undoStack.length > HISTORY_MAX) this.undoStack.shift();
     this.redoStack = [];
     this.strokes = next;
+    if (nextTextBlocks !== undefined) this.textBlocks = nextTextBlocks;
     if (typeof nextPageCount === 'number') this.pageCount = Math.max(1, nextPageCount);
     this.cacheDirty = true;
     this.emitUi();
@@ -673,11 +845,30 @@ export class InkEngine {
         h: Math.round(c.y - a.y),
       };
     }
-    let activePageHasStrokes = this.strokes.length > 0;
+    let activePageHasStrokes = this.strokes.length > 0 || this.textBlocks.length > 0;
     if (this.layout === 'pages') {
-      activePageHasStrokes = this.strokes.some(
-        (s) => getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) === this.activePage
-      );
+      activePageHasStrokes =
+        this.strokes.some(
+          (s) => getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) === this.activePage
+        ) ||
+        this.textBlocks.some(
+          (tb) => getTextBlockPageIndex(tb, this.pageSize, this.pageOrientation, this.pageCount) === this.activePage
+        );
+    }
+    const selectedTextBlock = this.selectedTextId
+      ? this.textBlocks.find((tb) => tb.id === this.selectedTextId) ?? null
+      : null;
+    let selectedTextScreenPos: { x: number; y: number; w: number; h: number } | null = null;
+    if (selectedTextBlock) {
+      const tbB = textBlockBounds(selectedTextBlock);
+      const a = this.toScreen(tbB.minX, tbB.minY);
+      const c = this.toScreen(tbB.maxX, tbB.maxY);
+      selectedTextScreenPos = {
+        x: Math.round(a.x),
+        y: Math.round(a.y),
+        w: Math.round(c.x - a.x),
+        h: Math.round(c.y - a.y),
+      };
     }
     const ui: InkUiState = {
       canUndo: this.undoStack.length > 0,
@@ -686,7 +877,7 @@ export class InkEngine {
       hasSelection: !!this.selection,
       selectedCount: this.selection ? this.selection.size : 0,
       selectionBounds,
-      hasStrokes: this.strokes.length > 0,
+      hasStrokes: this.strokes.length > 0 || this.textBlocks.length > 0,
       view: { ...this.view },
       layout: this.layout,
       pageSize: this.pageSize,
@@ -695,6 +886,9 @@ export class InkEngine {
       pageCount: this.pageCount,
       activePage: this.activePage,
       activePageHasStrokes,
+      selectedTextBlock,
+      selectedTextScreenPos,
+      editingTextId: this.editingTextId,
     };
     const key = JSON.stringify(ui);
     if (key === this.lastUi) return;
@@ -830,7 +1024,23 @@ export class InkEngine {
     if (this.gesture === 'pan' || this.spacePan) c = this.gesture === 'pan' ? 'grabbing' : 'grab';
     else if (this.settings.tool === 'eraser') c = 'none';
     else if (this.settings.tool === 'lasso') c = 'default';
+    else if (this.settings.tool === 'text') c = 'text';
     this.canvas.style.cursor = c;
+  }
+
+  private hitTestTextBlock(wx: number, wy: number): InkTextBlock | null {
+    const singleOnly = this.layout === 'pages' && this.pageViewMode === 'single';
+    for (let i = this.textBlocks.length - 1; i >= 0; i--) {
+      const tb = this.textBlocks[i];
+      if (singleOnly && getTextBlockPageIndex(tb, this.pageSize, this.pageOrientation, this.pageCount) !== this.activePage) {
+        continue;
+      }
+      const b = textBlockBounds(tb);
+      if (wx >= b.minX - 6 && wx <= b.maxX + 6 && wy >= b.minY - 6 && wy <= b.maxY + 6) {
+        return tb;
+      }
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------
@@ -864,14 +1074,21 @@ export class InkEngine {
       if (this.selection) {
         e.preventDefault();
         this.duplicateSelection();
+      } else if (this.selectedTextId) {
+        e.preventDefault();
+        this.duplicateSelectedText();
       }
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       if (this.selection) {
         e.preventDefault();
         this.deleteSelection();
+      } else if (this.selectedTextId) {
+        e.preventDefault();
+        this.deleteSelectedText();
       }
     } else if (e.key === 'Escape') {
       if (this.selection) this.clearSelection();
+      if (this.selectedTextId) this.clearTextSelection();
     } else if (e.key === ' ') {
       e.preventDefault();
       if (!this.spacePan) {
@@ -886,8 +1103,9 @@ export class InkEngine {
       this.prevPage();
     } else if (!mod && !e.altKey) {
       if (key === 'p') this.onToolShortcut?.('pen');
-      else if (key === 'f') this.onToolShortcut?.('fountain');
       else if (key === 'h') this.onToolShortcut?.('highlighter');
+      else if (key === 'r') this.onToolShortcut?.('shape');
+      else if (key === 't') this.onToolShortcut?.('text');
       else if (key === 'e') this.onToolShortcut?.('eraser');
       else if (key === 'l') this.onToolShortcut?.('lasso');
       else if (key === 's') this.onToggleShapeAssist?.();
@@ -1043,6 +1261,89 @@ export class InkEngine {
       return;
     }
 
+    if (tool === 'text') {
+      const hit = this.hitTestTextBlock(w.x, w.y);
+      if (hit) {
+        const now = performance.now();
+        if (this.lastTextClick.id === hit.id && now - this.lastTextClick.t < 420) {
+          this.lastTextClick = { id: '', t: 0 };
+          this.selectedTextId = hit.id;
+          this.editingTextId = hit.id;
+          this.cacheDirty = true;
+          this.emitUi();
+          this.requestRender();
+          this.onTextEditRequest?.({ ...hit });
+          return;
+        }
+        this.lastTextClick = { id: hit.id, t: now };
+        this.selectedTextId = hit.id;
+        this.gesture = 'textMove';
+        const pageRect = this.layout === 'pages' ? (this.findPageRectAtPoint(w.x, w.y) ?? undefined) : undefined;
+        this.textMoveStart = { wx: w.x, wy: w.y, origX: hit.x, origY: hit.y, pageRect };
+        this.emitUi();
+        this.requestRender();
+        return;
+      }
+      // Clic sur zone vide -> créer un nouveau bloc texte inline
+      let pageRect: Bounds | undefined;
+      if (this.layout === 'pages') {
+        const hr = this.findPageRectAtPoint(w.x, w.y);
+        if (!hr) {
+          this.clearTextSelection();
+          return;
+        }
+        pageRect = hr;
+      }
+      const x = pageRect ? Math.max(pageRect.minX + 8, Math.min(pageRect.maxX - 40, w.x)) : w.x;
+      const y = pageRect ? Math.max(pageRect.minY + 8, Math.min(pageRect.maxY - 28, w.y)) : w.y;
+      const fresh: InkTextBlock = {
+        id: uid(),
+        text: '',
+        x,
+        y,
+        color: this.settings.color,
+        fontSize: this.settings.textFontSize ?? 18,
+        bold: this.settings.textBold ?? false,
+      };
+      this.selectedTextId = null;
+      this.editingTextId = fresh.id;
+      this.emitUi();
+      this.requestRender();
+      this.onTextEditRequest?.(fresh);
+      return;
+    }
+
+    // Toute autre action désélectionne le bloc texte actif
+    if (this.selectedTextId) {
+      this.selectedTextId = null;
+      this.emitUi();
+    }
+
+    if (tool === 'shape') {
+      let pageRect: Bounds | undefined;
+      if (this.layout === 'pages') {
+        const hitRect = this.findPageRectAtPoint(w.x, w.y);
+        if (!hitRect) return;
+        pageRect = hitRect;
+      }
+      this.gesture = 'shape';
+      this.shapeDraft = {
+        kind: this.settings.shapeKind || 'arrow',
+        x0: w.x,
+        y0: w.y,
+        x1: w.x,
+        y1: w.y,
+        constrain: e.shiftKey,
+        pageRect,
+      };
+      this.liveStyle = {
+        color: this.settings.color,
+        width: this.getActivePenWidth('pen'),
+      };
+      this.requestRender();
+      return;
+    }
+
     // Stylos
     const penTool = tool as InkPenTool;
     let pageRect: Bounds | undefined;
@@ -1117,7 +1418,8 @@ export class InkEngine {
         this.layout === 'pages' &&
         (this.settings.tool === 'pen' ||
           this.settings.tool === 'fountain' ||
-          this.settings.tool === 'highlighter')
+          this.settings.tool === 'highlighter' ||
+          this.settings.tool === 'shape')
       ) {
         const w = this.toWorld(this.pos(e));
         const inside = !!this.findPageRectAtPoint(w.x, w.y);
@@ -1142,6 +1444,35 @@ export class InkEngine {
   private moveAction(e: PointerEvent) {
     const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
     const list = coalesced.length > 0 ? coalesced : [e];
+
+    if (this.gesture === 'shape' && this.shapeDraft) {
+      const rawW = this.toWorld(this.pos(e));
+      const pr = this.shapeDraft.pageRect;
+      this.shapeDraft.x1 = pr ? Math.max(pr.minX, Math.min(pr.maxX, rawW.x)) : rawW.x;
+      this.shapeDraft.y1 = pr ? Math.max(pr.minY, Math.min(pr.maxY, rawW.y)) : rawW.y;
+      this.shapeDraft.constrain = e.shiftKey;
+      this.requestRender();
+      return;
+    }
+
+    if (this.gesture === 'textMove' && this.textMoveStart && this.selectedTextId) {
+      const w = this.toWorld(this.pos(e));
+      const dx = w.x - this.textMoveStart.wx;
+      const dy = w.y - this.textMoveStart.wy;
+      const pr = this.textMoveStart.pageRect;
+      const nx = pr
+        ? Math.max(pr.minX + 4, Math.min(pr.maxX - 24, this.textMoveStart.origX + dx))
+        : this.textMoveStart.origX + dx;
+      const ny = pr
+        ? Math.max(pr.minY + 4, Math.min(pr.maxY - 20, this.textMoveStart.origY + dy))
+        : this.textMoveStart.origY + dy;
+      const id = this.selectedTextId;
+      this.textBlocks = this.textBlocks.map((tb) => (tb.id === id ? { ...tb, x: nx, y: ny } : tb));
+      this.cacheDirty = true;
+      this.emitUi();
+      this.requestRender();
+      return;
+    }
 
     if (this.gesture === 'draw' && this.live) {
       const live = this.live;
@@ -1267,6 +1598,47 @@ export class InkEngine {
     const g = this.gesture;
     this.gesture = 'none';
     this.updateCursor();
+
+    if (g === 'shape' && this.shapeDraft) {
+      const d = this.shapeDraft;
+      this.shapeDraft = null;
+      const built = buildShapeStrokes(
+        d.kind,
+        d.x0,
+        d.y0,
+        d.x1,
+        d.y1,
+        this.liveStyle.color,
+        this.liveStyle.width,
+        d.constrain
+      );
+      if (built.length > 0) {
+        const clamped = d.pageRect
+          ? built.map((s) => ({ ...s, points: clampPointsToBounds(s.points, d.pageRect!) }))
+          : built;
+        this.commit([...this.strokes, ...clamped]);
+      } else {
+        this.requestRender();
+      }
+      return;
+    }
+
+    if (g === 'textMove') {
+      const hadMove =
+        !!this.textMoveStart &&
+        !!this.selectedTextId &&
+        (() => {
+          const b = this.textBlocks.find((tb) => tb.id === this.selectedTextId);
+          return b ? Math.hypot(b.x - this.textMoveStart.origX, b.y - this.textMoveStart.origY) > 1.5 : false;
+        })();
+      this.textMoveStart = null;
+      if (hadMove) {
+        this.onChange(this.getDocument());
+      }
+      this.emitUi();
+      this.requestRender();
+      return;
+    }
 
     if (g === 'draw' && this.live) {
       const live = this.live;
@@ -1463,6 +1835,11 @@ export class InkEngine {
           if (!boundsIntersect(this.boundsOf(s), rect)) continue;
           drawStroke(c, s);
         }
+        for (const tb of this.textBlocks) {
+          if (tb.id === this.editingTextId) continue;
+          if (!boundsIntersect(textBlockBounds(tb), rect)) continue;
+          drawTextBlock(c, tb);
+        }
         c.restore();
       }
     } else {
@@ -1472,6 +1849,11 @@ export class InkEngine {
         if (sel && sel.has(s.id)) continue;
         if (!boundsIntersect(this.boundsOf(s), vis)) continue;
         drawStroke(c, s);
+      }
+      for (const tb of this.textBlocks) {
+        if (tb.id === this.editingTextId) continue;
+        if (!boundsIntersect(textBlockBounds(tb), vis)) continue;
+        drawTextBlock(c, tb);
       }
     }
     this.cacheDirty = false;
@@ -1539,11 +1921,50 @@ export class InkEngine {
         });
       }
     }
+    if (this.shapeDraft) {
+      const sd = this.shapeDraft;
+      const preview = buildShapeStrokes(
+        sd.kind,
+        sd.x0,
+        sd.y0,
+        sd.x1,
+        sd.y1,
+        this.liveStyle.color,
+        this.liveStyle.width,
+        sd.constrain
+      );
+      if (preview.length > 0) {
+        ctx.save();
+        if (sd.pageRect) {
+          const r = sd.pageRect;
+          ctx.beginPath();
+          ctx.rect(r.minX, r.minY, r.maxX - r.minX, r.maxY - r.minY);
+          ctx.clip();
+        }
+        ctx.globalAlpha = 0.85;
+        for (const ps of preview) drawStroke(ctx, ps);
+        ctx.restore();
+      }
+    }
 
     // Surcouche (espace écran)
     ctx.setTransform(d, 0, 0, d, 0, 0);
     const accent = this.getAccentColor();
     const lightPaper = isLightPaper(this.paperColor);
+    if (this.selectedTextId && this.selectedTextId !== this.editingTextId) {
+      const tb = this.textBlocks.find((b) => b.id === this.selectedTextId);
+      if (tb) {
+        const b = textBlockBounds(tb);
+        const a = this.toScreen(b.minX, b.minY);
+        const c = this.toScreen(b.maxX, b.maxY);
+        ctx.save();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(a.x, a.y, c.x - a.x, c.y - a.y);
+        ctx.restore();
+      }
+    }
     if (this.selBox && this.selection) {
       const b = moving ? transformBounds(this.selBox, t) : this.selBox;
       const a = this.toScreen(b.minX, b.minY);
