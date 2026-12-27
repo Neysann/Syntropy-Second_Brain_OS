@@ -276,7 +276,7 @@ export default function AdminUpdateSection({
     if (electron?.openDirectDownload) {
       await electron.openDirectDownload(targetVer);
     } else {
-      const url = `https://github.com/Neysann/second-brain-os/releases/download/v${targetVer}/Syntropy-OS-Setup-${targetVer}.exe`;
+      const url = `https://github.com/Neysann/Syntropy-Second_Brain_OS/releases/download/v${targetVer}/Syntropy-OS-Setup-${targetVer}.exe`;
       window.open(url, '_blank');
     }
     onNotification?.(

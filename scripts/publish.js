@@ -20,7 +20,7 @@ const version = pkg.version;
 const tagName = `v${version}`;
 console.log(`🏷️ Version cible     : ${tagName}\n`);
 
-// 2. Synchronisation récursive vers second-brain-os si sous-dossier Git
+// 2. Synchronisation miroir récursive vers second-brain-os (ajout, mise à jour & suppressions)
 function copyRecursiveSync(src, dest, ignoreList = []) {
   if (!fs.existsSync(src)) return;
   const baseName = path.basename(src);
@@ -39,8 +39,26 @@ function copyRecursiveSync(src, dest, ignoreList = []) {
   }
 }
 
+function pruneRemovedSync(src, dest, ignoreList = []) {
+  if (!fs.existsSync(dest)) return;
+  const baseName = path.basename(dest);
+  if (ignoreList.includes(baseName)) return;
+
+  if (!fs.existsSync(src)) {
+    fs.rmSync(dest, { recursive: true, force: true });
+    console.log(`🗑️  Supprimé (miroir) : ${path.relative(gitDir, dest)}`);
+    return;
+  }
+
+  if (fs.statSync(dest).isDirectory() && fs.statSync(src).isDirectory()) {
+    for (const child of fs.readdirSync(dest)) {
+      pruneRemovedSync(path.join(src, child), path.join(dest, child), ignoreList);
+    }
+  }
+}
+
 if (gitDir !== rootDir) {
-  console.log('📦 Synchronisation des fichiers vers second-brain-os/...');
+  console.log('📦 Synchronisation miroir vers second-brain-os/...');
   const dirsToSync = ['src', 'public', 'electron', '.github', 'scripts', 'config', 'docs'];
   const filesToSync = [
     'package.json',
@@ -49,6 +67,7 @@ if (gitDir !== rootDir) {
     'firebase.json',
     '.firebaserc',
     'README.md',
+    'DESIGN.md',
   ];
   const ignoreList = [
     'node_modules',
@@ -61,11 +80,15 @@ if (gitDir !== rootDir) {
     'check-domains.js',
     'sync-firebase-auth.js',
     '.env',
-    '.env.local'
+    '.env.local',
+    '.env.production',
   ];
 
   for (const d of dirsToSync) {
-    copyRecursiveSync(path.join(rootDir, d), path.join(gitDir, d), ignoreList);
+    const srcD = path.join(rootDir, d);
+    const dstD = path.join(gitDir, d);
+    copyRecursiveSync(srcD, dstD, ignoreList);
+    pruneRemovedSync(srcD, dstD, ignoreList);
   }
   for (const f of filesToSync) {
     const srcF = path.join(rootDir, f);
@@ -125,7 +148,7 @@ try {
 // 4. Build et déploiement Firebase Hosting
 try {
   console.log('\n🔥 Déploiement sur Firebase Hosting...');
-  console.log('🔨 Compilation de l\'application Next.js (production build)...');
+  console.log("🔨 Compilation de l'application Next.js (production build)...");
   run('npm run build', rootDir);
 
   console.log('☁️ Téléversement sur Firebase Hosting & Firestore Rules...');
@@ -137,6 +160,6 @@ try {
 
 console.log('\n====================================================');
 console.log('🎉 PUBLICATION TERMINÉE');
-console.log(`🌐 Site Web en direct : https://second-brain-os-e6a83.web.app`);
-console.log(`🐙 Dépôt GitHub       : https://github.com/Neysann/second-brain-os`);
+console.log('🌐 Site Web en direct : https://second-brain-os-e6a83.web.app');
+console.log('🐙 Dépôt GitHub       : https://github.com/Neysann/Syntropy-Second_Brain_OS');
 console.log('====================================================\n');

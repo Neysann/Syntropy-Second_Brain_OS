@@ -2,6 +2,17 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.1.5] - 2026-12-27 (Cohérence Mode Clair/Sombre, Nouvelle URL GitHub & Sync Miroir)
+--------------------------------------------------------------------------------
+1. Cohérence visuelle Mode Clair / Mode Sombre :
+- Correction complète des surfaces sombres codées en dur dans `src/app/budget/page.tsx` (boutons Plafond/Reset, barres de progression, zone camembert SVG, cartes catégories, barre de recherche/filtres, en-tête/séparateurs de tableau et modales Nouvelle Opération / Plafond).
+- Harmonisation des badges non gardés dans `src/app/calendar/page.tsx` et `src/app/settings/page.tsx`.
+- Micro-libellé obsolète `Noir Pur (OLED)` remplacé par `Fond sombre` dans `PAPER_COLOR_SETTINGS` (`src/app/settings/page.tsx`).
+
+2. Nouvelle URL GitHub & Outillage de release :
+- Mise à jour du remote Git `second-brain-os/` et de toutes les références GitHub (`second-brain-os` → `Syntropy-Second_Brain_OS`) dans `config/electron-builder.json`, `electron/auto-updater.js`, `scripts/publish.js`, `scripts/release-tag.js`, `src/app/settings/page.tsx`, `src/components/admin/AdminControlPanel.tsx`, `src/components/evris/EvrisHub.tsx` et `src/components/settings/AdminUpdateSection.tsx`.
+- Amélioration de `scripts/publish.js` : ajout de `DESIGN.md` dans `filesToSync` et ajout de `pruneRemovedSync()` pour synchroniser en miroir les suppressions de fichiers vers `second-brain-os/`.
+
 #### [V3.1.4] - 2026-12-27 (Transitions de Pages & Filet de Progression)
 --------------------------------------------------------------------------------
 1. Animations de navigation (`src/app/globals.css`, `src/components/layout/AppShell.tsx`) :

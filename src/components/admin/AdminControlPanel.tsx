@@ -113,7 +113,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
     }
 
     const localPath = `C:\\PROJET ASSISTANT - JARVIS\\dist\\Syntropy-OS-Setup-${appVersion}.exe`;
-    const githubReleaseUrl = "https://github.com/Neysann/second-brain-os/releases/latest";
+    const githubReleaseUrl = "https://github.com/Neysann/Syntropy-Second_Brain_OS/releases/latest";
 
     // Copie du chemin local dans le presse-papier
     try {
@@ -340,7 +340,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               Droits Root Actifs
             </span>
             <a
-              href="https://github.com/Neysann/second-brain-os"
+              href="https://github.com/Neysann/Syntropy-Second_Brain_OS"
               target="_blank"
               rel="noopener noreferrer"
  className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center gap-1.5 transition-all transform hover:scale-[1.02] active:scale-[0.98] ${
@@ -445,7 +445,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {/* Carte Dépôt GitHub */}
               <a
-                href="https://github.com/Neysann/second-brain-os"
+                href="https://github.com/Neysann/Syntropy-Second_Brain_OS"
                 target="_blank"
                 rel="noopener noreferrer"
  className={`p-4 rounded-[var(--radius-md)] border transition-all flex items-center justify-between gap-4 group ${
@@ -470,7 +470,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                       </span>
                     </div>
                     <p className={`text-[11px] truncate mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                      github.com/Neysann/second-brain-os
+                      github.com/Neysann/Syntropy-Second_Brain_OS
                     </p>
                   </div>
                 </div>

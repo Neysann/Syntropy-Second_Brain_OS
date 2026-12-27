@@ -69,7 +69,7 @@ try {
 
   console.log(`\n✅ Tag ${tagName} poussé avec succès sur GitHub !`);
   console.log(`⚡ Le workflow GitHub Actions 'Release Syntropy OS Desktop' a été déclenché.`);
-  console.log(`🔗 Suivez la compilation en direct sur : https://github.com/Neysann/second-brain-os/actions\n`);
+  console.log(`🔗 Suivez la compilation en direct sur : https://github.com/Neysann/Syntropy-Second_Brain_OS/actions\n`);
 } catch (error) {
   console.error(`\n❌ Échec de la commande de release :`, error.message);
   process.exit(1);

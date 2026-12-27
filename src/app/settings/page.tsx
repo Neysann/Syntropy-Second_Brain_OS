@@ -88,9 +88,9 @@ const PAPER_COLOR_SETTINGS: {
 }[] = [
   {
     id: 'dark',
-    label: 'Noir Pur (OLED)',
+    label: 'Fond sombre',
     badge: 'Défaut',
-    desc: 'Fond sombre profond avec tracé lumineux néon.',
+    desc: 'Fond sombre reposant avec tracé lumineux contrasté.',
     bgHex: '#09090b',
  borderHex: '#27272a',
   },
@@ -723,7 +723,7 @@ export default function SettingsPage() {
  className="w-5 h-5 rounded-[var(--radius-sm)] border shadow-xs"
                               style={{ backgroundColor: item.bgHex, borderColor: item.borderHex }}
                             />
-                            <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-zinc-800 text-zinc-300">
+                            <span className="text-[10px] px-2 py-0.5 rounded-[var(--radius-sm)] font-medium bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-secondary)]">
                               {item.badge}
                             </span>
                           </div>
@@ -748,7 +748,7 @@ export default function SettingsPage() {
                 <div>
                   <h2 className="text-base font-bold flex items-center gap-2">
                     <Clock className="w-4 h-4 text-cyan-400" />
-                    Délai d'enregistrement automatique
+                    Délai d&apos;enregistrement automatique
                   </h2>
                   <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
                     Intervalle entre chaque frappe pour persister vers Firestore et la mémoire locale.
@@ -1171,7 +1171,7 @@ export default function SettingsPage() {
                   <div>
                     <h3 className="text-sm font-bold">Syntropy OS v{CURRENT_VERSION}</h3>
                     <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                      Dernières améliorations, notes de version et rafraîchissement d'application.
+                      Dernières améliorations, notes de version et rafraîchissement d&apos;application.
                     </p>
                   </div>
                 </div>
@@ -1285,7 +1285,7 @@ export default function SettingsPage() {
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <a
-                      href={`https://github.com/Neysann/second-brain-os/releases/download/v${CURRENT_VERSION}/Syntropy-OS-Setup-${CURRENT_VERSION}.exe`}
+                      href={`https://github.com/Neysann/Syntropy-Second_Brain_OS/releases/download/v${CURRENT_VERSION}/Syntropy-OS-Setup-${CURRENT_VERSION}.exe`}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() =>
@@ -1297,7 +1297,7 @@ export default function SettingsPage() {
                       <span>Télécharger Syntropy-OS-Setup-{CURRENT_VERSION}.exe</span>
                     </a>
                     <a
-                      href="https://github.com/Neysann/second-brain-os/releases/latest"
+                      href="https://github.com/Neysann/Syntropy-Second_Brain_OS/releases/latest"
                       target="_blank"
                       rel="noopener noreferrer"
  className={`px-4 py-3 rounded-[var(--radius-md)] text-xs font-semibold border inline-flex items-center gap-2 transition-all ${
@@ -1330,7 +1330,7 @@ export default function SettingsPage() {
                   <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
                     Cet écran est réservé aux comptes avec le rôle &apos;admin&apos; dans Cloud Firestore.
                   </p>
-                  <span className="text-[10px] font-mono text-zinc-500 bg-zinc-800 px-3 py-1.5 rounded-[var(--radius-md)] border border-zinc-700 inline-block">
+                  <span className="text-[10px] font-mono text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-3 py-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)] inline-block">
                     {user?.email || 'Non connecté'}
                   </span>
                 </div>

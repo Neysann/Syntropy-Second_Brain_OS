@@ -99,11 +99,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     }
   }, [pathname, settings.startupView, router]);
 
-  // Fermer le tiroir mobile lors d'un changement de route
-  React.useEffect(() => {
-    setIsMoreOpen(false);
-  }, [pathname]);
-
   // Fenêtre autonome de capture rapide (Alt+Espace)
   if (pathname === '/quick-capture') {
     return <>{children}</>;
@@ -272,6 +267,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={() => setIsMoreOpen(false)}
                       className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-[var(--radius-md)] border text-xs font-medium transition-colors ${
                         active
                           ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--text-primary)] font-semibold'

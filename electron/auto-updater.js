@@ -207,14 +207,14 @@ function registerAutoUpdaterIpc(isDev) {
   ipcMain.handle('open-direct-download', async (_event, version) => {
     try {
       const targetVersion = version || app.getVersion();
-      const downloadUrl = `https://github.com/Neysann/second-brain-os/releases/download/v${targetVersion}/Syntropy-OS-Setup-${targetVersion}.exe`;
+      const downloadUrl = `https://github.com/Neysann/Syntropy-Second_Brain_OS/releases/download/v${targetVersion}/Syntropy-OS-Setup-${targetVersion}.exe`;
       await shell.openExternal(downloadUrl);
       return { success: true };
     } catch (err) {
       console.warn('[AutoUpdater IPC] Erreur open-direct-download:', err);
       // Fallback vers la page générale des releases
       try {
-        await shell.openExternal('https://github.com/Neysann/second-brain-os/releases/latest');
+        await shell.openExternal('https://github.com/Neysann/Syntropy-Second_Brain_OS/releases/latest');
         return { success: true };
       } catch (e) {
         return { success: false, error: err?.message || String(err) };

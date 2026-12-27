@@ -1241,7 +1241,7 @@ export const EvrisHub: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
             <a
-              href="https://github.com/Neysann/second-brain-os/releases/latest"
+              href="https://github.com/Neysann/Syntropy-Second_Brain_OS/releases/latest"
               target="_blank"
               rel="noopener noreferrer"
  className="px-5 py-2.5 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"

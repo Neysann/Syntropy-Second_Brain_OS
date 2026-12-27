@@ -508,7 +508,7 @@ export default function CalendarPage() {
                 : 'border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
             }`}
           >
-            Aujourd'hui
+            Aujourd&apos;hui
           </button>
         </div>
 
@@ -521,7 +521,7 @@ export default function CalendarPage() {
             </span>
             <select
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as any)}
+              onChange={(e) => setTypeFilter(e.target.value as 'all' | 'events' | 'projects' | 'tasks')}
  className={`px-3 py-1.5 rounded-[var(--radius-md)] border text-xs font-medium focus:outline-none transition-colors ${
                 theme === 'dark'
                   ? 'border-zinc-700 bg-zinc-800 text-zinc-200'
@@ -892,7 +892,7 @@ export default function CalendarPage() {
                         }`}
                       >
                         <span className="truncate">{t.title}</span>
-                        <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                        <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-secondary)]">
                           {t.priority}
                         </span>
                       </div>
@@ -978,7 +978,7 @@ export default function CalendarPage() {
                       <div className="truncate">
                         <div className="flex items-center gap-2">
                           <h4 className="font-bold text-sm md:text-base truncate">{item.title}</h4>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded uppercase font-semibold bg-zinc-800 text-zinc-400">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-[var(--radius-sm)] uppercase font-semibold bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-secondary)]">
                             {item.type}
                           </span>
                           {item.source && item.source !== 'manual' && (

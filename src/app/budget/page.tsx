@@ -193,7 +193,7 @@ export default function BudgetPage() {
               setNewGoalInput(String(budgetGoal));
               setIsEditGoalOpen(true);
             }}
- className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 cursor-pointer bg-zinc-900/80 hover:bg-zinc-800 border-zinc-700 text-zinc-200 shadow-sm"
+            className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold border transition-colors flex items-center gap-2 cursor-pointer anim-press bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-primary)]"
           >
             <Target className="w-4 h-4 text-emerald-400" />
             <span>Plafond Mensuel</span>
@@ -214,7 +214,7 @@ export default function BudgetPage() {
                 resetBudgetData();
               }
             }}
- className="px-3 py-2 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold border transition-all flex items-center gap-1.5 cursor-pointer bg-zinc-900/80 hover:bg-zinc-800 border-zinc-700 text-zinc-400 hover:text-rose-400 shadow-sm"
+            className="px-3 py-2 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer anim-press bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[#DC2626]"
             title="Remettre le budget à zéro"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -343,7 +343,7 @@ export default function BudgetPage() {
                 {budgetStats.percentUsed}%
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
               <div
  className={`h-full rounded-full transition-all duration-500 ${
                   budgetStats.percentUsed > 100
@@ -380,7 +380,7 @@ export default function BudgetPage() {
         {/* Disposition split : Camembert à gauche, Détail des catégories à droite */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Camembert SVG interactif */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 rounded-[var(--radius-md)] bg-zinc-950/60 border border-zinc-800/80">
+          <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-default)]">
             <div className="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 160 160">
                 {/* Cercle de fond */}
@@ -388,7 +388,7 @@ export default function BudgetPage() {
                   cx="80"
                   cy="80"
                   r="60"
- className="stroke-zinc-800/60"
+                  className="stroke-[var(--bg-subtle)]"
                   strokeWidth="18"
                   fill="none"
                 />
@@ -514,30 +514,28 @@ export default function BudgetPage() {
                   key={cat}
                   onMouseEnter={() => setHoveredCategory(cat)}
                   onMouseLeave={() => setHoveredCategory(null)}
- className={`p-3 rounded-[var(--radius-md)] border transition-all flex flex-col justify-between cursor-pointer ${
+                  className={`p-3 rounded-[var(--radius-md)] border transition-colors flex flex-col justify-between cursor-pointer ${
                     isHovered
-                      ? 'bg-zinc-900 border-zinc-600 shadow-md ring-1 ring-zinc-600'
-                      : theme === 'dark'
-                      ? 'bg-zinc-950/60 border-zinc-800/80 hover:border-zinc-700'
-                      : 'bg-zinc-50 border-zinc-200'
+                      ? 'bg-[var(--bg-elevated)] border-[var(--border-strong)] ring-1 ring-[var(--accent-border)]'
+                      : 'bg-[var(--bg-canvas)] border-[var(--border-default)] hover:border-[var(--border-strong)]'
                   }`}
                   onClick={() => setFilterCategory(filterCategory === cat ? 'all' : cat)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">{conf.icon}</span>
-                      <span className="text-xs font-semibold text-zinc-200 truncate">
+                      <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
                         {conf.label}
                       </span>
                     </div>
-                    <span className="text-xs font-bold font-mono text-zinc-400">{percent}%</span>
+                    <span className="text-xs font-bold font-mono text-[var(--text-muted)]">{percent}%</span>
                   </div>
 
                   <div className="mt-2 space-y-1">
-                    <div className="text-xs font-bold font-mono text-zinc-100">
+                    <div className="text-xs font-bold font-mono text-[var(--text-primary)]">
                       {formatCurrency(amount)}
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                       <div
  className="h-full rounded-full transition-all duration-500"
                         style={{ width: `${percent}%`, backgroundColor: conf.hex }}
@@ -561,11 +559,11 @@ export default function BudgetPage() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-zinc-100 flex items-center gap-2">
+            <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
               <Layers className="w-5 h-5 text-[var(--accent-text)]" />
               <span>Historique des Opérations ({filteredTransactions.length})</span>
             </h3>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               Consultez, filtrez et gérez vos entrées et sorties
             </p>
           </div>
@@ -573,20 +571,20 @@ export default function BudgetPage() {
           {/* Recherche & Filtre type */}
           <div className="flex items-center gap-2.5 flex-wrap">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Rechercher..."
- className="pl-8 pr-3 py-1.5 text-xs rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-emerald-500 w-36 sm:w-48"
+                className="pl-8 pr-3 py-1.5 text-xs rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] w-36 sm:w-48"
               />
             </div>
 
             <select
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value as any)}
- className="px-2.5 py-1.5 text-xs rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-emerald-500"
+              onChange={(e) => setFilterType(e.target.value as 'all' | 'expense' | 'income')}
+              className="px-2.5 py-1.5 text-xs rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
             >
               <option value="all">Tous types</option>
               <option value="expense">Dépenses uniquement</option>
@@ -596,7 +594,7 @@ export default function BudgetPage() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
- className="px-2.5 py-1.5 text-xs rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-emerald-500"
+              className="px-2.5 py-1.5 text-xs rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
             >
               <option value="all">Toutes catégories</option>
               {(Object.keys(CATEGORY_CONFIG) as BudgetCategory[]).map((c) => (
@@ -617,7 +615,7 @@ export default function BudgetPage() {
           <div className="overflow-x-auto scrollbar-thin">
             <table className="w-full min-w-[600px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-zinc-800/80 text-xs text-zinc-400">
+                <tr className="border-b border-[var(--border-default)] text-xs text-[var(--text-muted)]">
                   <th className="py-2.5 px-3 font-medium">Date</th>
                   <th className="py-2.5 px-3 font-medium">Description</th>
                   <th className="py-2.5 px-3 font-medium">Catégorie</th>
@@ -625,7 +623,7 @@ export default function BudgetPage() {
                   <th className="py-2.5 px-2 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/40 text-sm">
+              <tbody className="divide-y divide-[var(--border-default)] text-sm">
                 {filteredTransactions.map((tx) => {
                   const conf = CATEGORY_CONFIG[tx.category];
                   const isIncome = tx.type === 'income';
@@ -677,16 +675,16 @@ export default function BudgetPage() {
 
       {/* Modal : Nouvelle Opération */}
       {isAddTxOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-[var(--radius-md)] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h3 className="font-bold text-base text-zinc-100 flex items-center gap-2">
-                <Plus className="w-4 h-4 text-emerald-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 anim-backdrop-in">
+          <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] rounded-[var(--radius-md)] p-6 shadow-2xl space-y-4 anim-modal-in">
+            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
+              <h3 className="font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+                <Plus className="w-4 h-4 text-emerald-500" />
                 Nouvelle Opération
               </h3>
               <button
                 onClick={() => setIsAddTxOpen(false)}
- className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-white"
+                className="p-1 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -698,10 +696,10 @@ export default function BudgetPage() {
                 <button
                   type="button"
                   onClick={() => setTxType('expense')}
- className={`py-2 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
+                  className={`py-2 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     txType === 'expense'
-                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-300 shadow-sm'
-                      : 'border-zinc-800 text-zinc-400 hover:bg-zinc-800'
+                      ? 'bg-rose-500/15 border-rose-500/40 text-[#DC2626] dark:text-rose-300'
+                      : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -710,10 +708,10 @@ export default function BudgetPage() {
                 <button
                   type="button"
                   onClick={() => setTxType('income')}
- className={`py-2 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all ${
+                  className={`py-2 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     txType === 'income'
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 shadow-sm'
-                      : 'border-zinc-800 text-zinc-400 hover:bg-zinc-800'
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-[#16A34A] dark:text-emerald-300'
+                      : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <ArrowDownLeft className="w-3.5 h-3.5" />
@@ -722,7 +720,7 @@ export default function BudgetPage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-400 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Description / Intitulé
                 </label>
                 <input
@@ -730,14 +728,14 @@ export default function BudgetPage() {
                   value={txDesc}
                   onChange={(e) => setTxDesc(e.target.value)}
                   placeholder="Ex : Courses Carrefour"
- className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-zinc-400 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Montant (€)
                   </label>
                   <input
@@ -746,31 +744,31 @@ export default function BudgetPage() {
                     value={txAmount}
                     onChange={(e) => setTxAmount(e.target.value)}
                     placeholder="45.50"
- className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-zinc-400 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Date
                   </label>
                   <input
                     type="date"
                     value={txDate}
                     onChange={(e) => setTxDate(e.target.value)}
- className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-400 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Catégorie
                 </label>
                 <select
                   value={txCategory}
                   onChange={(e) => setTxCategory(e.target.value as BudgetCategory)}
- className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   {(Object.keys(CATEGORY_CONFIG) as BudgetCategory[]).map((cat) => (
                     <option key={cat} value={cat}>
@@ -784,13 +782,13 @@ export default function BudgetPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddTxOpen(false)}
- className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-medium text-zinc-400 hover:text-white"
+                  className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
- className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20"
+                  className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white anim-press cursor-pointer"
                 >
                   Enregistrer
                 </button>
@@ -802,16 +800,16 @@ export default function BudgetPage() {
 
       {/* Modal : Modifier le Plafond */}
       {isEditGoalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-[var(--radius-md)] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h3 className="font-bold text-base text-zinc-100 flex items-center gap-2">
-                <Target className="w-4 h-4 text-emerald-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 anim-backdrop-in">
+          <div className="w-full max-w-sm bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] rounded-[var(--radius-md)] p-6 shadow-2xl space-y-4 anim-modal-in">
+            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
+              <h3 className="font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+                <Target className="w-4 h-4 text-emerald-500" />
                 Plafond Budgétaire Mensuel
               </h3>
               <button
                 onClick={() => setIsEditGoalOpen(false)}
- className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-white"
+                className="p-1 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -819,7 +817,7 @@ export default function BudgetPage() {
 
             <form onSubmit={handleUpdateGoal} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-zinc-400 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Budget Maximum Recommandé (€)
                 </label>
                 <input
@@ -827,7 +825,7 @@ export default function BudgetPage() {
                   value={newGoalInput}
                   onChange={(e) => setNewGoalInput(e.target.value)}
                   placeholder="1400"
- className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-zinc-950 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                   required
                 />
               </div>
@@ -836,13 +834,13 @@ export default function BudgetPage() {
                 <button
                   type="button"
                   onClick={() => setIsEditGoalOpen(false)}
- className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-medium text-zinc-400 hover:text-white"
+                  className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
- className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20"
+                  className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white anim-press cursor-pointer"
                 >
                   Mettre à jour
                 </button>
