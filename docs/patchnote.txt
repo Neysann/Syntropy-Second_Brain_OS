@@ -2,6 +2,12 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.5.2] - 2026-12-27 (Release Android Signée avec Keystore Définitif)
+--------------------------------------------------------------------------------
+1. Première compilation Release signée de l'application Android (`.apk`) :
+- Validation de la chaîne de signature **Release** via les 4 secrets GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+- Les futures versions Android pourront désormais être installées par-dessus sans désinstaller l'application.
+
 #### [V3.5.1] - 2026-12-27 (Correctif CI GitHub Actions : Node 22 & Capacitor 8.7.2)
 --------------------------------------------------------------------------------
 1. Correction de l'échec du build Android (`v3.5.0`) :
