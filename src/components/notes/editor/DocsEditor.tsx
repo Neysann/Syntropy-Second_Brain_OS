@@ -14,6 +14,7 @@ import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table';
 import { useTheme } from '@/context/ThemeContext';
+import { useSettings } from '@/context/SettingsContext';
 import {
   DocumentOutlineItem,
   editorHtmlToMarkdown,
@@ -82,6 +83,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
   onRegisterInsertImage,
 }) => {
   const { theme } = useTheme();
+  const { settings } = useSettings();
   const isDark = theme === 'dark';
 
   const [showOutline, setShowOutline] = useState(false);
@@ -374,7 +376,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
           {/* Pied de page discret */}
           <div className="no-print mx-auto max-w-[816px] flex items-center justify-between pt-3 px-1 text-[11px] opacity-45">
             <span>
-              {wordCount} mot{wordCount > 1 ? 's' : ''}
+              {settings.showWordCount ? `${wordCount} mot${wordCount > 1 ? 's' : ''}` : ''}
             </span>
             <span>Astuce : tapez « / » pour insérer rapidement · Ctrl+P pour exporter PDF</span>
           </div>

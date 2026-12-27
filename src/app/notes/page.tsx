@@ -184,7 +184,7 @@ function NotesContent() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Editor and Modals
-  const [viewMode, setViewMode] = useState<EditorViewMode>(settings.defaultEditorMode || 'write');
+  const [viewMode, setViewMode] = useState<EditorViewMode>('write');
   const [isLatexModalOpen, setIsLatexModalOpen] = useState(false);
   const [isLatexTutorialOpen, setIsLatexTutorialOpen] = useState(false);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
@@ -335,24 +335,6 @@ function NotesContent() {
     return { words, chars, readTimeMinutes };
   }, [content]);
 
-  // Liens bidirectionnels & Notes connectées (Backlinks)
-  const connectedNotes = useMemo(() => {
-    if (!currentNote || !settings.showBacklinks) return [];
-    return notes
-      .filter((n) => {
-        if (n.id === currentNote.id) return false;
-        // Mention dans le texte avec syntaxe [[Titre]]
-        if (currentNote.title && n.content?.includes(`[[${currentNote.title}]]`)) return true;
-        if (n.title && currentNote.content?.includes(`[[${n.title}]]`)) return true;
-        // Même dossier
-        if (currentNote.folderId && n.folderId === currentNote.folderId) return true;
-        // Tags en commun
-        if (currentNote.tags && n.tags && currentNote.tags.some((t) => n.tags.includes(t))) return true;
-        return false;
-      })
-      .slice(0, 6);
-  }, [currentNote, notes, settings.showBacklinks]);
-
   const latestNoteRef = useRef<Note | null>(currentNote);
   latestNoteRef.current = currentNote;
   const notesRef = useRef<typeof notes>(notes);
@@ -445,7 +427,7 @@ function NotesContent() {
       if (currentNote.format === 'ink') {
         setViewMode('ink');
       } else if (viewMode === 'ink') {
-        setViewMode(settings.defaultEditorMode || 'write');
+        setViewMode('write');
       }
     }
   }, [currentNote?.id]);
@@ -608,7 +590,7 @@ function NotesContent() {
         updatedAt: new Date().toISOString(),
       });
       setSaveStatus('saved');
-    }, Math.min(settings.autoSaveDelay || 600, 1000));
+    }, settings.autoSaveDelay || 2000);
   };
 
   const handleCreateNewNote = async (format: 'text' | 'ink' = 'text') => {
@@ -641,7 +623,7 @@ function NotesContent() {
         attachments: [],
       });
       setSelectedNoteId(created.id);
-      setViewMode(settings.defaultEditorMode || 'write');
+      setViewMode('write');
     }
   };
   handleCreateNewNoteRef.current = handleCreateNewNote;

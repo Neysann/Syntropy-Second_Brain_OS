@@ -52,7 +52,6 @@ import {
   AccentColor,
   TypographyStyle,
   DisplayDensity,
-  DefaultEditorMode,
   AutoSaveDelay,
   StartupView,
   FirstDayOfWeek,
@@ -350,7 +349,7 @@ export default function SettingsPage() {
   // Définition des onglets de la barre latérale
   const navTabs: { id: SettingsTab; label: string; sub: string; icon: React.ComponentType<{ className?: string }>; highlight?: 'admin' | 'desktop' }[] = [
     { id: 'appearance', label: 'Apparence & Design', sub: 'Thème, accent, police & densité', icon: Palette },
-    { id: 'editor', label: 'Éditeur & Notes', sub: 'Mode d\'ouverture, stylet & sauvegarde', icon: FileText },
+    { id: 'editor', label: 'Éditeur & Notes', sub: 'Stylet, sauvegarde & compteur de mots', icon: FileText },
     { id: 'para', label: 'Productivité', sub: 'Vue par défaut, calendrier & priorités', icon: FolderGit2 },
     { id: 'data', label: 'Données & Profil', sub: 'Compte, Firestore, exports & imports', icon: Database },
     { id: 'desktop', label: 'Application Desktop', sub: isDesktop ? 'Raccourcis, cache & démarrage' : 'Télécharger pour Windows (.exe)', icon: Laptop, highlight: 'desktop' },
@@ -685,60 +684,6 @@ export default function SettingsPage() {
           {/* ======================================================= */}
           {activeTab === 'editor' && (
             <div className="space-y-6 animate-in fade-in duration-200">
-              {/* Mode d'ouverture par défaut */}
-              <div className={`p-6 rounded-[var(--radius-md)] border space-y-4 ${
-                isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
-              }`}>
-                <div>
-                  <h2 className="text-base font-bold flex items-center gap-2">
-                    <Edit3 className="w-4 h-4 text-[var(--accent-text)]" />
-                    Mode d'ouverture par défaut d'une note
-                  </h2>
-                  <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                    Déterminez la vue affichée automatiquement au clic sur une note.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {[
-                    { id: 'write' as DefaultEditorMode, label: 'Mode Rédaction', icon: Edit3, desc: 'Plein écran pour rédiger immédiatement en Markdown' },
-                    { id: 'split' as DefaultEditorMode, label: 'Côte-à-Côte (Split)', icon: Columns2, desc: 'Code source à gauche, rendu temps réel KaTeX à droite' },
-                    { id: 'preview' as DefaultEditorMode, label: 'Mode Lecture', icon: Eye, desc: 'Mise en page épurée prête pour la révision' },
-                  ].map((m) => {
-                    const Icon = m.icon;
-                    const isSelected = settings.defaultEditorMode === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => {
-                          updateSetting('defaultEditorMode', m.id);
-                          showNotification(`Mode d'ouverture défini sur "${m.label}"`);
-                        }}
- className={`p-4 rounded-[var(--radius-md)] border text-left flex flex-col justify-between transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] ring-2 ring-[var(--accent-border)]'
-                            : isDark
-                            ? 'bg-zinc-950/40 border-zinc-800/80 hover:border-zinc-700'
-                            : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-3">
-                          <div className={`p-2 rounded-[var(--radius-md)] ${isSelected ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'bg-zinc-800 text-zinc-400'}`}>
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          {isSelected && <Check className="w-4 h-4 text-[var(--accent-text)]" />}
-                        </div>
-                        <div>
-                          <span className="font-semibold text-sm block">{m.label}</span>
-                          <span className={`text-[11px] block mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{m.desc}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Couleur de la feuille manuscrite par défaut (Stylet Stylus) */}
               <div className={`p-6 rounded-[var(--radius-md)] border space-y-4 ${
                 isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
@@ -844,47 +789,25 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* Toggles : Compteur de mots & Backlinks */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className={`p-5 rounded-[var(--radius-md)] border flex items-center justify-between ${
-                  isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
-                }`}>
-                  <div>
-                    <span className="font-semibold text-sm block">Compteur de mots & lecture</span>
-                    <span className={`text-xs block mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                      Affiche les statistiques en bas de l’éditeur
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('showWordCount', !settings.showWordCount)}
- className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
-                      settings.showWordCount ? 'bg-[var(--accent)] justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
-                    }`}
-                  >
-                    <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                  </button>
+              {/* Toggle : Compteur de mots */}
+              <div className={`p-5 rounded-[var(--radius-md)] border flex items-center justify-between ${
+                isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
+              }`}>
+                <div>
+                  <span className="font-semibold text-sm block">Compteur de mots</span>
+                  <span className={`text-xs block mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                    Affiche le nombre de mots en bas de l’éditeur de document
+                  </span>
                 </div>
-
-                <div className={`p-5 rounded-[var(--radius-md)] border flex items-center justify-between ${
-                  isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
-                }`}>
-                  <div>
-                    <span className="font-semibold text-sm block">Liens bidirectionnels & Backlinks</span>
-                    <span className={`text-xs block mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                      Réseau de connexions automatiques entre notes
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => updateSetting('showBacklinks', !settings.showBacklinks)}
- className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
-                      settings.showBacklinks ? 'bg-[var(--accent)] justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
-                    }`}
-                  >
-                    <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => updateSetting('showWordCount', !settings.showWordCount)}
+                  className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+                    settings.showWordCount ? 'bg-[var(--accent)] justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
+                  }`}
+                >
+                  <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                </button>
               </div>
             </div>
           )}

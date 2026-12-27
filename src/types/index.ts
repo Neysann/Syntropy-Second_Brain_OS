@@ -14,7 +14,6 @@ export type ThemeSetting = 'light' | 'dark' | 'auto';
 export type AccentColor = 'indigo' | 'blue' | 'emerald' | 'rose' | 'amber' | 'mono';
 export type TypographyStyle = 'sans' | 'serif' | 'mono';
 export type DisplayDensity = 'comfortable' | 'compact';
-export type DefaultEditorMode = 'write' | 'split' | 'preview';
 export type AutoSaveDelay = 500 | 2000 | 5000;
 export type StartupView = '/' | '/tasks' | '/notes' | '/calendar';
 export type FirstDayOfWeek = 'monday' | 'sunday';
@@ -26,25 +25,21 @@ export interface AppSettings {
   typography: TypographyStyle;
   density: DisplayDensity;
 
-  // 2. Éditeur de Notes & Markdown
-  defaultEditorMode: DefaultEditorMode;
+  // 2. Éditeur de Notes
   defaultInkPaperColor?: InkPaperColor;
   showWordCount: boolean;
   autoSaveDelay: AutoSaveDelay;
-  showBacklinks: boolean;
 
-  // 3. Organisation & Méthode PARA
+  // 3. Organisation & Productivité
   startupView: StartupView;
   firstDayOfWeek: FirstDayOfWeek;
-  hideEmptyParaCategories: boolean;
   defaultTaskPriority: TaskPriority;
 
   // 4. Gestion des Données & Confidentialité
   showSyncStatusBadge: boolean;
 
-  // 5. Profil & Ambiance
+  // 5. Profil
   greetingName: string;
-  showQuotesWidget?: boolean;
 }
 
 export interface UserProfile {

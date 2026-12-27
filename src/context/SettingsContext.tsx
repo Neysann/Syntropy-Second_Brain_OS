@@ -12,21 +12,17 @@ export const DEFAULT_SETTINGS: AppSettings = {
   typography: 'sans',
   density: 'comfortable',
 
-  defaultEditorMode: 'write',
   defaultInkPaperColor: 'dark',
   showWordCount: true,
   autoSaveDelay: 2000,
-  showBacklinks: true,
 
   startupView: '/',
   firstDayOfWeek: 'monday',
-  hideEmptyParaCategories: false,
   defaultTaskPriority: 'medium',
 
   showSyncStatusBadge: true,
 
   greetingName: '',
-  showQuotesWidget: false,
 };
 
 const VALID_ACCENTS: AccentColor[] = ['indigo', 'blue', 'emerald', 'rose', 'amber', 'mono'];
@@ -52,13 +48,17 @@ export function normalizeAccentColor(raw?: string | null): AccentColor {
 
 function sanitizeSettings(raw: Partial<AppSettings> & Record<string, unknown>): Partial<AppSettings> {
   const {
-    // Strip obsolete legacy UI keys
+    // Strip obsolete legacy UI & settings keys
     uiStyle: _uiStyle,
     darkBgStyle: _darkBgStyle,
     neonIntensity: _neonIntensity,
     previousAccentColor: _prevAccent,
     surfaceTransparency: _transparency,
     reduceTransparency: _reduceTransparency,
+    defaultEditorMode: _defaultEditorMode,
+    showBacklinks: _showBacklinks,
+    hideEmptyParaCategories: _hideEmptyParaCategories,
+    showQuotesWidget: _showQuotesWidget,
     ...rest
   } = raw;
 

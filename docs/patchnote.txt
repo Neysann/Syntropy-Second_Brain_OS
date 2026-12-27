@@ -2,6 +2,21 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.1.2] - 2026-12-27 (Nettoyage & Branchement Réel des Paramètres Éditeur & Notes)
+--------------------------------------------------------------------------------
+1. Onglet Paramètres → Éditeur & Notes (`src/app/settings/page.tsx`) :
+- Suppression des paramètres obsolètes **« Mode d'ouverture par défaut »** (`defaultEditorMode` : Rédaction / Côte-à-Côte / Lecture, disparus depuis la refonte `DocsEditor`) et **« Liens bidirectionnels & Backlinks »** (`showBacklinks`, jamais affiché).
+- Mise à jour du sous-titre de l'onglet (`Stylet, sauvegarde & compteur de mots`).
+- Conservation des 3 paramètres réels et actifs : **Feuille manuscrite par défaut**, **Délai d'enregistrement automatique** et **Compteur de mots**.
+
+2. Branchements & Correctifs (`src/components/notes/editor/DocsEditor.tsx`, `src/app/notes/page.tsx`) :
+- **Compteur de mots branché** : `DocsEditor` affiche désormais le nombre de mots en pied de page uniquement si `settings.showWordCount` est activé.
+- **Délai de sauvegarde réparé** : suppression du plafond codé en dur `Math.min(settings.autoSaveDelay || 600, 1000)` dans `src/app/notes/page.tsx` — les options `0.5s`, `2s` et `5s` sont désormais respectées.
+- Suppression du calcul mort `connectedNotes` et des fallbacks `defaultEditorMode` dans `src/app/notes/page.tsx`.
+
+3. Nettoyage `AppSettings` (`src/types/index.ts`, `src/context/SettingsContext.tsx`) :
+- Retrait des clés orphelines `defaultEditorMode`, `DefaultEditorMode`, `showBacklinks`, `hideEmptyParaCategories` et `showQuotesWidget`, avec nettoyage automatique dans `sanitizeSettings()`.
+
 #### [V3.1.1] - 2026-12-27 (Retrait de l'UI Méthode PARA)
 --------------------------------------------------------------------------------
 1. Retrait de l'Interface Méthode PARA (données internes préservées) :
