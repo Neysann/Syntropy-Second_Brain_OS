@@ -2,6 +2,16 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.1.1] - 2026-12-27 (Retrait de l'UI Méthode PARA)
+--------------------------------------------------------------------------------
+1. Retrait de l'Interface Méthode PARA (données internes préservées) :
+- Suppression de la section **Méthode PARA** (*Projets, Domaines, Ressources, Archives*) dans `Sidebar.tsx` et des imports inutilisés.
+- Nettoyage de `src/app/tasks/page.tsx` : suppression de la barre d'onglets PARA, de l'état `selectedCategory` et du filtre `?category=`, titre simplifié en **« Projets & Tâches »**, correction du hover du bouton **Nouvelle Tâche** (`hover:bg-[var(--accent-hover)]`).
+- Suppression des sélecteurs **`Méthode PARA`** / **`Catégorie PARA`** dans `TaskModal.tsx` et `ProjectModal.tsx` (champs **`Projet associé`** et **`Statut`** en pleine largeur ; `category` conservé en interne pour la compatibilité Firestore).
+- Renommage de l'onglet Paramètres **`Productivité & PARA`** → **`Productivité`**, retrait de l'option **`Masquer les catégories PARA vides`**, et mise à jour du sous-titre Apparence (`Thème, accent, police & densité`).
+- Nettoyage des libellés mineurs dans `layout.tsx`, `CommandPaletteModal.tsx`, `CalendarWidget.tsx`, `ProjectsOverviewWidget.tsx` et `AdminControlPanel.tsx`.
+- `WhatsNewModal.tsx` : `IS_MAJOR_RELEASE = false` pour ce nettoyage mineur.
+
 #### [V3.1.0] - 2026-12-27 (Refonte Globale de l'Interface — Design System « Professional »)
 --------------------------------------------------------------------------------
 1. Nouveau Design System « Professional » (`DESIGN.md`, `src/app/globals.css`, `src/app/layout.tsx`) :

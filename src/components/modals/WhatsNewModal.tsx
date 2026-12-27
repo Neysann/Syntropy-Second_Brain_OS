@@ -8,7 +8,7 @@ import { CURRENT_VERSION } from '@/lib/core/version';
 
 export { CURRENT_VERSION };
 
-export const IS_MAJOR_RELEASE = true;
+export const IS_MAJOR_RELEASE = false;
 export const LAST_MAJOR_VERSION = '3.1.0';
 
 interface WhatsNewModalProps {

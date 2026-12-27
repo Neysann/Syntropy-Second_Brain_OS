@@ -218,40 +218,22 @@ export const TaskModal: React.FC<TaskModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClasses}>
-                Méthode PARA
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as ParaCategory)}
- className={inputClasses}
-              >
-                <option value="project">Projet</option>
-                <option value="area">Domaine</option>
-                <option value="resource">Ressource</option>
-                <option value="archive">Archive</option>
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClasses}>
-                Projet Associé
-              </label>
-              <select
-                value={projectId}
-                onChange={(e) => setProjectId(e.target.value)}
- className={inputClasses}
-              >
-                <option value="">Aucun projet lié</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className={labelClasses}>
+              Projet associé
+            </label>
+            <select
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              className={inputClasses}
+            >
+              <option value="">Aucun projet lié</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

@@ -349,9 +349,9 @@ export default function SettingsPage() {
 
   // Définition des onglets de la barre latérale
   const navTabs: { id: SettingsTab; label: string; sub: string; icon: React.ComponentType<{ className?: string }>; highlight?: 'admin' | 'desktop' }[] = [
-    { id: 'appearance', label: 'Apparence & Design', sub: 'Luminosité, accents, néon & OLED', icon: Palette },
+    { id: 'appearance', label: 'Apparence & Design', sub: 'Thème, accent, police & densité', icon: Palette },
     { id: 'editor', label: 'Éditeur & Notes', sub: 'Mode d\'ouverture, stylet & sauvegarde', icon: FileText },
-    { id: 'para', label: 'Productivité & PARA', sub: 'Vue par défaut, calendrier & priorités', icon: FolderGit2 },
+    { id: 'para', label: 'Productivité', sub: 'Vue par défaut, calendrier & priorités', icon: FolderGit2 },
     { id: 'data', label: 'Données & Profil', sub: 'Compte, Firestore, exports & imports', icon: Database },
     { id: 'desktop', label: 'Application Desktop', sub: isDesktop ? 'Raccourcis, cache & démarrage' : 'Télécharger pour Windows (.exe)', icon: Laptop, highlight: 'desktop' },
     ...(isAdmin
@@ -890,7 +890,7 @@ export default function SettingsPage() {
           )}
 
           {/* ======================================================= */}
-          {/* 3. PRODUCTIVITÉ & MÉTHODE PARA                          */}
+          {/* 3. PRODUCTIVITÉ                                       */}
           {/* ======================================================= */}
           {activeTab === 'para' && (
             <div className="space-y-6 animate-in fade-in duration-200">
@@ -1025,27 +1025,6 @@ export default function SettingsPage() {
                     ))}
                   </div>
                 </div>
-              </div>
-
-              {/* Masquer les sections vides */}
-              <div className={`p-5 rounded-[var(--radius-md)] border flex items-center justify-between ${
-                isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
-              }`}>
-                <div>
-                  <span className="font-semibold text-sm block">Masquer les catégories PARA vides</span>
-                  <span className={`text-xs block mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                    Cache dans la barre latérale les sections (Projets, Domaines, Ressources, Archives) ayant 0 élément
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => updateSetting('hideEmptyParaCategories', !settings.hideEmptyParaCategories)}
- className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
-                    settings.hideEmptyParaCategories ? 'bg-[var(--accent)] justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
-                  }`}
-                >
-                  <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                </button>
               </div>
             </div>
           )}

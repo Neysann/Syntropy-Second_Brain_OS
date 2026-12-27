@@ -27,7 +27,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: 'Syntropy — Système de Productivité & Connaissances',
   description:
-    "Syntropy : Système d'organisation personnelle et de second cerveau avec méthode PARA, Kanban, Notes, Calendrier et Habitudes.",
+    "Syntropy : Système d'organisation personnelle et de second cerveau avec Kanban, Notes, Calendrier et Habitudes.",
   icons: {
     icon: '/logo.png',
     apple: '/logo.png',

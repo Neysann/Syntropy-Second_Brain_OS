@@ -141,7 +141,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           <div className="flex items-center gap-2">
             <FolderGit2 className="w-5 h-5 text-[var(--accent-text)] " />
             <h2 className="text-base font-semibold">
-              {projectToEdit ? 'Modifier le projet' : 'Nouveau projet PARA'}
+              {projectToEdit ? 'Modifier le projet' : 'Nouveau projet'}
             </h2>
           </div>
           <button
@@ -181,38 +181,20 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClasses}>
-                Catégorie PARA
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as ParaCategory)}
- className={inputClasses}
-              >
-                <option value="project">Projet (Échéance fixe)</option>
-                <option value="area">Domaine (Responsabilité)</option>
-                <option value="resource">Ressource (Sujet)</option>
-                <option value="archive">Archive (Inactif)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClasses}>
-                Statut
-              </label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ProjectStatus)}
- className={inputClasses}
-              >
-                <option value="active">Actif</option>
-                <option value="on_hold">En pause</option>
-                <option value="completed">Terminé</option>
-                <option value="archived">Archivé</option>
-              </select>
-            </div>
+          <div>
+            <label className={labelClasses}>
+              Statut
+            </label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as ProjectStatus)}
+              className={inputClasses}
+            >
+              <option value="active">Actif</option>
+              <option value="on_hold">En pause</option>
+              <option value="completed">Terminé</option>
+              <option value="archived">Archivé</option>
+            </select>
           </div>
 
           <div>

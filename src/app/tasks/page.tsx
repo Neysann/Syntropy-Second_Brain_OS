@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { useData } from '@/context/DataContext';
 import { useTheme } from '@/context/ThemeContext';
-import { Task, TaskPriority, TaskStatus, ParaCategory, Project } from '@/types';
+import { Task, TaskPriority, TaskStatus, Project } from '@/types';
 import TaskModal from '@/components/tasks/TaskModal';
 import ProjectModal from '@/components/tasks/ProjectModal';
 
@@ -39,7 +39,6 @@ export default function TasksPage() {
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
 
   // Filtres
-  const [selectedCategory, setSelectedCategory] = useState<ParaCategory | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<TaskStatus | 'all'>('all');
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -52,7 +51,7 @@ export default function TasksPage() {
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
 
-  // Prise en charge des paramètres d'URL (action=new, category=...)
+  // Prise en charge du paramètre d'URL action=new
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -61,18 +60,12 @@ export default function TasksPage() {
         setDefaultTaskStatus('todo');
         setIsTaskModalOpen(true);
       }
-      const cat = params.get('category') as ParaCategory | null;
-      if (cat && ['project', 'area', 'resource', 'archive'].includes(cat)) {
-        setSelectedCategory(cat);
-      }
     }
   }, []);
 
   // Filtrage des tâches
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
-      // Filtre PARA
-      if (selectedCategory !== 'all' && task.category !== selectedCategory) return false;
       // Filtre Statut
       if (statusFilter !== 'all' && task.status !== statusFilter) return false;
       // Filtre Priorité
@@ -87,13 +80,10 @@ export default function TasksPage() {
       }
       return true;
     });
-  }, [tasks, selectedCategory, statusFilter, priorityFilter, searchQuery]);
+  }, [tasks, statusFilter, priorityFilter, searchQuery]);
 
-  // Projets filtrés selon la catégorie PARA sélectionnée
-  const currentProjects = useMemo(() => {
-    if (selectedCategory === 'all') return projects;
-    return projects.filter((p) => p.category === selectedCategory);
-  }, [projects, selectedCategory]);
+  // Liste complète des projets
+  const currentProjects = projects;
 
   // Colonnes Kanban
   const kanbanColumns: { id: TaskStatus; title: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -141,10 +131,10 @@ export default function TasksPage() {
             <span>Syntropy • Organisation de Tâches</span>
           </div>
           <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${theme === 'dark' ? 'text-zinc-100' : 'text-zinc-900'}`}>
-            Projets & Tâches (PARA)
+            Projets & Tâches
           </h1>
           <p className={`text-xs sm:text-sm mt-1 ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-600'}`}>
-            Gérez vos actions par projets, responsabilités pérennes et ressources.
+            Gérez vos projets et vos tâches au quotidien.
           </p>
         </div>
 
@@ -172,7 +162,7 @@ export default function TasksPage() {
               setDefaultTaskStatus('todo');
               setIsTaskModalOpen(true);
             }}
- className="flex items-center gap-2 px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-lg transition-all"
+ className="flex items-center gap-2 px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] shadow-lg transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Nouvelle Tâche
@@ -180,38 +170,7 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {/* 2. Onglets PARA */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {[
-          { id: 'all', label: 'Toutes les catégories', icon: CheckSquare },
-          { id: 'project', label: 'Projets (P)', icon: FolderGit2 },
-          { id: 'area', label: 'Domaines (A)', icon: Layers },
-          { id: 'resource', label: 'Ressources (R)', icon: Compass },
-          { id: 'archive', label: 'Archives (A)', icon: Archive },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = selectedCategory === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setSelectedCategory(tab.id as ParaCategory | 'all')}
- className={`flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-medium whitespace-nowrap transition-all
-                ${
-                  isActive
-                    ? 'bg-zinc-100 text-zinc-950 font-bold dark:bg-zinc-100 dark:text-zinc-950 shadow-md'
-                    : theme === 'dark'
-                    ? 'bg-zinc-900/60 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
-                    : 'bg-zinc-200/60 text-zinc-600 hover:text-zinc-900 border border-zinc-200'
-                }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 3. Section des Projets de la catégorie courante (si applicable) */}
+      {/* 2. Section des Projets */}
       {currentProjects.length > 0 && (
         <div className="space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2 flex items-center justify-between">
@@ -645,7 +604,7 @@ export default function TasksPage() {
         isOpen={isTaskModalOpen}
         onClose={() => setIsTaskModalOpen(false)}
         taskToEdit={taskToEdit}
-        defaultCategory={selectedCategory === 'all' ? 'project' : selectedCategory}
+        defaultCategory="project"
         defaultStatus={defaultTaskStatus}
       />
 
@@ -653,7 +612,7 @@ export default function TasksPage() {
         isOpen={isProjectModalOpen}
         onClose={() => setIsProjectModalOpen(false)}
         projectToEdit={projectToEdit}
-        defaultCategory={selectedCategory === 'all' ? 'project' : selectedCategory}
+        defaultCategory="project"
       />
     </div>
   );

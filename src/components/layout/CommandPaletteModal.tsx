@@ -193,7 +193,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
         id: 'nav-tasks',
         category: 'navigation',
         title: 'Projets & Tâches',
-        subtitle: 'Méthode PARA, priorités et Kanban',
+        subtitle: 'Priorités, projets et Kanban',
         badge: 'Module',
         icon: CheckSquare,
         onSelect: () => {
@@ -277,7 +277,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
         id: 'nav-settings',
         category: 'navigation',
         title: 'Paramètres',
-        subtitle: 'Apparence, accent, éditeur, PARA et Desktop',
+        subtitle: 'Apparence, accent, éditeur, productivité et Desktop',
         badge: 'Config',
         icon: SettingsIcon,
         onSelect: () => {

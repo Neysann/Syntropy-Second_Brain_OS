@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -13,10 +13,6 @@ import {
   ChevronRight,
   Sun,
   Moon,
-  FolderGit2,
-  Layers,
-  Archive,
-  Compass,
   User as UserIcon,
   LogOut,
   Settings as SettingsIcon,
@@ -28,7 +24,6 @@ import {
 import { useTheme } from '@/context/ThemeContext';
 import { useData } from '@/context/DataContext';
 import { useAuth } from '@/context/AuthContext';
-import { useSettings } from '@/context/SettingsContext';
 import { useDailyLife } from '@/context/DailyLifeContext';
 import { useReading } from '@/context/ReadingContext';
 
@@ -43,7 +38,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
   const { theme, toggleTheme } = useTheme();
   const { stats } = useData();
   const { user, logout } = useAuth();
-  const { settings } = useSettings();
   const { currentStreak, budgetStats } = useDailyLife();
   const { books: readingBooks } = useReading();
   const readingInProgress = readingBooks.filter((b) => b.status === 'reading').length;
@@ -81,16 +75,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
     { name: 'Budget', href: '/budget', icon: Wallet, badge: budgetStats ? `${budgetStats.percentUsed}%` : null },
     { name: 'Lectures', href: '/reading', icon: Library, badge: readingInProgress > 0 ? readingInProgress : null },
   ];
-
-  const paraLinks = useMemo(() => {
-    const list = [
-      { name: 'Projets', category: 'project', icon: FolderGit2, count: stats.projectsCount },
-      { name: 'Domaines', category: 'area', icon: Layers, count: stats.areasCount },
-      { name: 'Ressources', category: 'resource', icon: Compass, count: stats.resourcesCount },
-      { name: 'Archives', category: 'archive', icon: Archive, count: stats.archivesCount },
-    ];
-    return settings.hideEmptyParaCategories ? list.filter((item) => item.count > 0) : list;
-  }, [stats, settings.hideEmptyParaCategories]);
 
   const renderNavItem = (link: { name: string; href: string; icon: React.ComponentType<{ className?: string }>; badge: string | number | null }) => {
     const Icon = link.icon;
@@ -203,28 +187,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
           {!collapsed && <div className="label-caps px-3 pb-1.5">Quotidien</div>}
           {dailyLifeLinks.map(renderNavItem)}
         </div>
-
-        {!collapsed && (
-          <div className="space-y-0.5 pt-3 border-t border-[var(--border-default)]">
-            <div className="label-caps px-3 pb-1.5">Méthode PARA</div>
-            {paraLinks.map((para) => {
-              const Icon = para.icon;
-              return (
-                <Link
-                  key={para.category}
-                  href={`/tasks?category=${para.category}`}
-                  className="flex items-center justify-between px-3 h-8 rounded-[var(--radius-md)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5 truncate">
-                    <Icon className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" />
-                    <span className="truncate">{para.name}</span>
-                  </span>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">{para.count}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {/* Pied de barre latérale */}

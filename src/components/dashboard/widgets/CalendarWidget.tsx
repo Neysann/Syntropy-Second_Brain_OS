@@ -370,7 +370,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
 
         {/* Liste des Événements Complète */}
         <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between">
-          <span className="text-xs font-bold text-zinc-400 block mb-2">Agenda & Échéances PARA</span>
+          <span className="text-xs font-bold text-zinc-400 block mb-2">Agenda & Échéances</span>
           <div className="space-y-1.5 overflow-y-auto max-h-[175px] pr-1 scrollbar-thin flex-1">
             {filteredEvents.map((ev) => (
               <div

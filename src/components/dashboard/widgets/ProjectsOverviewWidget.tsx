@@ -82,7 +82,7 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
         </div>
 
         <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono px-0.5">
-          <span>{projects.length} projet(s) PARA</span>
+          <span>{projects.length} projet(s)</span>
           <span>{tasks.length} tâches</span>
         </div>
       </div>

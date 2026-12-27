@@ -412,7 +412,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             <div className={`p-4 rounded-[var(--radius-md)] border ${
               isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
             }`}>
-              <span className="text-[11px] text-zinc-500 block">Projets PARA</span>
+              <span className="text-[11px] text-zinc-500 block">Projets</span>
               <span className="text-xl font-black text-emerald-500 mt-1 block">{projects.length}</span>
               <span className="text-[10px] text-zinc-500 mt-0.5 block">dossiers maîtres</span>
             </div>
