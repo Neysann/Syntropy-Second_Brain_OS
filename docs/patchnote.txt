@@ -2,6 +2,14 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.3.2] - 2026-12-27 (Correctif : Zone de Dessin Strictement Limitée à la Page)
+--------------------------------------------------------------------------------
+1. Restriction stricte d'écriture et de rendu aux bords de la feuille (`src/lib/ink/inkEngine.ts`) :
+- Impossible de démarrer un tracé (stylo, plume, surligneur) en dehors d'une page en mode **Pages** (`findPageRectAtPoint()`).
+- Les points tracés en glissant vers les marges (ainsi que les formes reconnues par *Assistance formes*) sont automatiquement bornés dans le rectangle de la page (`clampPointsToBounds()`).
+- Rendu strictement clippé dans les bords de chaque feuille dans `rebuildCache()` et `render()` (tracés enregistrés, tracé en direct et sélection lasso déplacée) : aucun pixel d'encre ne déborde jamais sur le fond bureau.
+- Curseur adaptatif au survol en mode Pages (`crosshair` sur la feuille, `default` hors de la feuille).
+
 #### [V3.3.1] - 2026-12-27 (Caisse à Outils « Trousse » de Stylets Enregistrés)
 --------------------------------------------------------------------------------
 1. Modèle & persistance synchronisée (`src/types/index.ts`, `src/lib/ink/ink.ts`, `src/context/SettingsContext.tsx`) :

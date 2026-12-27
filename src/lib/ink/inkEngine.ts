@@ -109,6 +109,16 @@ interface Live {
   lastX: number;
   lastY: number;
   p: number;
+  pageRect?: Bounds;
+}
+
+function clampPointsToBounds(points: number[], b: Bounds): number[] {
+  const out = points.slice();
+  for (let i = 0; i < out.length; i += 3) {
+    out[i] = Math.max(b.minX, Math.min(b.maxX, out[i]));
+    out[i + 1] = Math.max(b.minY, Math.min(b.maxY, out[i + 1]));
+  }
+  return out;
 }
 
 interface Transform {
@@ -798,6 +808,19 @@ export class InkEngine {
     return { x: (p.x - this.view.x) / this.view.scale, y: (p.y - this.view.y) / this.view.scale };
   }
 
+  private findPageRectAtPoint(wx: number, wy: number): Bounds | null {
+    if (this.layout !== 'pages') return null;
+    const startIdx = this.pageViewMode === 'single' ? this.activePage : 0;
+    const endIdx = this.pageViewMode === 'single' ? this.activePage : this.pageCount - 1;
+    for (let i = startIdx; i <= endIdx; i++) {
+      const r = getPageRect(i, this.pageSize, this.pageOrientation);
+      if (wx >= r.minX && wx <= r.maxX && wy >= r.minY && wy <= r.maxY) {
+        return r;
+      }
+    }
+    return null;
+  }
+
   private toScreen(x: number, y: number) {
     return { x: x * this.view.scale + this.view.x, y: y * this.view.scale + this.view.y };
   }
@@ -1022,6 +1045,15 @@ export class InkEngine {
 
     // Stylos
     const penTool = tool as InkPenTool;
+    let pageRect: Bounds | undefined;
+    if (this.layout === 'pages') {
+      const hitRect = this.findPageRectAtPoint(w.x, w.y);
+      if (!hitRect) {
+        // Hors de la feuille : ne pas dessiner sur le fond bureau
+        return;
+      }
+      pageRect = hitRect;
+    }
     this.gesture = 'draw';
     this.liveStyle = {
       color: this.settings.color,
@@ -1035,6 +1067,7 @@ export class InkEngine {
       lastX: w.x,
       lastY: w.y,
       p: penTool === 'fountain' ? Math.min(1, base * 0.9) : 0.5,
+      pageRect,
     };
     this.requestRender();
   }
@@ -1076,10 +1109,19 @@ export class InkEngine {
     }
 
     if (this.gesture === 'none') {
-      // survol (souris / stylet) — curseur de la gomme
+      // survol (souris / stylet) — curseur de la gomme ou indicateur hors page
       if (this.settings.tool === 'eraser') {
         this.hover = this.pos(e);
         this.requestRender();
+      } else if (
+        this.layout === 'pages' &&
+        (this.settings.tool === 'pen' ||
+          this.settings.tool === 'fountain' ||
+          this.settings.tool === 'highlighter')
+      ) {
+        const w = this.toWorld(this.pos(e));
+        const inside = !!this.findPageRectAtPoint(w.x, w.y);
+        this.canvas.style.cursor = inside ? 'crosshair' : 'default';
       }
       return;
     }
@@ -1104,7 +1146,13 @@ export class InkEngine {
     if (this.gesture === 'draw' && this.live) {
       const live = this.live;
       for (const ev of list) {
-        const w = this.toWorld(this.pos(ev));
+        const rawW = this.toWorld(this.pos(ev));
+        const w = live.pageRect
+          ? {
+              x: Math.max(live.pageRect.minX, Math.min(live.pageRect.maxX, rawW.x)),
+              y: Math.max(live.pageRect.minY, Math.min(live.pageRect.maxY, rawW.y)),
+            }
+          : rawW;
         const dist = Math.hypot(w.x - live.lastX, w.y - live.lastY);
         if (dist * this.view.scale < 1) continue;
         let p = 0.5;
@@ -1233,8 +1281,17 @@ export class InkEngine {
         points: pts,
       };
       const recognized = this.settings.shapeAssist ? recognizeShape(stroke, this.view.scale) : null;
-      if (recognized) stroke = recognized;
-      else stroke = { ...stroke, points: simplifyStroke(pts, 0.45 / Math.max(0.6, this.view.scale)) };
+      if (recognized) {
+        stroke = live.pageRect
+          ? { ...recognized, points: clampPointsToBounds(recognized.points, live.pageRect) }
+          : recognized;
+      } else {
+        const simplified = simplifyStroke(pts, 0.45 / Math.max(0.6, this.view.scale));
+        stroke = {
+          ...stroke,
+          points: live.pageRect ? clampPointsToBounds(simplified, live.pageRect) : simplified,
+        };
+      }
       this.commit([...this.strokes, stroke]);
     } else if (g === 'erase') {
       const start = this.eraseStart;
@@ -1390,21 +1447,23 @@ export class InkEngine {
 
       const startIdx = this.pageViewMode === 'single' ? this.activePage : 0;
       const endIdx = this.pageViewMode === 'single' ? this.activePage : this.pageCount - 1;
+      const sel = this.selection;
       for (let i = startIdx; i <= endIdx; i++) {
         const rect = getPageRect(i, this.pageSize, this.pageOrientation);
         if (!boundsIntersect(rect, vis)) continue;
         drawPageSheetWorld(c, rect, this.background, scale, this.paperColor, i, this.pageCount, deskIsDark);
-      }
 
-      const sel = this.selection;
-      const singleOnly = this.pageViewMode === 'single';
-      for (const s of this.strokes) {
-        if (sel && sel.has(s.id)) continue;
-        if (singleOnly && getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) !== this.activePage) {
-          continue;
+        // Encre strictement clippée dans les bords de la feuille
+        c.save();
+        c.beginPath();
+        c.rect(rect.minX, rect.minY, rect.maxX - rect.minX, rect.maxY - rect.minY);
+        c.clip();
+        for (const s of this.strokes) {
+          if (sel && sel.has(s.id)) continue;
+          if (!boundsIntersect(this.boundsOf(s), rect)) continue;
+          drawStroke(c, s);
         }
-        if (!boundsIntersect(this.boundsOf(s), vis)) continue;
-        drawStroke(c, s);
+        c.restore();
       }
     } else {
       drawBackgroundWorld(c, this.background, vis, scale, this.paperColor);
@@ -1435,18 +1494,50 @@ export class InkEngine {
     const t = this.tf;
     const moving = t.dx !== 0 || t.dy !== 0 || t.k !== 1;
     if (this.selection) {
-      for (const s of this.strokes) {
-        if (this.selection.has(s.id)) drawStroke(ctx, moving ? transformStroke(s, t) : s);
+      if (this.layout === 'pages') {
+        const startIdx = this.pageViewMode === 'single' ? this.activePage : 0;
+        const endIdx = this.pageViewMode === 'single' ? this.activePage : this.pageCount - 1;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const rect = getPageRect(i, this.pageSize, this.pageOrientation);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(rect.minX, rect.minY, rect.maxX - rect.minX, rect.maxY - rect.minY);
+          ctx.clip();
+          for (const s of this.strokes) {
+            if (this.selection.has(s.id)) drawStroke(ctx, moving ? transformStroke(s, t) : s);
+          }
+          ctx.restore();
+        }
+      } else {
+        for (const s of this.strokes) {
+          if (this.selection.has(s.id)) drawStroke(ctx, moving ? transformStroke(s, t) : s);
+        }
       }
     }
     if (this.live && this.live.points.length >= 3) {
-      drawStroke(ctx, {
-        id: 'live',
-        tool: this.live.tool,
-        color: this.liveStyle.color,
-        width: this.liveStyle.width,
-        points: this.live.points,
-      });
+      if (this.live.pageRect) {
+        const r = this.live.pageRect;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(r.minX, r.minY, r.maxX - r.minX, r.maxY - r.minY);
+        ctx.clip();
+        drawStroke(ctx, {
+          id: 'live',
+          tool: this.live.tool,
+          color: this.liveStyle.color,
+          width: this.liveStyle.width,
+          points: this.live.points,
+        });
+        ctx.restore();
+      } else {
+        drawStroke(ctx, {
+          id: 'live',
+          tool: this.live.tool,
+          color: this.liveStyle.color,
+          width: this.liveStyle.width,
+          points: this.live.points,
+        });
+      }
     }
 
     // Surcouche (espace écran)
