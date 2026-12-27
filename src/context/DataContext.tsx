@@ -51,7 +51,7 @@ interface DataContextType {
   updateNote: (note: Note) => Promise<void>;
   deleteNote: (noteId: string) => Promise<void>;
   // Actions Dossiers
-  addFolder: (name: string, color?: string, parentId?: string | null) => Promise<NoteFolder>;
+  addFolder: (name: string, color?: string, parentId?: string | null, icon?: string) => Promise<NoteFolder>;
   updateFolder: (folder: NoteFolder) => Promise<void>;
   deleteFolder: (folderId: string) => Promise<void>;
   // Actions Événements Calendrier
@@ -332,12 +332,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addFolder = async (
     name: string,
     color: string = '#6366f1',
-    parentId?: string | null
+    parentId?: string | null,
+    icon?: string
   ): Promise<NoteFolder> => {
     const newFolder: NoteFolder = {
       id: `folder-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       name: name.trim(),
       color,
+      ...(icon ? { icon } : {}),
       createdAt: new Date().toISOString(),
       userId: currentUserId,
       parentId: parentId || null,

@@ -2,6 +2,28 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.0.5] - 2026-12-27 (Refonte Page Notes — Vue Bibliothèque, Dossiers & Création Unifiée)
+--------------------------------------------------------------------------------
+1. Nouvelle Vue Bibliothèque plein écran (`src/components/notes/library/NotesLibraryView.tsx`, `FolderCard.tsx`, `NoteCard.tsx`) :
+- Remplacement de l'ancien volet latéral dense (320 px) par une vue **Bibliothèque façon Goodnotes / Craft** en plein écran avec ouverture plein écran des notes et bouton **← Bibliothèque** dans l'en-tête de l'éditeur.
+- Navigation par cartes de dossiers et fil d'Ariane interactif (racine / sous-dossiers).
+- **Glisser-déposer natif** des notes directement sur une carte de dossier ou sur un segment du fil d'Ariane pour les déplacer instantanément, plus un menu tactile `⋮` (« Déplacer vers… », « Épingler », « Supprimer »).
+- Barre de recherche globale, filtres rapides (**Toutes**, **Épinglées**, **Manuscrites**, **Sans dossier**), filtrage par tags, tri configurable (**Épinglées d'abord**, **Modifiées récemment**, **Créées récemment**, **Titre A–Z**) et bascule **Grille / Liste**.
+- Thèmes entièrement dynamiques respectant le mode clair, sombre, OLED et la couleur d'accent (`--accent-primary`).
+- Prise en charge des notes orphelines (dossier supprimé) traitées proprement comme « Sans dossier ».
+
+2. Gestion enrichie des dossiers (`src/components/notes/library/FolderModal.tsx`, `src/context/DataContext.tsx`) :
+- Création, **renommage et personnalisation** des dossiers existants (nom, **icône/emoji parmi 16**, **palette de 8 couleurs**, dossier parent avec prévention des boucles).
+- Affichage des icônes personnalisées de dossiers dans la bibliothèque, les cartes de notes et le sélecteur de dossier de l'éditeur.
+
+3. Sélecteur visuel unifié de création de note (`src/components/notes/library/CreateNoteModal.tsx`) :
+- Création guidée avec choix **Note Texte** (Markdown/LaTeX/blocs manuscrits) ou **Note Manuscrite** avec **aperçu papier en direct** (4 couleurs de feuille : Noir, Blanc, Crème, Ardoise ; 3 trames : Uni, Ligné, Pointillé).
+- Pré-remplissage automatique du dossier cible (correction du bug où `__pinned__`/`__ink__` étaient assignés comme `folderId`), titre optionnel, tags rapides, et raccourcis vers **Modèles**, **Import `.md`** et **Import Document**.
+
+4. Modularisation (`src/lib/notes/folderUtils.ts`, `src/app/notes/page.tsx`) :
+- Extraction des utilitaires dossiers/notes (`buildFolderTree`, `flattenFolderTree`, `getFolderDescendantIds`, `getFolderPath`, `isRealFolderId`, `sortNotes`, `formatRelativeDate`, `stripMarkdownPreview`, `countInlineInkBlocks`).
+- Allègement de `src/app/notes/page.tsx` de **4 045** à **~3 230 lignes** (-815 lignes).
+
 #### [V3.0.4] - 2026-11-23 (Fond Dynamique E.V.R.I.S. Aligné sur les Couleurs de Mode du Terminal)
 --------------------------------------------------------------------------------
 1. Ambiance Visuelle par Mode de Routage (`src/components/evris/EvrisHub.tsx`) :

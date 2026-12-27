@@ -80,6 +80,17 @@ import { LatexToolbar } from '@/components/notes/latex/LatexToolbar';
 import { InlineInkBlock } from '@/components/notes/ink/InlineInkBlock';
 import { exportNoteToTex, downloadTexFile } from '@/lib/latex/latexExport';
 import { buildLatexInsertion } from '@/lib/latex/latexPalette';
+import { encodeInk, emptyInkDocument } from '@/lib/ink/inkCodec';
+import {
+  buildFolderTree,
+  flattenFolderTree,
+  getFolderDescendantIds,
+  getFolderPath,
+  isRealFolderId,
+} from '@/lib/notes/folderUtils';
+import NotesLibraryView from '@/components/notes/library/NotesLibraryView';
+import FolderModal from '@/components/notes/library/FolderModal';
+import CreateNoteModal, { CreateNotePayload } from '@/components/notes/library/CreateNoteModal';
 
 type EditorViewMode = 'write' | 'split' | 'preview' | 'ink';
 
@@ -138,107 +149,6 @@ function parseSegments(rawContent: string): ContentSegment[] {
   return segments;
 }
 
-const FOLDER_COLORS = [
-  { name: 'Indigo', color: '#6366f1' },
-  { name: 'Violet', color: '#8b5cf6' },
-  { name: 'Rose', color: '#ec4899' },
-  { name: 'Émeraude', color: '#10b981' },
-  { name: 'Ambre', color: '#f59e0b' },
-  { name: 'Cyan', color: '#06b6d4' },
-  { name: 'Bleu', color: '#3b82f6' },
-  { name: 'Corail', color: '#ef4444' },
-];
-
-interface FolderTreeNode {
-  folder: NoteFolder;
-  children: FolderTreeNode[];
-  level: number;
-}
-
-// Récupère l'ensemble des IDs descendants (dossier + tous ses sous-dossiers récursivement)
-function getFolderDescendantIds(folderId: string, allFolders: NoteFolder[]): Set<string> {
-  const ids = new Set<string>([folderId]);
-  let added = true;
-  while (added) {
-    added = false;
-    for (const f of allFolders) {
-      if (f.parentId && ids.has(f.parentId) && !ids.has(f.id)) {
-        ids.add(f.id);
-        added = true;
-      }
-    }
-  }
-  return ids;
-}
-
-// Chemin complet d'un dossier sous forme de liste [racine, parent, enfant...]
-function getFolderPath(folderId: string | undefined | null, allFolders: NoteFolder[]): NoteFolder[] {
-  if (!folderId) return [];
-  const map = new Map<string, NoteFolder>();
-  allFolders.forEach((f) => map.set(f.id, f));
-
-  const path: NoteFolder[] = [];
-  let curr = map.get(folderId);
-  const visited = new Set<string>();
-
-  while (curr && !visited.has(curr.id)) {
-    visited.add(curr.id);
-    path.unshift(curr);
-    curr = curr.parentId ? map.get(curr.parentId) : undefined;
-  }
-  return path;
-}
-
-// Construction de l'arbre hiérarchique des dossiers
-function buildFolderTree(allFolders: NoteFolder[]): FolderTreeNode[] {
-  const map = new Map<string, FolderTreeNode>();
-  allFolders.forEach((f) => {
-    map.set(f.id, { folder: f, children: [], level: 0 });
-  });
-
-  const roots: FolderTreeNode[] = [];
-
-  allFolders.forEach((f) => {
-    const node = map.get(f.id)!;
-    if (f.parentId && map.has(f.parentId) && f.parentId !== f.id) {
-      const parent = map.get(f.parentId)!;
-      parent.children.push(node);
-    } else {
-      roots.push(node);
-    }
-  });
-
-  const fixLevels = (nodes: FolderTreeNode[], lvl: number) => {
-    nodes.forEach((n) => {
-      n.level = lvl;
-      fixLevels(n.children, lvl + 1);
-    });
-  };
-  fixLevels(roots, 0);
-
-  return roots;
-}
-
-// Aplatissement ordonné pour les listes déroulantes (select)
-function flattenFolderTree(nodes: FolderTreeNode[]): { id: string; name: string; level: number; color?: string }[] {
-  const result: { id: string; name: string; level: number; color?: string }[] = [];
-  const traverse = (list: FolderTreeNode[]) => {
-    list.forEach((item) => {
-      result.push({
-        id: item.folder.id,
-        name: item.folder.name,
-        level: item.level,
-        color: item.folder.color,
-      });
-      if (item.children.length > 0) {
-        traverse(item.children);
-      }
-    });
-  };
-  traverse(nodes);
-  return result;
-}
-
 function NotesContent() {
   const { notes, addNote, updateNote, deleteNote, projects, folders, addFolder, updateFolder, deleteFolder, stats } = useData();
   const { theme } = useTheme();
@@ -277,12 +187,15 @@ function NotesContent() {
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [activeMathContext, setActiveMathContext] = useState<ActiveMathContext | null>(null);
 
-  // Folder creation modal & tree
+  // Folder & Create Note modals
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
+  const [editingFolder, setEditingFolder] = useState<NoteFolder | null>(null);
+  const [newFolderParentId, setNewFolderParentId] = useState<string | null>(null);
+  const [isCreateNoteModalOpen, setIsCreateNoteModalOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [newFolderColor, setNewFolderColor] = useState('#6366f1');
-  const [newFolderParentId, setNewFolderParentId] = useState<string | null>(null);
   const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(() => new Set());
+  const libraryDocImportInputRef = useRef<HTMLInputElement | null>(null);
 
   // Documents and Attachments
   const [activePdfAttachment, setActivePdfAttachment] = useState<NoteAttachment | null>(null);
@@ -350,7 +263,7 @@ function NotesContent() {
       setSelectedNoteId(urlId);
       const targetNote = notes.find((n) => n.id === urlId);
       if (targetNote) {
-        setSelectedFolderFilter(targetNote.folderId || '__none__');
+        setSelectedFolderFilter(targetNote.folderId || null);
       }
     } else if (searchParams.get('action') === 'new-ink') {
       if (!handledNewInkRef.current) {
@@ -692,10 +605,7 @@ function NotesContent() {
 
   const handleCreateNewNote = async (format: 'text' | 'ink' = 'text') => {
     handleCreateNewNoteRef.current = handleCreateNewNote;
-    const targetFolderId =
-      selectedFolderFilter && selectedFolderFilter !== '__none__'
-        ? selectedFolderFilter
-        : undefined;
+    const targetFolderId = isRealFolderId(selectedFolderFilter) ? selectedFolderFilter : undefined;
 
     if (format === 'ink') {
       const created = await addNote({
@@ -728,11 +638,69 @@ function NotesContent() {
   };
   handleCreateNewNoteRef.current = handleCreateNewNote;
 
+  const handleCreateNoteFromModal = async (payload: CreateNotePayload) => {
+    if (payload.format === 'ink') {
+      const paper = payload.paperColor || ((settings.defaultInkPaperColor || 'dark') as 'dark' | 'white' | 'sepia' | 'slate');
+      const initialDoc = {
+        ...emptyInkDocument(paper),
+        background: payload.background || 'lined',
+      };
+      const encodedInk = await encodeInk(initialDoc);
+      const created = await addNote({
+        title: payload.title,
+        content: '🖊️ Note manuscrite créée avec Syntropy Stylus.',
+        format: 'ink',
+        ink: encodedInk,
+        category: 'resource',
+        folderId: payload.folderId,
+        tags: payload.tags,
+        isPinned: false,
+        attachments: [],
+      });
+      setSelectedNoteId(created.id);
+      setViewMode('ink');
+    } else {
+      const created = await addNote({
+        title: payload.title,
+        content: `# ${payload.title}\n\n`,
+        format: 'text',
+        category: 'resource',
+        folderId: payload.folderId,
+        tags: payload.tags,
+        isPinned: false,
+        attachments: [],
+      });
+      setSelectedNoteId(created.id);
+      setViewMode(settings.defaultEditorMode || 'write');
+    }
+  };
+
+  const handleTogglePinNote = async (target: Note) => {
+    await updateNote({
+      ...target,
+      isPinned: !target.isPinned,
+      updatedAt: new Date().toISOString(),
+    });
+    if (currentNote?.id === target.id) {
+      setIsPinned(!target.isPinned);
+    }
+  };
+
+  const handleMoveNoteToFolder = async (targetNoteId: string, nextFolderId: string | undefined) => {
+    const target = notes.find((n) => n.id === targetNoteId);
+    if (!target || target.folderId === nextFolderId) return;
+    await updateNote({
+      ...target,
+      folderId: nextFolderId,
+      updatedAt: new Date().toISOString(),
+    });
+    if (currentNote?.id === targetNoteId) {
+      setFolderId(nextFolderId || '');
+    }
+  };
+
   const handleApplyTemplate = async (template: NoteTemplate, mode: 'create_new' | 'apply_current') => {
-    const targetFolderId =
-      selectedFolderFilter && selectedFolderFilter !== '__none__'
-        ? selectedFolderFilter
-        : undefined;
+    const targetFolderId = isRealFolderId(selectedFolderFilter) ? selectedFolderFilter : undefined;
 
     if (mode === 'create_new' || !currentNote) {
       const created = await addNote({
@@ -851,16 +819,54 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
   const handleDeleteNote = async (id: string) => {
     if (confirm('Voulez-vous supprimer définitivement cette note ?')) {
       await deleteNote(id);
-      const remaining = notes.filter((n) => n.id !== id);
-      if (remaining.length > 0) {
-        setSelectedNoteId(remaining[0].id);
-      } else {
+      if (selectedNoteId === id) {
         setSelectedNoteId(null);
       }
     }
   };
 
-  // Gestion des dossiers
+  // Gestion des dossiers (création, renommage / personnalisation, suppression)
+  const handleSaveFolderModal = async (payload: {
+    name: string;
+    color: string;
+    icon?: string;
+    parentId: string | null;
+  }) => {
+    if (editingFolder) {
+      await updateFolder({
+        ...editingFolder,
+        name: payload.name,
+        color: payload.color,
+        icon: payload.icon,
+        parentId: payload.parentId,
+      });
+      setEditingFolder(null);
+    } else {
+      await addFolder(payload.name, payload.color, payload.parentId, payload.icon);
+      if (payload.parentId) {
+        setExpandedFolderIds((prev) => new Set([...prev, payload.parentId!]));
+      }
+    }
+    setIsFolderModalOpen(false);
+    setNewFolderParentId(null);
+  };
+
+  const handleOpenCreateFolderModal = (parentFolderId: string | null) => {
+    setEditingFolder(null);
+    setNewFolderParentId(parentFolderId);
+    setIsFolderModalOpen(true);
+  };
+
+  const handleOpenEditFolderModal = (folder: NoteFolder) => {
+    setEditingFolder(folder);
+    setNewFolderParentId(folder.parentId || null);
+    setIsFolderModalOpen(true);
+  };
+
+  const handleOpenCreateSubfolderModal = (parentFolderId: string) => {
+    handleOpenCreateFolderModal(parentFolderId);
+  };
+
   const handleConfirmCreateFolder = async () => {
     if (!newFolderName.trim()) return;
     const created = await addFolder(newFolderName.trim(), newFolderColor, newFolderParentId);
@@ -871,14 +877,6 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
     setNewFolderName('');
     setNewFolderParentId(null);
     setSelectedFolderFilter(created.id);
-  };
-
-  const handleOpenCreateSubfolderModal = (parentFolderId: string) => {
-    setNewFolderName('');
-    setNewFolderParentId(parentFolderId);
-    const parent = folders.find((f) => f.id === parentFolderId);
-    if (parent?.color) setNewFolderColor(parent.color);
-    setIsFolderModalOpen(true);
   };
 
   const handleDeleteFolder = async (fId: string, fName: string) => {
@@ -1300,10 +1298,9 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
         if (['md', 'markdown'].includes(ext)) {
           const text = await readMarkdownFileAsText(file);
           const parsed = parseMarkdownContent(text, file.name);
-          const targetFolderId =
-            selectedFolderFilter && selectedFolderFilter !== '__none__'
-              ? selectedFolderFilter
-              : undefined;
+          const targetFolderId = isRealFolderId(selectedFolderFilter)
+            ? selectedFolderFilter
+            : undefined;
 
           const created = await addNote({
             title: parsed.title,
@@ -1320,10 +1317,9 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
 
         const analyzed = await processImportedFile(file);
 
-        const targetFolderId =
-          selectedFolderFilter && selectedFolderFilter !== '__none__'
-            ? selectedFolderFilter
-            : undefined;
+        const targetFolderId = isRealFolderId(selectedFolderFilter)
+          ? selectedFolderFilter
+          : undefined;
 
         const created = await addNote({
           title: analyzed.cleanTitle,
@@ -1370,10 +1366,9 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
       }
 
       // Cas 2 : Plusieurs fichiers OU aucune note ouverte -> Création directe des notes
-      const targetFolderId =
-        selectedFolderFilter && selectedFolderFilter !== '__none__'
-          ? selectedFolderFilter
-          : folderId || undefined;
+      const targetFolderId = isRealFolderId(selectedFolderFilter)
+        ? selectedFolderFilter
+        : folderId || undefined;
 
       let createdCount = 0;
       let lastCreatedId: string | null = null;
@@ -1413,10 +1408,9 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
 
   const handleCreateNewNoteFromMarkdown = async (parsed: ParsedMarkdownNote, customTitle?: string) => {
     try {
-      const targetFolderId =
-        selectedFolderFilter && selectedFolderFilter !== '__none__'
-          ? selectedFolderFilter
-          : folderId || undefined;
+      const targetFolderId = isRealFolderId(selectedFolderFilter)
+        ? selectedFolderFilter
+        : folderId || undefined;
 
       const created = await addNote({
         title: customTitle || parsed.title,
@@ -1522,695 +1516,24 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
       });
   }, [notes, selectedFolderFilter, folders, selectedParaFilter, selectedTag, searchQuery]);
 
-  // Sélection automatique de la première note sur grand écran si aucune note n'est sélectionnée
-  useEffect(() => {
-    if (!selectedNoteId && filteredNotes.length > 0 && typeof window !== 'undefined' && window.innerWidth >= 768) {
-      setSelectedNoteId(filteredNotes[0].id);
-    }
-  }, [selectedNoteId, filteredNotes]);
-
-  const renderNoteCard = (note: Note) => {
-    const isSelected = note.id === selectedNoteId;
-    const isInk = note.format === 'ink';
-    const noteFolder = folders.find((f) => f.id === note.folderId);
-    const hasAttachments = note.attachments && note.attachments.length > 0;
-
-    return (
-      <div
-        key={note.id}
-        onClick={() => setSelectedNoteId(note.id)}
-        className={`p-3.5 cursor-pointer transition-all group relative border-l-2
-          ${
-            isSelected
-              ? isInk
-                ? 'bg-purple-950/40 border-purple-500 shadow-sm'
-                : theme === 'dark'
-                ? 'bg-zinc-800/70 border-indigo-500'
-                : 'bg-white border-indigo-600 shadow-sm'
-              : isInk
-              ? theme === 'dark'
-                ? 'hover:bg-purple-950/30 bg-purple-950/15 border-purple-500/30'
-                : 'hover:bg-purple-50/70 bg-purple-50/30 border-purple-300/40'
-              : theme === 'dark'
-              ? 'hover:bg-zinc-850/50 border-transparent'
-              : 'hover:bg-zinc-100 border-transparent'
-          }`}
-      >
-        <div className="flex items-start justify-between gap-1 mb-1">
-          <div className="flex items-center gap-1.5 truncate min-w-0">
-            {isInk ? (
-              <PenTool className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
-            ) : (
-              <FileText className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
-            )}
-            <h3
-              className={`text-xs font-semibold truncate ${
-                isSelected
-                  ? isInk
-                    ? 'text-purple-300 font-bold'
-                    : theme === 'dark'
-                    ? 'text-indigo-400 font-bold'
-                    : 'text-indigo-600 font-bold'
-                  : isInk
-                  ? 'text-purple-200'
-                  : theme === 'dark'
-                  ? 'text-zinc-200'
-                  : 'text-zinc-900'
-              }`}
-            >
-              {note.title || 'Sans titre'}
-            </h3>
-          </div>
-
-          <div className="flex items-center gap-1 flex-shrink-0">
-            {isInk ? (
-              <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                🖊️ Manuscrit
-              </span>
-            ) : (
-              <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                📝 Texte
-              </span>
-            )}
-            {hasAttachments && (
-              <span title={`${note.attachments?.length} document(s)`}>
-                <Paperclip className="w-3 h-3 text-zinc-500" />
-              </span>
-            )}
-            {note.isPinned && (
-              <Pin className="w-3 h-3 text-amber-400 fill-amber-400" />
-            )}
-          </div>
-        </div>
-
-        <p
-          className={`text-[11px] line-clamp-2 leading-relaxed mb-2 ${
-            isInk
-              ? theme === 'dark' ? 'text-purple-300/80 font-serif italic' : 'text-purple-700/80 font-serif italic'
-              : theme === 'dark' ? 'text-zinc-400' : 'text-zinc-600'
-          }`}
-        >
-          {isInk
-            ? (note.ink ? '🖊️ Tracé vectoriel manuscrit (Stylet Syntropy)' : '🖊️ Note manuscrite vierge (prête pour stylet)')
-            : note.content.replace(/[#*`>$]/g, '') || 'Note vide...'}
-        </p>
-
-        <div className="flex items-center justify-between text-[10px] text-zinc-500 gap-1 flex-wrap">
-          <div className="flex items-center gap-1.5 truncate">
-            <span className="capitalize">{note.category}</span>
-            {noteFolder && (
-              <span
-                className="px-1.5 py-0.2 rounded font-medium flex items-center gap-1 max-w-[110px] truncate"
-                style={{
-                  backgroundColor: `${noteFolder.color || '#6366f1'}18`,
-                  color: noteFolder.color || '#6366f1',
-                }}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: noteFolder.color || '#6366f1' }}
-                />
-                <span className="truncate">{noteFolder.name}</span>
-              </span>
-            )}
-          </div>
-          <span>
-            {new Date(note.updatedAt).toLocaleDateString('fr-FR', {
-              day: 'numeric',
-              month: 'short',
-            })}
-          </span>
-        </div>
-      </div>
-    );
-  };
-
-  // Rendu récursif de l'arborescence des dossiers & sous-dossiers (Style Notion / Obsidian)
-  const renderFolderTreeNode = (node: FolderTreeNode): React.ReactNode => {
-    const isSelected = selectedFolderFilter === node.folder.id;
-    const isExpanded = expandedFolderIds.has(node.folder.id);
-    const hasChildren = node.children.length > 0;
-    const descendantIds = getFolderDescendantIds(node.folder.id, folders);
-    const descNotes = notes.filter((n) => n.folderId && descendantIds.has(n.folderId));
-    const totalCount = descNotes.length;
-
-    return (
-      <div key={node.folder.id} className="flex flex-col">
-        <div
-          className={`group flex items-center justify-between py-1.5 pr-2 rounded-lg text-xs transition-colors cursor-pointer select-none ${
-            isSelected
-              ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-              : theme === 'dark'
-              ? 'text-zinc-300 hover:bg-zinc-800/80 hover:text-white'
-              : 'text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-900'
-          }`}
-          style={{ paddingLeft: `${6 + node.level * 14}px` }}
-          onClick={() => {
-            setSelectedFolderFilter(node.folder.id);
-            if (descNotes.length > 0 && (!selectedNoteId || !descendantIds.has(currentNote?.folderId || ''))) {
-              setSelectedNoteId(descNotes[0].id);
-            }
-          }}
-        >
-          <div className="flex items-center gap-1.5 truncate min-w-0">
-            {hasChildren ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setExpandedFolderIds((prev) => {
-                    const next = new Set(prev);
-                    if (next.has(node.folder.id)) next.delete(node.folder.id);
-                    else next.add(node.folder.id);
-                    return next;
-                  });
-                }}
-                className={`p-0.5 rounded transition-transform hover:scale-110 cursor-pointer ${
-                  isSelected ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-                title={isExpanded ? 'Réduire ce dossier' : 'Développer ce dossier'}
-              >
-                {isExpanded ? (
-                  <ChevronDown className="w-3.5 h-3.5 flex-shrink-0" />
-                ) : (
-                  <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
-                )}
-              </button>
-            ) : node.level > 0 ? (
-              <span className={`text-[10px] w-3.5 flex justify-center flex-shrink-0 ${isSelected ? 'text-indigo-200' : 'text-zinc-500'}`}>
-                ↳
-              </span>
-            ) : (
-              <span className="w-3.5 h-3.5 flex-shrink-0" />
-            )}
-
-            <Folder
-              className="w-3.5 h-3.5 flex-shrink-0"
-              style={{ color: isSelected ? '#ffffff' : node.folder.color || '#818cf8' }}
-            />
-            <span className="truncate">{node.folder.name}</span>
-          </div>
-
-          <div className="flex items-center gap-1 flex-shrink-0 text-[11px] font-mono">
-            <span className={isSelected ? 'text-white' : 'text-zinc-400'}>{totalCount}</span>
-
-            {/* Bouton créer un sous-dossier */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenCreateSubfolderModal(node.folder.id);
-              }}
-              className={`opacity-0 group-hover:opacity-100 p-0.5 rounded transition-opacity cursor-pointer ${
-                isSelected
-                  ? 'hover:bg-indigo-700 text-white'
-                  : 'hover:bg-zinc-700/50 text-zinc-400 hover:text-indigo-300'
-              }`}
-              title={`Créer un sous-dossier dans "${node.folder.name}"`}
-            >
-              <Plus className="w-3 h-3" />
-            </button>
-
-            {/* Bouton supprimer dossier */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDeleteFolder(node.folder.id, node.folder.name);
-              }}
-              className={`opacity-0 group-hover:opacity-100 p-0.5 rounded transition-opacity cursor-pointer ${
-                isSelected
-                  ? 'hover:bg-indigo-700 text-white'
-                  : 'hover:bg-zinc-700/50 text-zinc-400 hover:text-rose-400'
-              }`}
-              title="Supprimer ce dossier"
-            >
-              <Trash2 className="w-3 h-3" />
-            </button>
-          </div>
-        </div>
-
-        {/* Sous-dossiers récursifs au dépliage */}
-        {hasChildren && isExpanded && (
-          <div className="flex flex-col space-y-0.5 mt-0.5">
-            {node.children.map((child) => renderFolderTreeNode(child))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className="flex h-screen w-full overflow-hidden animate-in fade-in duration-200 relative">
-      {/* 1. Volet Gauche : Arborescence Notion / Obsidian & Liste des notes */}
-      <aside
+      <section
+        className="flex flex-1 flex-col h-full overflow-hidden bg-transparent relative"
         onDragOver={(e) => {
-          e.preventDefault();
-        }}
-        onDrop={async (e) => {
-          e.preventDefault();
-          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-            const allFiles = Array.from(e.dataTransfer.files);
-            const imageFiles = allFiles.filter((f) => {
-              const ext = f.name.toLowerCase().split('.').pop() || '';
-              return (
-                f.type.startsWith('image/') ||
-                ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif'].includes(ext)
-              );
-            });
-            const otherFiles = allFiles.filter((f) => !imageFiles.includes(f));
-
-            // Si des images sont déposées ET qu'une note est ouverte : intégrer directement dans la note
-            if (imageFiles.length > 0) {
-              if (currentNote) {
-                await handleInsertImageFiles(imageFiles, true);
-              } else {
-                await handleImportFilesAsNewNotes(imageFiles);
-              }
-            }
-
-            if (otherFiles.length > 0) {
-              await handleImportFilesAsNewNotes(otherFiles);
-            }
+          if (currentNote && e.dataTransfer.types.includes('Files')) {
+            e.preventDefault();
+            setIsDraggingFile(true);
           }
         }}
-        className={`${
-          selectedNoteId ? 'hidden md:flex' : 'flex'
-        } ${
-          isSidebarCollapsed ? 'hidden md:hidden' : 'w-full md:w-80 flex-shrink-0'
-        } flex-col border-r h-full overflow-hidden transition-all duration-200
-          ${
-            theme === 'dark'
-              ? 'glass-surface border-zinc-800/80 text-zinc-200'
-              : 'glass-surface border-zinc-200 text-zinc-800'
-          }`}
-      >
-        {/* En-tête volet gauche & Actions rapides */}
-        <div className="p-3 border-b border-inherit space-y-2">
-          <div className="flex items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <BookOpen className="w-4 h-4 text-purple-400 flex-shrink-0" />
-              <h2 className="font-bold text-sm tracking-tight truncate">
-                Notes
-              </h2>
-              <span className="px-1.5 py-0.2 rounded-full bg-indigo-500/10 text-indigo-400 text-[10px] font-mono font-semibold">
-                {notes.length}
-              </span>
-            </div>
-            <div className="flex items-center gap-1 flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsTemplateModalOpen(true)}
-                className={`p-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                  theme === 'dark'
-                    ? 'border-purple-500/30 text-purple-400 hover:bg-purple-500/10'
-                    : 'border-purple-300 text-purple-700 hover:bg-purple-50'
-                }`}
-                title="Modèles de notes structurés"
-              >
-                <LayoutTemplate className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setNewFolderName('');
-                  setNewFolderParentId(null);
-                  setIsFolderModalOpen(true);
-                }}
-                className={`p-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                  theme === 'dark'
-                    ? 'border-zinc-800 text-zinc-400 hover:text-indigo-300 hover:bg-zinc-800'
-                    : 'border-zinc-300 text-zinc-600 hover:text-indigo-600 hover:bg-zinc-100'
-                }`}
-                title="Créer un nouveau dossier racine"
-              >
-                <FolderPlus className="w-3.5 h-3.5 text-indigo-400" />
-              </button>
-
-              {/* Bouton Création de Note avec Menu Format */}
-              <div className="relative" ref={newNoteMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsNewNoteMenuOpen((prev) => !prev)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
-                  title="Créer une nouvelle note"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Note</span>
-                  <ChevronDown className={`w-3 h-3 opacity-80 transition-transform duration-150 ${isNewNoteMenuOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {isNewNoteMenuOpen && (
-                  <div
-                    className={`absolute right-0 top-full mt-1.5 w-60 rounded-xl border p-1 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 ${
-                      theme === 'dark'
-                        ? 'bg-zinc-900/95 border-zinc-700/80 backdrop-blur-xl text-zinc-100 shadow-black/60'
-                        : 'bg-white/95 border-zinc-200 backdrop-blur-xl text-zinc-800 shadow-indigo-900/15'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsNewNoteMenuOpen(false);
-                        handleCreateNewNote('text');
-                      }}
-                      className="w-full flex items-center gap-2 p-2 rounded-lg text-left hover:bg-indigo-600/10 hover:text-indigo-400 transition-colors cursor-pointer group"
-                    >
-                      <FileText className="w-4 h-4 text-indigo-400 flex-shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold">📝 Note Texte</div>
-                        <div className="text-[10px] text-zinc-400">Markdown, LaTeX & Tableaux</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsNewNoteMenuOpen(false);
-                        handleCreateNewNote('ink');
-                      }}
-                      className="w-full flex items-center gap-2 p-2 rounded-lg text-left hover:bg-purple-600/10 hover:text-purple-400 transition-colors cursor-pointer group mt-0.5"
-                    >
-                      <PenTool className="w-4 h-4 text-purple-400 flex-shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold">🖊️ Note Manuscrite</div>
-                        <div className="text-[10px] text-zinc-400">Stylet, tracé vectoriel fluide</div>
-                      </div>
-                    </button>
-
-                    <div className="my-1 border-t border-zinc-800/60" />
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsNewNoteMenuOpen(false);
-                        markdownFileInputRef.current?.click();
-                      }}
-                      className="w-full flex items-center gap-2 p-2 rounded-lg text-left hover:bg-cyan-600/10 hover:text-cyan-400 transition-colors cursor-pointer group"
-                    >
-                      <FileCode className="w-4 h-4 text-cyan-400 flex-shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold">📥 Importer .md</div>
-                        <div className="text-[10px] text-zinc-400">Fichier Markdown avec métadonnées</div>
-                      </div>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Bouton Réduire sidebar desktop */}
-              <button
-                type="button"
-                onClick={() => setIsSidebarCollapsed(true)}
-                className={`hidden md:flex p-1.5 rounded-lg border text-xs transition-all cursor-pointer ${
-                  theme === 'dark'
-                    ? 'border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800'
-                    : 'border-zinc-300 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
-                }`}
-                title="Réduire le volet des notes"
-              >
-                <PanelLeftClose className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Recherche */}
-          <div
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition-colors
-              ${theme === 'dark' ? 'border-zinc-800 bg-zinc-950/40' : 'border-zinc-300 bg-white'}`}
-          >
-            <Search className={`w-3.5 h-3.5 flex-shrink-0 ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher des notes, tags, contenu..."
-              className={`w-full bg-transparent border-none outline-none ${
-                theme === 'dark' ? 'text-zinc-100 placeholder:text-zinc-500' : 'text-zinc-900 placeholder:text-zinc-400'
-              }`}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="text-zinc-400 hover:text-zinc-200 cursor-pointer"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-
-          {/* Filtres Tags */}
-          {allTags.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              <button
-                onClick={() => setSelectedTag(null)}
-                className={`text-[10px] px-2 py-0.5 rounded-md font-medium whitespace-nowrap transition-colors cursor-pointer
-                  ${
-                    selectedTag === null
-                      ? 'bg-indigo-600 text-white'
-                      : theme === 'dark'
-                      ? 'bg-zinc-800/70 text-zinc-400 hover:text-zinc-200'
-                      : 'bg-zinc-200 text-zinc-700 hover:text-zinc-900'
-                  }`}
-              >
-                Tous
-              </button>
-              {allTags.map((tag) => (
-                <button
-                  key={tag}
-                  onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
-                  className={`text-[10px] px-2 py-0.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1 cursor-pointer
-                    ${
-                      selectedTag === tag
-                        ? 'bg-purple-600 text-white'
-                        : theme === 'dark'
-                        ? 'bg-zinc-800/70 text-zinc-400 hover:text-zinc-200'
-                        : 'bg-zinc-200 text-zinc-700 hover:text-zinc-900'
-                    }`}
-                >
-                  <Tag className="w-2.5 h-2.5" />
-                  {tag}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Vues Rapides & Dossiers */}
-        <div className="border-b border-inherit bg-zinc-950/15 overflow-y-auto max-h-72 scrollbar-thin">
-          {/* Vues Rapides */}
-          <div className="p-2 space-y-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedFolderFilter(null);
-                setSelectedTag(null);
-              }}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                selectedFolderFilter === null
-                  ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                  : theme === 'dark'
-                  ? 'text-zinc-300 hover:bg-zinc-800/70 hover:text-white'
-                  : 'text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-900'
-              }`}
-            >
-              <div className="flex items-center gap-2 truncate">
-                <BookOpen className="w-3.5 h-3.5 flex-shrink-0 text-indigo-400" />
-                <span className="truncate">Toutes les notes</span>
-              </div>
-              <span className={`text-[11px] font-mono ${selectedFolderFilter === null ? 'text-white' : 'text-zinc-400'}`}>
-                {notes.length}
-              </span>
-            </button>
-
-            {pinnedCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setSelectedFolderFilter('__pinned__')}
-                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  selectedFolderFilter === '__pinned__'
-                    ? 'bg-amber-600 text-white font-semibold shadow-xs'
-                    : theme === 'dark'
-                    ? 'text-zinc-300 hover:bg-zinc-800/70 hover:text-white'
-                    : 'text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-900'
-                }`}
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <Pin className="w-3.5 h-3.5 flex-shrink-0 text-amber-400" />
-                  <span className="truncate">Épinglées</span>
-                </div>
-                <span className={`text-[11px] font-mono ${selectedFolderFilter === '__pinned__' ? 'text-white' : 'text-zinc-400'}`}>
-                  {pinnedCount}
-                </span>
-              </button>
-            )}
-
-            {inkCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setSelectedFolderFilter('__ink__')}
-                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  selectedFolderFilter === '__ink__'
-                    ? 'bg-purple-600 text-white font-semibold shadow-xs'
-                    : theme === 'dark'
-                    ? 'text-zinc-300 hover:bg-zinc-800/70 hover:text-white'
-                    : 'text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-900'
-                }`}
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <PenTool className="w-3.5 h-3.5 flex-shrink-0 text-purple-400" />
-                  <span className="truncate">Manuscrites (Stylet)</span>
-                </div>
-                <span className={`text-[11px] font-mono ${selectedFolderFilter === '__ink__' ? 'text-white' : 'text-zinc-400'}`}>
-                  {inkCount}
-                </span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setSelectedFolderFilter('__none__')}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                selectedFolderFilter === '__none__'
-                  ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                  : theme === 'dark'
-                  ? 'text-zinc-300 hover:bg-zinc-800/70 hover:text-white'
-                  : 'text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-900'
-              }`}
-            >
-              <div className="flex items-center gap-2 truncate">
-                <FileText className="w-3.5 h-3.5 flex-shrink-0 text-zinc-400" />
-                <span className="truncate">Sans dossier</span>
-              </div>
-              <span className={`text-[11px] font-mono ${selectedFolderFilter === '__none__' ? 'text-white' : 'text-zinc-400'}`}>
-                {unassignedCount}
-              </span>
-            </button>
-          </div>
-
-          {/* Arborescence des Dossiers Notion / Obsidian */}
-          {folders.length > 0 && (
-            <div className="px-2 pb-2 pt-1 border-t border-inherit/40">
-              <div className="flex items-center justify-between px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                <span>Dossiers ({folders.length})</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNewFolderName('');
-                    setNewFolderParentId(null);
-                    setIsFolderModalOpen(true);
-                  }}
-                  className="text-indigo-400 hover:text-indigo-300 flex items-center gap-1 hover:bg-indigo-500/10 px-1.5 py-0.5 rounded transition-colors cursor-pointer"
-                  title="Créer un nouveau dossier racine"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Dossier</span>
-                </button>
-              </div>
-              <div className="space-y-0.5 mt-0.5">
-                {folderTree.map((node) => renderFolderTreeNode(node))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Titre & Compteur de la liste filtrée */}
-        <div className="px-3 py-1.5 border-b border-inherit/40 flex items-center justify-between text-[11px] font-semibold text-zinc-400 bg-zinc-950/20">
-          <div className="flex items-center gap-1.5 truncate">
-            <span className="truncate">
-              {selectedFolderFilter === null
-                ? 'Toutes les notes'
-                : selectedFolderFilter === '__pinned__'
-                ? 'Notes épinglées'
-                : selectedFolderFilter === '__ink__'
-                ? 'Notes manuscrites'
-                : selectedFolderFilter === '__none__'
-                ? 'Sans dossier'
-                : folders.find((f) => f.id === selectedFolderFilter)?.name || 'Dossier'}
-            </span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-zinc-800 text-zinc-400">
-              {filteredNotes.length}
-            </span>
-          </div>
-          {selectedFolderFilter !== null && (
-            <button
-              type="button"
-              onClick={() => setSelectedFolderFilter(null)}
-              className="text-[10px] text-indigo-400 hover:text-indigo-300 hover:underline cursor-pointer flex-shrink-0"
-            >
-              Voir tout
-            </button>
-          )}
-        </div>
-
-        {/* Liste des cartes de notes */}
-        <div className="flex-1 overflow-y-auto divide-y divide-inherit/40 scrollbar-thin">
-          {filteredNotes.length === 0 ? (
-            <div className="text-center py-12 text-zinc-500 text-xs p-4 space-y-3">
-              <BookOpen className="w-8 h-8 mx-auto text-zinc-600 opacity-60" />
-              <p className="font-medium text-zinc-300">Aucune note dans cette sélection.</p>
-              <div className="flex items-center justify-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleCreateNewNote('text')}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 cursor-pointer"
-                >
-                  + Note Texte
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCreateNewNote('ink')}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-md shadow-purple-600/20 cursor-pointer"
-                >
-                  + Note Manuscrite
-                </button>
-              </div>
-            </div>
-          ) : (
-            filteredNotes.map((note) => renderNoteCard(note))
-          )}
-        </div>
-      </aside>
-
-      {/* Poignée / Onglet de bordure rétractable style Notion / IDE */}
-      <div className="hidden md:flex relative z-30 select-none">
-        <button
-          type="button"
-          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          className={`absolute bottom-10 flex items-center justify-center w-5 h-16 rounded-r-lg border-y border-r shadow-md transition-all cursor-pointer ${
-            isSidebarCollapsed ? 'left-0' : '-left-2.5'
-          } ${
-            theme === 'dark'
-              ? 'bg-zinc-900/90 border-zinc-700/80 text-zinc-400 hover:text-white hover:bg-zinc-800'
-              : 'bg-white/90 border-zinc-300 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
-          }`}
-          title={isSidebarCollapsed ? "Développer les dossiers & notes" : "Réduire le volet des dossiers"}
-        >
-          {isSidebarCollapsed ? (
-            <ChevronRight className="w-3.5 h-3.5" />
-          ) : (
-            <ChevronLeft className="w-3.5 h-3.5" />
-          )}
-        </button>
-      </div>
-
-      {/* 2. Volet Droit : Éditeur Simple, Dossier, Pièces Jointes & Visualiseur */}
-      <section
-        className={`${
-          !selectedNoteId ? 'hidden md:flex' : 'flex'
-        } flex-1 flex-col h-full overflow-hidden bg-transparent relative`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDraggingFile(true);
-        }}
         onDragLeave={(e) => {
-          e.preventDefault();
-          setIsDraggingFile(false);
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+            setIsDraggingFile(false);
+          }
         }}
-        onPaste={handleTextareaPaste}
+        onPaste={currentNote ? handleTextareaPaste : undefined}
         onDrop={async (e) => {
+          if (!currentNote) return;
           e.preventDefault();
           setIsDraggingFile(false);
           if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
@@ -2229,26 +1552,24 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
             const otherFiles = allFiles.filter(
               (f) => !mdFiles.includes(f) && !imageFiles.includes(f)
             );
-
-            if (mdFiles.length > 0) {
-              await handleImportMarkdownFiles(mdFiles);
-            }
-            if (imageFiles.length > 0) {
-              await handleInsertImageFiles(imageFiles, true);
-            }
-            if (otherFiles.length > 0) {
-              await handleAttachFilesToCurrentNote(otherFiles);
-            }
+            if (mdFiles.length > 0) await handleImportMarkdownFiles(mdFiles);
+            if (imageFiles.length > 0) await handleInsertImageFiles(imageFiles, true);
+            if (otherFiles.length > 0) await handleAttachFilesToCurrentNote(otherFiles);
           }
         }}
       >
-        {/* Zone de Glisser-Déposer Active */}
-        {isDraggingFile && (
-          <div className="absolute inset-0 z-40 bg-indigo-950/80 backdrop-blur-sm border-2 border-dashed border-indigo-400 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-150">
-            <UploadCloud className="w-14 h-14 text-indigo-400 animate-bounce mb-3" />
-            <h3 className="font-bold text-lg text-white">Déposez vos documents ici</h3>
-            <p className="text-xs text-indigo-200 mt-1 max-w-sm">
-              Les fichiers Markdown (.md), PDF, images et documents seront automatiquement importés et analysés.
+        {isDraggingFile && currentNote && (
+          <div
+            className="absolute inset-0 z-40 backdrop-blur-sm border-2 border-dashed flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-150"
+            style={{
+              borderColor: 'var(--accent-primary, #6366f1)',
+              backgroundColor: theme === 'dark' ? 'rgba(9,9,11,0.85)' : 'rgba(255,255,255,0.88)',
+            }}
+          >
+            <UploadCloud className="w-14 h-14 animate-bounce mb-3" style={{ color: 'var(--accent-primary, #6366f1)' }} />
+            <h3 className="font-bold text-lg">Déposez vos documents ici</h3>
+            <p className="text-xs opacity-70 mt-1 max-w-sm">
+              Les fichiers Markdown (.md), PDF, images et documents seront automatiquement importés.
             </p>
           </div>
         )}
@@ -2261,36 +1582,20 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
                 theme === 'dark' ? 'glass-surface border-zinc-800/80' : 'glass-surface border-zinc-200'
               }`}
             >
-              {/* Gauche : Volet toggle + Breadcrumb interactif */}
+              {/* Gauche : Retour Bibliothèque + Breadcrumb interactif */}
               <div className="flex items-center gap-2 min-w-0 flex-shrink">
-                {isSidebarCollapsed && (
-                  <button
-                    type="button"
-                    onClick={() => setIsSidebarCollapsed(false)}
-                    className={`hidden md:flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex-shrink-0 ${
-                      theme === 'dark'
-                        ? 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/60'
-                        : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-300'
-                    }`}
-                    title="Ouvrir le volet des dossiers et notes"
-                  >
-                    <PanelLeftOpen className="w-3.5 h-3.5" />
-                    <span className="text-[11px]">Dossiers</span>
-                  </button>
-                )}
-
                 <button
                   type="button"
                   onClick={() => setSelectedNoteId(null)}
-                  className={`md:hidden flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer flex-shrink-0 ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex-shrink-0 ${
                     theme === 'dark'
-                      ? 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
-                      : 'bg-zinc-200 text-zinc-700 hover:bg-zinc-300'
+                      ? 'bg-zinc-900/80 border-zinc-800 text-zinc-200 hover:bg-zinc-800 hover:text-white'
+                      : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-100'
                   }`}
-                  title="Retour à la liste des notes"
+                  title="Retour à la bibliothèque de notes"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Notes</span>
+                  <span className="hidden xs:inline">Bibliothèque</span>
                 </button>
 
                 {/* Breadcrumb Interactif : Dossier ▾ / Titre */}
@@ -2311,10 +1616,14 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
                         const currentF = folders.find((f) => f.id === folderId);
                         return (
                           <>
-                            <Folder
-                              className="w-3.5 h-3.5 flex-shrink-0"
-                              style={{ color: currentF?.color || '#a1a1aa' }}
-                            />
+                            {currentF?.icon ? (
+                              <span className="text-xs flex-shrink-0">{currentF.icon}</span>
+                            ) : (
+                              <Folder
+                                className="w-3.5 h-3.5 flex-shrink-0"
+                                style={{ color: currentF?.color || '#a1a1aa' }}
+                              />
+                            )}
                             <span className="truncate">{currentF ? currentF.name : 'Sans dossier'}</span>
                             <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform ${isFolderDropdownOpen ? 'rotate-180' : ''}`} />
                           </>
@@ -2336,11 +1645,9 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
                             type="button"
                             onClick={() => {
                               setIsFolderDropdownOpen(false);
-                              setNewFolderName('');
-                              setNewFolderParentId(null);
-                              setIsFolderModalOpen(true);
+                              handleOpenCreateFolderModal(null);
                             }}
-                            className="text-indigo-400 hover:text-indigo-300 flex items-center gap-0.5 text-[10px] cursor-pointer"
+                            className="text-[var(--accent-text,#818cf8)] hover:underline flex items-center gap-0.5 text-[10px] cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                             Nouveau
@@ -2390,10 +1697,14 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
                             style={{ paddingLeft: `${10 + f.level * 12}px` }}
                           >
                             <div className="flex items-center gap-1.5 truncate">
-                              <span
-                                className="w-2 h-2 rounded-full flex-shrink-0"
-                                style={{ backgroundColor: f.color || '#6366f1' }}
-                              />
+                              {f.icon ? (
+                                <span className="text-xs flex-shrink-0">{f.icon}</span>
+                              ) : (
+                                <span
+                                  className="w-2 h-2 rounded-full flex-shrink-0"
+                                  style={{ backgroundColor: f.color || '#6366f1' }}
+                                />
+                              )}
                               <span className="truncate">{f.name}</span>
                             </div>
                             {folderId === f.id && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
@@ -3721,185 +3032,63 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
             )}
           </div>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 space-y-4 p-6">
-            <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-purple-400 shadow-lg">
-              <BookOpen className="w-8 h-8" />
-            </div>
-            <div className="text-center">
-              <h3 className="text-base font-bold text-zinc-200">Base de Connaissances Syntropy</h3>
-              <p className="text-xs text-zinc-400 mt-1 max-w-sm">
-                Sélectionnez une note existante, créez-en une nouvelle ou importez directement vos documents (Word, Excel, PowerPoint, PDF, images).
-              </p>
-            </div>
-            {isSidebarCollapsed && (
-              <button
-                onClick={() => setIsSidebarCollapsed(false)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-300 border border-indigo-500/30 transition-all cursor-pointer"
-              >
-                <PanelLeftOpen className="w-3.5 h-3.5" />
-                <span>Afficher les dossiers et notes</span>
-              </button>
-            )}
-            <div className="flex items-center gap-2 flex-wrap justify-center">
-              <button
-                onClick={() => handleCreateNewNote('text')}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                + Note Classique
-              </button>
-              <button
-                onClick={() => handleCreateNewNote('ink')}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white shadow-md shadow-purple-600/20 transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <PenTool className="w-3.5 h-3.5" />
-                + Note Manuscrite
-              </button>
-              <button
-                type="button"
-                onClick={() => markdownFileInputRef.current?.click()}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 shadow-md transition-all cursor-pointer flex items-center gap-1.5"
-                title="Importer un ou plusieurs fichiers Markdown (.md)"
-              >
-                <FileCode className="w-4 h-4 text-cyan-400" />
-                Importer .md
-              </button>
-              <label
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 shadow-md transition-all cursor-pointer flex items-center gap-1.5"
-                title="Importer un document (Word, Excel, PowerPoint, PDF, Image...)"
-              >
-                <UploadCloud className="w-4 h-4 text-indigo-400" />
-                Importer Doc
-                <input
-                  type="file"
-                  multiple
-                  accept="application/pdf,image/*,.txt,.md,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.ods,.odt,.rtf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-                  className="hidden"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      handleImportFilesAsNewNotes(e.target.files);
-                      e.target.value = '';
-                    }
-                  }}
-                />
-              </label>
-            </div>
-          </div>
+          <NotesLibraryView
+            notes={notes}
+            folders={folders}
+            currentFolderId={isRealFolderId(selectedFolderFilter) ? selectedFolderFilter : null}
+            onChangeFolder={(id) => setSelectedFolderFilter(id)}
+            onOpenNote={(id) => setSelectedNoteId(id)}
+            onOpenCreateNote={() => setIsCreateNoteModalOpen(true)}
+            onOpenCreateFolder={(parentId) => handleOpenCreateFolderModal(parentId)}
+            onEditFolder={(folder) => handleOpenEditFolderModal(folder)}
+            onDeleteFolder={(folder) => handleDeleteFolder(folder.id, folder.name)}
+            onOpenTemplates={() => setIsTemplateModalOpen(true)}
+            onImportMarkdownClick={() => markdownFileInputRef.current?.click()}
+            onImportFiles={(files) => handleImportFilesAsNewNotes(files)}
+            onTogglePinNote={handleTogglePinNote}
+            onMoveNoteToFolder={handleMoveNoteToFolder}
+            onDeleteNote={handleDeleteNote}
+          />
         )}
       </section>
 
-      {/* Modal Création de Dossier */}
-      {isFolderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-          <div
-            className={`w-full max-w-md rounded-2xl p-6 border shadow-2xl space-y-4 ${
-              theme === 'dark' ? 'bg-zinc-900 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
-                  <FolderPlus className="w-4 h-4" />
-                </div>
-                <h3 className="font-bold text-base">
-                  {newFolderParentId ? 'Nouveau sous-dossier' : 'Nouveau dossier de notes'}
-                </h3>
-              </div>
-              <button
-                onClick={() => setIsFolderModalOpen(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-200 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <FolderModal
+        isOpen={isFolderModalOpen}
+        folders={folders}
+        editingFolder={editingFolder}
+        defaultParentId={newFolderParentId}
+        onClose={() => {
+          setIsFolderModalOpen(false);
+          setEditingFolder(null);
+          setNewFolderParentId(null);
+        }}
+        onSubmit={handleSaveFolderModal}
+      />
 
-            <div>
-              <label className="text-xs font-semibold text-zinc-400 block mb-1.5">
-                Nom du {newFolderParentId ? 'sous-dossier' : 'dossier'}
-              </label>
-              <input
-                type="text"
-                value={newFolderName}
-                onChange={(e) => setNewFolderName(e.target.value)}
-                placeholder={newFolderParentId ? 'Ex: Chapitre 1, Exercices, Documentation...' : 'Ex: Cours & Études, Projets 2026, Documentation...'}
-                className={`w-full px-3 py-2 rounded-xl border text-sm focus:outline-none ${
-                  theme === 'dark'
-                    ? 'bg-zinc-950 border-zinc-800 text-zinc-100 focus:border-indigo-500'
-                    : 'bg-zinc-50 border-zinc-300 text-zinc-900 focus:border-indigo-500'
-                }`}
-                autoFocus
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleConfirmCreateFolder();
-                }}
-              />
-            </div>
+      <CreateNoteModal
+        isOpen={isCreateNoteModalOpen}
+        folders={folders}
+        defaultFolderId={isRealFolderId(selectedFolderFilter) ? selectedFolderFilter : null}
+        onClose={() => setIsCreateNoteModalOpen(false)}
+        onCreate={handleCreateNoteFromModal}
+        onOpenTemplates={() => setIsTemplateModalOpen(true)}
+        onImportMarkdown={() => markdownFileInputRef.current?.click()}
+        onImportDocuments={() => libraryDocImportInputRef.current?.click()}
+      />
 
-            {/* Dossier parent (optionnel) */}
-            <div>
-              <label className="text-xs font-semibold text-zinc-400 block mb-1.5">
-                Emplacement / Dossier parent
-              </label>
-              <select
-                value={newFolderParentId || ''}
-                onChange={(e) => setNewFolderParentId(e.target.value || null)}
-                className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-none ${
-                  theme === 'dark'
-                    ? 'bg-zinc-950 border-zinc-800 text-zinc-200 focus:border-indigo-500'
-                    : 'bg-zinc-50 border-zinc-300 text-zinc-800 focus:border-indigo-500'
-                }`}
-              >
-                <option value="">📁 Aucun (Dossier racine)</option>
-                {flattenedFolderOptions.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.level > 0 ? `${'\u00A0\u00A0'.repeat(f.level)}↳ 📁 ` : '📁 '}
-                    {f.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-zinc-400 block mb-2">
-                Couleur thématique
-              </label>
-              <div className="flex items-center gap-2 flex-wrap">
-                {FOLDER_COLORS.map((c) => (
-                  <button
-                    key={c.color}
-                    type="button"
-                    onClick={() => setNewFolderColor(c.color)}
-                    className={`w-7 h-7 rounded-full transition-transform flex items-center justify-center cursor-pointer ${
-                      newFolderColor === c.color ? 'scale-115 ring-2 ring-white ring-offset-2 ring-offset-zinc-900' : 'hover:scale-105'
-                    }`}
-                    style={{ backgroundColor: c.color }}
-                    title={c.name}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-inherit">
-              <button
-                type="button"
-                onClick={() => setIsFolderModalOpen(false)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${
-                  theme === 'dark' ? 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700' : 'bg-zinc-200 text-zinc-700 hover:bg-zinc-300'
-                }`}
-              >
-                Annuler
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmCreateFolder}
-                disabled={!newFolderName.trim()}
-                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
-              >
-                {newFolderParentId ? 'Créer le sous-dossier' : 'Créer le dossier'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <input
+        ref={libraryDocImportInputRef}
+        type="file"
+        multiple
+        accept="application/pdf,image/*,.txt,.md,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.ods,.odt,.rtf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            handleImportFilesAsNewNotes(e.target.files);
+            e.target.value = '';
+          }
+        }}
+      />
 
       {/* Modal d'Aperçu d'Image Agrandie */}
       {previewImageModal && (
