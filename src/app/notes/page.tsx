@@ -1185,12 +1185,14 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
     if (files.length === 0) return;
 
     const newAttachmentsList: NoteAttachment[] = [...attachments];
+    const addedAttachments: NoteAttachment[] = [];
     let insertedMarkdown = '';
 
     for (const file of files) {
       try {
         const analyzed = await processImportedFile(file);
         newAttachmentsList.push(analyzed.attachment);
+        addedAttachments.push(analyzed.attachment);
         const cleanName = (file.name || 'Image').replace(/[\[\]]/g, '');
         insertedMarkdown += `\n\n![${cleanName}](attachment:${analyzed.attachment.id})\n\n`;
       } catch (err: unknown) {
@@ -1202,14 +1204,18 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
 
     setAttachments(newAttachmentsList);
 
-    if (insertedMarkdown) {
-      if (currentNote.format !== 'ink' && insertImageIntoDocsRef.current) {
-        const firstAtt = newAttachmentsList[newAttachmentsList.length - 1];
-        const imgSrc = firstAtt?.dataUrl || firstAtt?.thumbnailUrl;
+    if (currentNote.format !== 'ink' && insertImageIntoDocsRef.current && addedAttachments.length > 0) {
+      for (const att of addedAttachments) {
+        const imgSrc = att.dataUrl || att.thumbnailUrl;
         if (imgSrc) {
-          insertImageIntoDocsRef.current(imgSrc, firstAtt.name);
+          insertImageIntoDocsRef.current(imgSrc, att.name);
         }
-      } else if (insertAtCursor && textareaRef.current && (viewMode === 'write' || viewMode === 'split')) {
+      }
+      return;
+    }
+
+    if (insertedMarkdown) {
+      if (insertAtCursor && textareaRef.current && (viewMode === 'write' || viewMode === 'split')) {
         insertSyntax(insertedMarkdown, '');
       } else {
         const updated = content + insertedMarkdown;

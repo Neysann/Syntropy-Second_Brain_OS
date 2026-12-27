@@ -87,7 +87,9 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
   const [paperMode, setPaperMode] = useState<'dark' | 'light'>(() => (isDark ? 'dark' : 'light'));
   const [outline, setOutline] = useState<DocumentOutlineItem[]>([]);
   const [slash, setSlash] = useState<SlashMenuState>(CLOSED_SLASH);
+  const [linkTrigger, setLinkTrigger] = useState(0);
 
+  const editorRef = useRef<Editor | null>(null);
   const slashRef = useRef<SlashMenuState>(CLOSED_SLASH);
   slashRef.current = slash;
 
@@ -129,6 +131,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
 
   const editor = useEditor({
     immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
         underline: false,
@@ -186,7 +189,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
           if (event.key === 'Enter' && list.length > 0) {
             event.preventDefault();
             const chosen = list[Math.min(s.selectedIndex, list.length - 1)];
-            if (chosen && editor) executeSlashItem(editor, chosen);
+            if (chosen && editorRef.current) executeSlashItem(editorRef.current, chosen);
             return true;
           }
           if (event.key === 'Escape') {
@@ -196,23 +199,15 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
           }
         }
 
-        // Raccourcis clavier Docs
+        // Raccourcis clavier Docs (via editorRef pour éviter les closures périmées)
         if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'm') {
           event.preventDefault();
-          editor?.chain().focus().insertContent({ type: 'mathBlock', attrs: { latex: '' } }).run();
+          editorRef.current?.chain().focus().insertContent({ type: 'mathBlock', attrs: { latex: '' } }).run();
           return true;
         }
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault();
-          const prev = editor?.getAttributes('link').href || '';
-          const url = window.prompt('URL du lien (laisser vide pour retirer) :', prev);
-          if (url !== null) {
-            if (url.trim() === '') editor?.chain().focus().unsetLink().run();
-            else {
-              const normalized = /^(https?:|mailto:|\/|#)/i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
-              editor?.chain().focus().extendMarkRange('link').setLink({ href: normalized }).run();
-            }
-          }
+          setLinkTrigger((n) => n + 1);
           return true;
         }
         return false;
@@ -258,6 +253,9 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
       }
     },
   });
+
+  // Maintenir une référence live vers l'éditeur pour handleKeyDown
+  editorRef.current = editor;
 
   // Enregistrer le helper d'insertion d'image pour le parent
   useEffect(() => {
@@ -308,6 +306,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
         paperMode={paperMode}
         onTogglePaperMode={() => setPaperMode((m) => (m === 'light' ? 'dark' : 'light'))}
         onInsertImage={onRequestImageUpload}
+        linkTrigger={linkTrigger}
       />
 
       {/* Zone de travail : Plan optionnel + Bureau neutre + Feuille A4 centrée */}
@@ -328,7 +327,14 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
         >
           {/* Feuille A4 centrée */}
           <article
-            className={`syntropy-print-sheet mx-auto w-full max-w-[816px] min-h-[1056px] rounded-sm sm:rounded-md px-6 sm:px-14 lg:px-[72px] py-10 sm:py-14 transition-colors border ${
+            onMouseDown={(e) => {
+              // Clic dans la zone vide de la feuille -> focus immédiat dans l'éditeur
+              if (e.target === e.currentTarget) {
+                e.preventDefault();
+                editor?.chain().focus('end').run();
+              }
+            }}
+            className={`syntropy-print-sheet mx-auto w-full max-w-[816px] min-h-[1056px] rounded-sm sm:rounded-md px-6 sm:px-14 lg:px-[72px] py-10 sm:py-14 transition-colors border cursor-text ${
               paperMode === 'light'
                 ? 'syntropy-paper-light bg-white text-[#1f2328] border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.06),0_8px_24px_rgba(0,0,0,0.04)]'
                 : 'syntropy-paper-dark bg-[#141418] text-zinc-100 border-zinc-800/80 shadow-[0_2px_12px_rgba(0,0,0,0.35)]'

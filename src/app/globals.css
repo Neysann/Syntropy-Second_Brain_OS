@@ -2764,6 +2764,8 @@ html.dark.oled .animate-ping {
   line-height: 1.72;
   outline: none;
   word-wrap: break-word;
+  min-height: 700px;
+  cursor: text;
 }
 
 .syntropy-docs-prose > * + * {
@@ -2939,9 +2941,26 @@ html.dark.oled .animate-ping {
   pointer-events: none;
 }
 
-/* Feuille blanche forcée (même en thème sombre) */
+/* Surligneur toujours lisible (feuille claire comme sombre) */
+.syntropy-docs-prose mark {
+  color: #18181b;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* Feuille blanche forcée (même en thème sombre) — curseur texte garanti visible */
+.syntropy-paper-light,
+.syntropy-paper-light input,
+.syntropy-paper-light textarea,
 .syntropy-paper-light .syntropy-docs-prose {
   color: #1f2328;
+  caret-color: #111827 !important;
+  cursor: text;
+}
+
+.syntropy-paper-light ::selection {
+  background-color: rgba(99, 102, 241, 0.24) !important;
+  color: #111827 !important;
 }
 
 .syntropy-paper-light .syntropy-docs-prose th,
@@ -2958,8 +2977,30 @@ html.dark.oled .animate-ping {
   color: #1e293b;
 }
 
+/* Feuille sombre — curseur texte blanc garanti visible */
+.syntropy-paper-dark,
+.syntropy-paper-dark input,
+.syntropy-paper-dark textarea,
 .syntropy-paper-dark .syntropy-docs-prose {
   color: #e4e4e7;
+  caret-color: #ffffff !important;
+  cursor: text;
+}
+
+/* Empêcher la règle Nothing OS de casser le curseur / fond du titre en mode feuille blanche */
+[data-ui-style="nothing"] .syntropy-paper-light input {
+  background-color: transparent !important;
+  border: none !important;
+  color: #1f2328 !important;
+  caret-color: #111827 !important;
+  box-shadow: none !important;
+}
+[data-ui-style="nothing"] .syntropy-paper-dark input {
+  background-color: transparent !important;
+  border: none !important;
+  color: #f4f4f5 !important;
+  caret-color: #ffffff !important;
+  box-shadow: none !important;
 }
 
 /* Encadrés Callouts */

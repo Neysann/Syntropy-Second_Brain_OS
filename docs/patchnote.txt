@@ -2,6 +2,23 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.0.7] - 2026-12-27 (Correctifs Boutons Barre d'Outils, Liens, Menu /, Réactivité TipTap & Curseur Mode Clair)
+--------------------------------------------------------------------------------
+1. Popovers de la Barre d'Outils & Bouton Lien (`src/components/notes/editor/DocsToolbar.tsx`) :
+- **Correction critique** : `overflow-x-auto` sur la barre d'outils rognait et cachait totalement les menus **Couleur du texte**, **Surligneur**, **Alignement** et **Encadré**. Tous les popovers s'affichent désormais en `position: fixed` calculée depuis le bouton (jamais rognés).
+- **Remplacement de `window.prompt()`** (bloqué dans Electron `.exe`) par un **popover de lien intégré** (URL + Appliquer / Retirer), accessible au clic ou via `Ctrl+K`.
+- Ajout de `onMouseDown={(e) => e.preventDefault()}` sur les boutons de la barre d'outils pour préserver la sélection du texte pendant le formatage, et indicateurs visuels de couleur active.
+
+2. Réactivité TipTap v3 & Closures Périmées (`src/components/notes/editor/DocsEditor.tsx`) :
+- Activation de `shouldRerenderOnTransaction: true` sur `useEditor` : les états actifs (**B / I / U / S / Align / Listes / Titre**), les boutons **Annuler / Rétablir**, le compteur de mots et la **barre contextuelle Tableau** se mettent désormais à jour en temps réel.
+- Correction de la closure périmée `editor = null` dans `handleKeyDown` via `editorRef.current` : validation au clavier (`Entrée`) du menu `/`, raccourcis `Ctrl+Shift+M` (équation LaTeX) et `Ctrl+K` (lien) pleinement fonctionnels.
+- Clic dans la zone vide de la feuille A4 place automatiquement le curseur en fin de document.
+
+3. Curseur Invisible en Mode Clair & Insertion Multi-Images (`src/app/globals.css`, `src/app/notes/page.tsx`) :
+- Définition explicite de `caret-color: #111827 !important` sur feuille claire (et `#ffffff !important` sur feuille sombre), `cursor: text`, `min-height: 700px` sur `.syntropy-docs-prose`, et sélection lisible sur fond blanc (y compris sous style Nothing OS).
+- Texte sombre forcé dans `<mark>` pour que les surlignages restent lisibles sur feuille sombre comme sur feuille blanche.
+- `handleInsertImageFiles` insère désormais toutes les images sélectionnées dans l'éditeur visuel.
+
 #### [V3.0.6] - 2026-12-27 (Refonte Notes Style Word / Google Docs — Éditeur Visuel WYSIWYG & Accueil Épuré)
 --------------------------------------------------------------------------------
 1. Nouvel Éditeur Visuel A4 (TipTap v3) (`src/components/notes/editor/`) :
