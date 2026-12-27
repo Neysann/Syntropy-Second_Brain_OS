@@ -231,10 +231,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
         </header>
 
-        {/* Zone de contenu principale */}
-        <main className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden relative flex flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-          {children}
-        </main>
+        {/* Zone de contenu principale avec transition de page & filet accent */}
+        <div className="relative flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden">
+          <span
+            key={`sweep-${pathname}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)] z-30 anim-nav-sweep"
+          />
+          <main className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden relative flex flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+            <div key={pathname} className="flex-1 min-h-0 min-w-0 flex flex-col anim-page-enter">
+              {children}
+            </div>
+          </main>
+        </div>
 
         {/* Tiroir « Plus » mobile */}
         {isMoreOpen && (
