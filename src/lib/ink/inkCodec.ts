@@ -15,7 +15,7 @@ interface Packed {
 
 const TOOL_TO_CODE: Record<InkPenTool, string> = { pen: 'p', fountain: 'f', highlighter: 'h' };
 const CODE_TO_TOOL: Record<string, InkPenTool> = { p: 'pen', f: 'fountain', h: 'highlighter' };
-const BACKGROUNDS: InkBackground[] = ['dark', 'lined', 'dots'];
+const BACKGROUNDS: InkBackground[] = ['dark', 'lined', 'grid', 'dots'];
 const PAPER_COLOR_LIST: InkPaperColor[] = ['dark', 'white', 'sepia', 'slate'];
 
 export function emptyInkDocument(paperColor: InkPaperColor = 'dark'): InkDocument {

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { AppSettings, ThemeSetting, ThemeMode, AccentColor } from '@/types';
+import { AppSettings, ThemeSetting, ThemeMode, AccentColor, InkWidthPresetsMap, InkEraserWidthsMap } from '@/types';
 import { useAuth } from './AuthContext';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/lib/core/firebase';
@@ -46,6 +46,43 @@ export function normalizeAccentColor(raw?: string | null): AccentColor {
   }
 }
 
+function sanitizeWidthNumber(val: unknown, fallback: number, min: number, max: number): number {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(val * 2) / 2));
+}
+
+function sanitizeInkWidthPresets(raw: unknown): InkWidthPresetsMap | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const src = raw as Partial<InkWidthPresetsMap>;
+  return {
+    pen: {
+      thin: sanitizeWidthNumber(src.pen?.thin, 2, 1, 20),
+      medium: sanitizeWidthNumber(src.pen?.medium, 3.5, 1, 20),
+      thick: sanitizeWidthNumber(src.pen?.thick, 7, 1, 20),
+    },
+    fountain: {
+      thin: sanitizeWidthNumber(src.fountain?.thin, 3, 1.5, 24),
+      medium: sanitizeWidthNumber(src.fountain?.medium, 5.5, 1.5, 24),
+      thick: sanitizeWidthNumber(src.fountain?.thick, 10, 1.5, 24),
+    },
+    highlighter: {
+      thin: sanitizeWidthNumber(src.highlighter?.thin, 12, 6, 60),
+      medium: sanitizeWidthNumber(src.highlighter?.medium, 20, 6, 60),
+      thick: sanitizeWidthNumber(src.highlighter?.thick, 34, 6, 60),
+    },
+  };
+}
+
+function sanitizeInkEraserWidths(raw: unknown): InkEraserWidthsMap | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const src = raw as Partial<InkEraserWidthsMap>;
+  return {
+    thin: sanitizeWidthNumber(src.thin, 8, 4, 64),
+    medium: sanitizeWidthNumber(src.medium, 16, 4, 64),
+    thick: sanitizeWidthNumber(src.thick, 30, 4, 64),
+  };
+}
+
 function sanitizeSettings(raw: Partial<AppSettings> & Record<string, unknown>): Partial<AppSettings> {
   const {
     // Strip obsolete legacy UI & settings keys
@@ -59,11 +96,18 @@ function sanitizeSettings(raw: Partial<AppSettings> & Record<string, unknown>): 
     showBacklinks: _showBacklinks,
     hideEmptyParaCategories: _hideEmptyParaCategories,
     showQuotesWidget: _showQuotesWidget,
+    inkWidthPresets: rawInkWidths,
+    inkEraserWidths: rawEraserWidths,
     ...rest
   } = raw;
 
+  const inkWidthPresets = sanitizeInkWidthPresets(rawInkWidths);
+  const inkEraserWidths = sanitizeInkEraserWidths(rawEraserWidths);
+
   return {
     ...rest,
+    ...(inkWidthPresets ? { inkWidthPresets } : {}),
+    ...(inkEraserWidths ? { inkEraserWidths } : {}),
     accentColor: rest.accentColor ? normalizeAccentColor(String(rest.accentColor)) : 'indigo',
     theme: rest.theme === 'light' || rest.theme === 'dark' || rest.theme === 'auto' ? rest.theme : 'dark',
   };

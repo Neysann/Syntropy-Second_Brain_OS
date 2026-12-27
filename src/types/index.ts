@@ -27,6 +27,8 @@ export interface AppSettings {
 
   // 2. Éditeur de Notes
   defaultInkPaperColor?: InkPaperColor;
+  inkWidthPresets?: InkWidthPresetsMap;
+  inkEraserWidths?: InkEraserWidthsMap;
   showWordCount: boolean;
   autoSaveDelay: AutoSaveDelay;
 
@@ -135,9 +137,11 @@ export interface NoteFolder {
 export type InkPenTool = 'pen' | 'fountain' | 'highlighter';
 export type InkTool = InkPenTool | 'eraser' | 'lasso';
 export type InkEraserMode = 'stroke' | 'pixel';
-export type InkBackground = 'dark' | 'lined' | 'dots';
+export type InkBackground = 'dark' | 'lined' | 'grid' | 'dots';
 export type InkPaperColor = 'dark' | 'white' | 'sepia' | 'slate';
 export type InkWidthPreset = 'thin' | 'medium' | 'thick';
+export type InkWidthPresetsMap = Record<InkPenTool, Record<InkWidthPreset, number>>;
+export type InkEraserWidthsMap = Record<InkWidthPreset, number>;
 
 export interface InkStroke {
   id: string;
@@ -147,22 +151,11 @@ export interface InkStroke {
   points: number[]; // [x, y, pressure, x, y, pressure, ...]
 }
 
-export interface InkLatexBlock {
-  id: string;
-  latex: string;
-  x: number; // Coordonnée X dans l'espace monde
-  y: number; // Coordonnée Y dans l'espace monde
-  fontSize?: number; // Taille de police en px monde (défaut ~20)
-  color?: string; // Couleur personnalisée
-  displayMode?: boolean; // display $$ vs inline $
-}
-
 export interface InkDocument {
   version: 1;
   background: InkBackground;
   paperColor?: InkPaperColor;
   strokes: InkStroke[];
-  latexBlocks?: InkLatexBlock[];
 }
 
 // Emplacement manuscrit intégré dans une note classique (référencé dans le texte par @@ink:<id>@@)

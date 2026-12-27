@@ -7,19 +7,23 @@ import type {
   InkBackground,
   InkDocument,
   InkEraserMode,
+  InkEraserWidthsMap,
   InkPaperColor,
   InkPenTool,
   InkStroke,
-  InkLatexBlock,
   InkTool,
   InkWidthPreset,
+  InkWidthPresetsMap,
 } from '@/types';
 import {
   Bounds,
+  DEFAULT_ERASER_WIDTHS,
+  DEFAULT_PEN_WIDTHS,
   boundsIntersect,
   drawBackgroundWorld,
   drawStroke,
   inkToSvg,
+  isLightPaper,
   pointInPolygon,
   recognizeShape,
   renderInkToBlob,
@@ -35,6 +39,11 @@ export interface InkSettings {
   eraserMode: InkEraserMode;
   color: string;
   widthPreset: InkWidthPreset;
+  /** Largeur libre courante (si définie, prioritaire sur widthPreset) */
+  customWidth?: number;
+  /** Tables de préréglages personnalisables (Fin / Moyen / Épais) */
+  penWidths?: InkWidthPresetsMap;
+  eraserWidths?: InkEraserWidthsMap;
   shapeAssist: boolean;
   fingerDraws: boolean;
 }
@@ -44,6 +53,8 @@ export interface InkUiState {
   canRedo: boolean;
   scale: number;
   hasSelection: boolean;
+  selectedCount: number;
+  selectionBounds: { x: number; y: number; w: number; h: number } | null;
   hasStrokes: boolean;
   view: { x: number; y: number; scale: number };
 }
@@ -53,14 +64,11 @@ interface InkEngineOptions {
   settings: InkSettings;
   onChange: (doc: InkDocument) => void;
   onUiChange: (ui: InkUiState) => void;
+  onToolShortcut?: (tool: InkTool) => void;
+  onToggleShapeAssist?: () => void;
 }
 
-export const PEN_WIDTHS: Record<InkPenTool, Record<InkWidthPreset, number>> = {
-  pen: { thin: 2, medium: 3.5, thick: 7 },
-  fountain: { thin: 3, medium: 5.5, thick: 10 },
-  highlighter: { thin: 12, medium: 20, thick: 34 },
-};
-const ERASER_PX: Record<InkWidthPreset, number> = { thin: 8, medium: 16, thick: 30 };
+export const PEN_WIDTHS: InkWidthPresetsMap = DEFAULT_PEN_WIDTHS;
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 6;
 const HISTORY_MAX = 60;
@@ -112,7 +120,6 @@ export class InkEngine {
   private dpr = 1;
 
   private strokes: InkStroke[];
-  private latexBlocks: InkLatexBlock[] = [];
   private background: InkBackground;
   private paperColor: InkPaperColor = 'dark';
   private view = { x: 0, y: 0, scale: 1 };
@@ -121,6 +128,8 @@ export class InkEngine {
   private settings: InkSettings;
   private onChange: (doc: InkDocument) => void;
   private onUiChange: (ui: InkUiState) => void;
+  private onToolShortcut?: (tool: InkTool) => void;
+  private onToggleShapeAssist?: () => void;
 
   private cacheDirty = true;
   private raf = 0;
@@ -160,12 +169,13 @@ export class InkEngine {
     this.cache = document.createElement('canvas');
     this.cctx = this.cache.getContext('2d')!;
     this.strokes = opts.doc.strokes;
-    this.latexBlocks = opts.doc.latexBlocks ? [...opts.doc.latexBlocks] : [];
     this.background = opts.doc.background;
     this.paperColor = opts.doc.paperColor || 'dark';
     this.settings = opts.settings;
     this.onChange = opts.onChange;
     this.onUiChange = opts.onUiChange;
+    this.onToolShortcut = opts.onToolShortcut;
+    this.onToggleShapeAssist = opts.onToggleShapeAssist;
     this.needsFit = this.strokes.length > 0;
 
     canvas.style.touchAction = 'none';
@@ -223,7 +233,6 @@ export class InkEngine {
 
   setDocument(doc: InkDocument) {
     this.strokes = doc.strokes;
-    this.latexBlocks = doc.latexBlocks ? [...doc.latexBlocks] : [];
     this.background = doc.background;
     this.paperColor = doc.paperColor || 'dark';
     this.undoStack = [];
@@ -242,7 +251,6 @@ export class InkEngine {
       background: this.background,
       paperColor: this.paperColor,
       strokes: this.strokes,
-      latexBlocks: this.latexBlocks,
     };
   }
 
@@ -280,6 +288,10 @@ export class InkEngine {
     this.afterHistoryChange();
   }
 
+  clearCanvas() {
+    this.clear();
+  }
+
   clear() {
     if (this.strokes.length === 0) return;
     this.commit([]);
@@ -291,6 +303,44 @@ export class InkEngine {
     const sel = this.selection;
     this.clearSelection(false);
     this.commit(this.strokes.filter((s) => !sel.has(s.id)));
+  }
+
+  duplicateSelection() {
+    if (!this.selection || this.selection.size === 0) return;
+    const offset = 24 / Math.max(0.25, this.view.scale);
+    const clones: InkStroke[] = [];
+    const newIds = new Set<string>();
+    let box: Bounds | null = null;
+    for (const s of this.strokes) {
+      if (!this.selection.has(s.id)) continue;
+      const pts: number[] = [];
+      for (let i = 0; i < s.points.length; i += 3) {
+        pts.push(s.points[i] + offset, s.points[i + 1] + offset, s.points[i + 2]);
+      }
+      const clone: InkStroke = { ...s, id: uid(), points: pts };
+      clones.push(clone);
+      newIds.add(clone.id);
+      const b = this.boundsOf(clone);
+      box = box
+        ? {
+            minX: Math.min(box.minX, b.minX),
+            minY: Math.min(box.minY, b.minY),
+            maxX: Math.max(box.maxX, b.maxX),
+            maxY: Math.max(box.maxY, b.maxY),
+          }
+        : { ...b };
+    }
+    if (clones.length === 0) return;
+    this.selection = newIds;
+    this.selBox = box;
+    this.commit([...this.strokes, ...clones]);
+  }
+
+  recolorSelection(color: string) {
+    if (!this.selection || this.selection.size === 0) return;
+    const sel = this.selection;
+    const next = this.strokes.map((s) => (sel.has(s.id) ? { ...s, color } : s));
+    this.commit(next);
   }
 
   zoomBy(factor: number) {
@@ -333,13 +383,27 @@ export class InkEngine {
     return this.toWorld({ x: this.cssW / 2, y: this.cssH / 2 });
   }
 
-  setLatexBlocks(blocks: InkLatexBlock[]) {
-    this.latexBlocks = blocks;
-    this.onChange(this.getDocument());
+  private getAccentColor(): string {
+    if (typeof window === 'undefined') return '#726EFF';
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim()
+      || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    return raw || '#726EFF';
   }
 
-  getLatexBlocks(): InkLatexBlock[] {
-    return this.latexBlocks;
+  private getActivePenWidth(penTool: InkPenTool): number {
+    if (typeof this.settings.customWidth === 'number' && Number.isFinite(this.settings.customWidth)) {
+      return this.settings.customWidth;
+    }
+    const table = this.settings.penWidths || DEFAULT_PEN_WIDTHS;
+    return table[penTool][this.settings.widthPreset];
+  }
+
+  private getActiveEraserRadius(): number {
+    if (typeof this.settings.customWidth === 'number' && Number.isFinite(this.settings.customWidth)) {
+      return this.settings.customWidth;
+    }
+    const table = this.settings.eraserWidths || DEFAULT_ERASER_WIDTHS;
+    return table[this.settings.widthPreset];
   }
 
   // ------------------------------------------------------------------
@@ -376,11 +440,24 @@ export class InkEngine {
   }
 
   private emitUi() {
+    let selectionBounds: { x: number; y: number; w: number; h: number } | null = null;
+    if (this.selection && this.selBox) {
+      const a = this.toScreen(this.selBox.minX, this.selBox.minY);
+      const c = this.toScreen(this.selBox.maxX, this.selBox.maxY);
+      selectionBounds = {
+        x: Math.round(a.x),
+        y: Math.round(a.y),
+        w: Math.round(c.x - a.x),
+        h: Math.round(c.y - a.y),
+      };
+    }
     const ui: InkUiState = {
       canUndo: this.undoStack.length > 0,
       canRedo: this.redoStack.length > 0,
       scale: Math.round(this.view.scale * 100) / 100,
       hasSelection: !!this.selection,
+      selectedCount: this.selection ? this.selection.size : 0,
+      selectionBounds,
       hasStrokes: this.strokes.length > 0,
       view: { ...this.view },
     };
@@ -478,14 +555,32 @@ export class InkEngine {
   private onContextMenu = (e: Event) => e.preventDefault();
 
   private onKeyDown = (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+
     const mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === 'z') {
+    const key = e.key.toLowerCase();
+
+    if (mod && key === 'z') {
       e.preventDefault();
       if (e.shiftKey) this.redo();
       else this.undo();
-    } else if (mod && e.key.toLowerCase() === 'y') {
+    } else if (mod && key === 'y') {
       e.preventDefault();
       this.redo();
+    } else if (mod && key === 'd') {
+      if (this.selection) {
+        e.preventDefault();
+        this.duplicateSelection();
+      }
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       if (this.selection) {
         e.preventDefault();
@@ -499,6 +594,13 @@ export class InkEngine {
         this.spacePan = true;
         this.updateCursor();
       }
+    } else if (!mod && !e.altKey) {
+      if (key === 'p') this.onToolShortcut?.('pen');
+      else if (key === 'f') this.onToolShortcut?.('fountain');
+      else if (key === 'h') this.onToolShortcut?.('highlighter');
+      else if (key === 'e') this.onToolShortcut?.('eraser');
+      else if (key === 'l') this.onToolShortcut?.('lasso');
+      else if (key === 's') this.onToggleShapeAssist?.();
     }
   };
 
@@ -517,6 +619,7 @@ export class InkEngine {
     } else {
       this.view = { ...this.view, x: this.view.x - e.deltaX, y: this.view.y - e.deltaY };
       this.cacheDirty = true;
+      this.emitUi();
       this.requestRender();
     }
   };
@@ -654,7 +757,7 @@ export class InkEngine {
     this.gesture = 'draw';
     this.liveStyle = {
       color: this.settings.color,
-      width: PEN_WIDTHS[penTool][this.settings.widthPreset],
+      width: this.getActivePenWidth(penTool),
     };
     const base = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5;
     this.live = {
@@ -695,6 +798,7 @@ export class InkEngine {
         this.view = { ...this.view, x: this.view.x + (p.x - this.panLast.x), y: this.view.y + (p.y - this.panLast.y) };
         this.panLast = p;
         this.cacheDirty = true;
+        this.emitUi();
         this.requestRender();
         return;
       }
@@ -716,6 +820,7 @@ export class InkEngine {
       this.view = { ...this.view, x: this.view.x + (p.x - this.panLast.x), y: this.view.y + (p.y - this.panLast.y) };
       this.panLast = p;
       this.cacheDirty = true;
+      this.emitUi();
       this.requestRender();
       return;
     }
@@ -922,7 +1027,7 @@ export class InkEngine {
   // Gomme
   // ------------------------------------------------------------------
   private eraseAlong(x: number, y: number) {
-    const r = ERASER_PX[this.settings.widthPreset] / this.view.scale;
+    const r = this.getActiveEraserRadius() / this.view.scale;
     const pts: [number, number][] = [];
     if (this.lastErase) {
       const d = Math.hypot(x - this.lastErase.x, y - this.lastErase.y);
@@ -1034,20 +1139,22 @@ export class InkEngine {
 
     // Surcouche (espace écran)
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    const accent = this.getAccentColor();
+    const lightPaper = isLightPaper(this.paperColor);
     if (this.selBox && this.selection) {
       const b = moving ? transformBounds(this.selBox, t) : this.selBox;
       const a = this.toScreen(b.minX, b.minY);
       const c = this.toScreen(b.maxX, b.maxY);
       ctx.save();
-      ctx.strokeStyle = '#a855f7';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 4]);
       ctx.strokeRect(a.x, a.y, c.x - a.x, c.y - a.y);
       ctx.setLineDash([]);
-      ctx.fillStyle = '#0b0b10';
+      ctx.fillStyle = lightPaper ? '#ffffff' : '#0F1016';
       for (const [hx, hy] of [[a.x, a.y], [c.x, a.y], [c.x, c.y], [a.x, c.y]]) {
         ctx.beginPath();
-        ctx.rect(hx - 6, hy - 6, 12, 12);
+        ctx.rect(hx - 5, hy - 5, 10, 10);
         ctx.fill();
         ctx.stroke();
       }
@@ -1055,8 +1162,8 @@ export class InkEngine {
     }
     if (this.gesture === 'lassoSelect' && this.lassoPoly.length >= 4) {
       ctx.save();
-      ctx.strokeStyle = '#22d3ee';
-      ctx.fillStyle = 'rgba(34,211,238,0.08)';
+      ctx.strokeStyle = accent;
+      ctx.fillStyle = accent;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
@@ -1066,16 +1173,25 @@ export class InkEngine {
         else ctx.lineTo(s.x, s.y);
       }
       ctx.closePath();
+      ctx.globalAlpha = 0.08;
       ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.stroke();
       ctx.restore();
     }
     if (this.settings.tool === 'eraser' && this.hover && this.touches.size === 0) {
+      const er = this.getActiveEraserRadius();
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      // Halo externe contrasté pour visibilité parfaite sur feuilles sombres ET claires
+      ctx.strokeStyle = lightPaper ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.65)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(this.hover.x, this.hover.y, er, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = lightPaper ? 'rgba(24,24,27,0.88)' : 'rgba(255,255,255,0.9)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(this.hover.x, this.hover.y, ERASER_PX[this.settings.widthPreset], 0, Math.PI * 2);
+      ctx.arc(this.hover.x, this.hover.y, er, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }

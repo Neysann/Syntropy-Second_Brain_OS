@@ -77,7 +77,6 @@ import MarkdownImportModal from '@/components/notes/MarkdownImportModal';
 import { loadAttachmentDataUrl, deleteAttachmentChunks, loadInkBlocksChunks } from '@/lib/core/dataService';
 import { getAttachmentLocally } from '@/lib/notes/attachmentStorage';
 import { LatexToolbar } from '@/components/notes/latex/LatexToolbar';
-import { InlineInkBlock } from '@/components/notes/ink/InlineInkBlock';
 import { exportNoteToTex, downloadTexFile } from '@/lib/latex/latexExport';
 import { buildLatexInsertion } from '@/lib/latex/latexPalette';
 import { encodeInk, emptyInkDocument } from '@/lib/ink/inkCodec';

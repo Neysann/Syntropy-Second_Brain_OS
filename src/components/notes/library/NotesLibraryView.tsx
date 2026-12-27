@@ -398,12 +398,12 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
             <span>Dossier</span>
           </button>
 
-          {/* Split button : clic direct = document vierge instantané */}
+          {/* Split button : clic direct = menu de création complet, flèche = raccourcis rapides */}
           <div className="relative flex items-center" ref={createMenuRef}>
             <button
               type="button"
-              onClick={onQuickCreateTextNote}
- className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-l-lg text-xs font-semibold text-white cursor-pointer transition-opacity hover:opacity-92"
+              onClick={onOpenCreateNote}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-l-lg text-xs font-semibold text-white cursor-pointer transition-opacity hover:opacity-92"
               style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
             >
               <Plus className="w-4 h-4" />
@@ -809,8 +809,8 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                 {!isFiltering && (
                   <button
                     type="button"
-                    onClick={onQuickCreateTextNote}
- className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-sm)] text-xs font-semibold text-white cursor-pointer"
+                    onClick={onOpenCreateNote}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-sm)] text-xs font-semibold text-white cursor-pointer"
                     style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
                   >
                     <Plus className="w-4 h-4" />

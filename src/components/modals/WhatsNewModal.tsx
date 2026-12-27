@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, X, Palette, ArrowRight, CheckCircle2, Smartphone, Layers } from 'lucide-react';
+import { Sparkles, X, PenTool, SlidersHorizontal, FilePlus2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CURRENT_VERSION } from '@/lib/core/version';
 
 export { CURRENT_VERSION };
 
-export const IS_MAJOR_RELEASE = false;
-export const LAST_MAJOR_VERSION = '3.1.0';
+export const IS_MAJOR_RELEASE = true;
+export const LAST_MAJOR_VERSION = '3.2.0';
 
 interface WhatsNewModalProps {
   forceOpen?: boolean;
@@ -28,11 +28,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
   }, []);
 
   useEffect(() => {
-    if (forceOpen) {
-      setIsOpen(true);
-      return;
-    }
-    if (!IS_MAJOR_RELEASE) return;
+    if (forceOpen || !IS_MAJOR_RELEASE) return;
     const lastSeenMajor = localStorage.getItem('syntropy_last_seen_major_version');
     if (lastSeenMajor !== LAST_MAJOR_VERSION) {
       const timer = setTimeout(() => setIsOpen(true), 500);
@@ -40,7 +36,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
     }
   }, [user, forceOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !forceOpen) return null;
 
   const handleClose = () => {
     localStorage.setItem('syntropy_last_seen_major_version', LAST_MAJOR_VERSION);
@@ -49,26 +45,26 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
     onClose?.();
   };
 
-  const handleGoToSettings = () => {
+  const handleGoToNotes = () => {
     handleClose();
-    router.push('/settings?tab=appearance');
+    router.push('/notes');
   };
 
   const highlights = [
     {
-      icon: Layers,
-      title: 'Nouvelle interface Professional',
-      desc: 'Refonte complète sur l’ensemble des pages et widgets : typographies Poppins et IBM Plex Mono, surfaces nettes, coins 4px/8px et meilleure lisibilité.',
+      icon: PenTool,
+      title: 'Notes manuscrites repensées',
+      desc: 'Nouvelle barre compacte sur une ligne avec fond quadrillé, raccourcis clavier, duplication lasso et export PDF/PNG/SVG.',
     },
     {
-      icon: Palette,
-      title: 'Couleur d’accent personnalisable',
-      desc: 'Mode sombre par défaut (+ mode clair) et 6 accents au choix dont Indigo #726EFF par défaut, réglables en direct dans Paramètres → Apparence.',
+      icon: SlidersHorizontal,
+      title: 'Épaisseurs libres & préréglages sync',
+      desc: 'Ajustez librement vos traits au slider et remplacez les 3 tailles prédéfinies (Fin, Moyen, Épais), synchronisées sur votre compte.',
     },
     {
-      icon: Smartphone,
-      title: 'Navigation mobile complète',
-      desc: 'Nouvelle barre basse à 5 onglets avec tiroir « Plus » donnant accès direct à Habitudes, Budget, Lectures, E.V.R.I.S. et Paramètres.',
+      icon: FilePlus2,
+      title: 'Création rapide dans Notes',
+      desc: 'Le bouton « + Nouveau » ouvre désormais le menu complet (Note texte, manuscrite, modèle ou import), avec la flèche pour les raccourcis.',
     },
   ];
 
@@ -134,11 +130,11 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
-              onClick={handleGoToSettings}
+              onClick={handleGoToNotes}
               className="flex-1 sm:flex-none h-9 px-3.5 rounded-[var(--radius-md)] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Palette className="w-3.5 h-3.5" />
-              <span>Apparence</span>
+              <PenTool className="w-3.5 h-3.5" />
+              <span>Ouvrir Notes</span>
             </button>
             <button
               type="button"

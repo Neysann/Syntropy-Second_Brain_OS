@@ -2,6 +2,38 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.2.0] - 2026-12-27 (Refonte Complète des Notes Manuscrites & Création /notes)
+--------------------------------------------------------------------------------
+1. Barre d'outils manuscrite compacte façon Goodnotes / Excalidraw (`src/components/notes/ink/StylusCanvas.tsx`) :
+- Refonte totale en une seule ligne adaptée au système *Professional* (Mode sombre & Mode clair, tokens sémantiques `--accent`, `Poppins` + `IBM Plex Mono`, rayons `4px/8px`, zéro `backdrop-blur` lourd, zéro libellé `OLED`).
+- Popovers anti-rognage (`position: fixed` calculés et recalés dans le viewport) avec fermeture garantie au clic extérieur et touche `Escape` :
+  * **Couleur & Épaisseur** : palettes adaptatives selon la feuille (sombre / claire / fluo surligneur), sélecteur de couleur personnalisé, mode gomme (`Trait entier` / `Précision`), **3 tailles prédéfinies (`Fin / Moyen / Épais`)**, **slider libre**, aperçu temps réel et bouton **« Remplacer »** pour redéfinir chaque préréglage + réinitialisation par défaut.
+  * **Papier & Options** : couleur de feuille (`Fond sombre`, `Blanc pur`, `Crème`, `Ardoise`), motif (**ajout du `Quadrillé`** en plus de `Uni`, `Ligné`, `Pointillé`), toggles `Assistance formes (S)` et `Doigt = dessiner`.
+  * **Export & Actions** : export `PNG`, `SVG`, **Imprimer / PDF** (iframe isolée compatible Electron) et **Vider le canevas** (confirmation inline 2-étapes, sans `window.confirm`, annulable via `Ctrl+Z`).
+- **Mini-barre flottante de sélection lasso** (`Dupliquer`, 4 pastilles de recoloration rapide, `Supprimer`).
+- **Pilule de zoom compacte** en bas à gauche (`-`, `%`, `+`, `Ajuster au contenu`) et indice discret d'état vide centré.
+
+2. Moteur vectoriel & interactions (`src/lib/ink/inkEngine.ts`, `ink.ts`, `inkCodec.ts`, `src/types/index.ts`, `SettingsContext.tsx`) :
+- **Persistance cloud des épaisseurs prédéfinies** : ajout de `inkWidthPresets` et `inkEraserWidths` dans `AppSettings` (Firestore + validation/sanitization dans `SettingsContext.tsx`).
+- **Ajout du motif `grid` (quadrillé)** dans `InkBackground`, `inkCodec.ts` (100 % rétrocompatible), `drawBackgroundWorld()` et `inkToSvg()`.
+- **Correction du contraste du curseur de gomme** sur feuilles claires (`Blanc`, `Crème`) via double anneau contrasté.
+- **Couleur d'accent dynamique** pour le lasso et la boîte de transformation (lecture de `--accent-primary` au lieu de `#22d3ee`/`#a855f7`).
+- **Raccourcis clavier** (ignorés dans les champs de saisie) : `P` Stylo, `F` Plume, `H` Surligneur, `E` Gomme, `L` Lasso, `S` Assistance formes, `Ctrl+D` Dupliquer la sélection.
+- Synchronisation `emitUi()` lors du pan molette/pointeur + nouvelles méthodes `duplicateSelection()`, `recolorSelection(color)`, `clearCanvas()`.
+- **Suppression du code mort `latexBlocks`** (`InkLatexBlock`, import `katex` inutilisé dans `ink.ts`, `setLatexBlocks`/`getLatexBlocks`) tout en conservant KaTeX intact dans les notes texte/LaTeX.
+
+3. Fiabilité de sauvegarde & nettoyage (`src/components/notes/ink/InkNoteEditor.tsx`, `src/app/notes/page.tsx`) :
+- **Correction de la race condition critique** : `pendingSaveRef` couple désormais `{ noteId, doc }` et déclenche un flush immédiat vers l'ancien `noteId` lors d'une bascule rapide entre notes.
+- Restyling *Professional* de l'écran de chargement et du badge de statut de sauvegarde en bas à droite.
+- Suppression du composant orphelin `src/components/notes/ink/InlineInkBlock.tsx` et de son import inutilisé dans `src/app/notes/page.tsx` (champs `inkBlocks`/`inkBlocksChunks` conservés côté données).
+
+4. Flux de création dans `/notes` (`NotesLibraryView.tsx`, `CreateNoteModal.tsx`) :
+- Le bouton principal **`+ Nouveau`** et le bouton d'état vide **`Créer un document`** ouvrent désormais directement **`CreateNoteModal`** (Note Texte / Note Manuscrite / Modèle / Imports), tout en conservant la flèche **`ChevronDown`** pour les raccourcis rapides.
+- Ajout du motif **`Quadrillé`** et libellé **`Sombre`** dans `CreateNoteModal.tsx`.
+
+5. Qualité & correctifs ESLint :
+- Remplacement des assignations de refs pendant le rendu par des `useEffect` dédiés dans `StylusCanvas.tsx` et `InkNoteEditor.tsx` (`react-hooks/refs`).
+
 #### [V3.1.5] - 2026-12-27 (Cohérence Mode Clair/Sombre, Nouvelle URL GitHub & Sync Miroir)
 --------------------------------------------------------------------------------
 1. Cohérence visuelle Mode Clair / Mode Sombre :

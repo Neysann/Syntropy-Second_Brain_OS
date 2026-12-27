@@ -2,23 +2,84 @@
 // Syntropy Stylus — helpers purs (géométrie, rendu, export, formes)
 // Tout est exprimé en coordonnées "monde" (surface infinie).
 // ===================================================================
-import type { InkStroke, InkDocument, InkBackground, InkPaperColor } from '@/types';
-import katex from 'katex';
+import type {
+  InkStroke,
+  InkDocument,
+  InkBackground,
+  InkPaperColor,
+  InkPenTool,
+  InkWidthPresetsMap,
+  InkEraserWidthsMap,
+} from '@/types';
 
 export const BG_COLOR = '#09090b'; // zinc-950
 export const HIGHLIGHT_ALPHA = 0.38;
 export const GRID = 32;
 
 export const PAPER_COLORS: Record<InkPaperColor, { bg: string; line: string; dot: string; name: string }> = {
-  dark: { bg: '#09090b', line: 'rgba(255,255,255,0.08)', dot: 'rgba(255,255,255,0.22)', name: 'Noir Pur (OLED)' },
-  white: { bg: '#ffffff', line: 'rgba(0,0,0,0.07)', dot: 'rgba(0,0,0,0.20)', name: 'Blanc Pur' },
-  sepia: { bg: '#fbf0d9', line: 'rgba(120,53,15,0.10)', dot: 'rgba(120,53,15,0.22)', name: 'Jauni / Crème (Confort)' },
-  slate: { bg: '#1e293b', line: 'rgba(255,255,255,0.08)', dot: 'rgba(255,255,255,0.22)', name: 'Ardoise Sombre' },
+  dark: { bg: '#0F1016', line: 'rgba(255,255,255,0.08)', dot: 'rgba(255,255,255,0.20)', name: 'Fond sombre' },
+  white: { bg: '#ffffff', line: 'rgba(0,0,0,0.08)', dot: 'rgba(0,0,0,0.22)', name: 'Blanc pur' },
+  sepia: { bg: '#fbf0d9', line: 'rgba(120,53,15,0.11)', dot: 'rgba(120,53,15,0.24)', name: 'Crème (confort)' },
+  slate: { bg: '#1e293b', line: 'rgba(255,255,255,0.09)', dot: 'rgba(255,255,255,0.22)', name: 'Ardoise sombre' },
 };
 
-/** Renvoie la couleur de base optimale du stylo (Noir sur feuille claire, Blanc sur feuille sombre) */
+export const DEFAULT_PEN_WIDTHS: InkWidthPresetsMap = {
+  pen: { thin: 2, medium: 3.5, thick: 7 },
+  fountain: { thin: 3, medium: 5.5, thick: 10 },
+  highlighter: { thin: 12, medium: 20, thick: 34 },
+};
+
+export const DEFAULT_ERASER_WIDTHS: InkEraserWidthsMap = {
+  thin: 8,
+  medium: 16,
+  thick: 30,
+};
+
+export const TOOL_WIDTH_RANGE: Record<InkPenTool | 'eraser', { min: number; max: number; step: number }> = {
+  pen: { min: 1, max: 20, step: 0.5 },
+  fountain: { min: 1.5, max: 24, step: 0.5 },
+  highlighter: { min: 6, max: 60, step: 1 },
+  eraser: { min: 4, max: 64, step: 1 },
+};
+
+export const INK_COLORS_DARK: { hex: string; label: string }[] = [
+  { hex: '#f4f4f5', label: 'Ivoire' },
+  { hex: '#94a3b8', label: 'Gris ardoise' },
+  { hex: '#818cf8', label: 'Indigo clair' },
+  { hex: '#38bdf8', label: 'Bleu ciel' },
+  { hex: '#34d399', label: 'Émeraude' },
+  { hex: '#fbbf24', label: 'Ambre' },
+  { hex: '#fb7185', label: 'Corail' },
+  { hex: '#f472b6', label: 'Rose' },
+];
+
+export const INK_COLORS_LIGHT: { hex: string; label: string }[] = [
+  { hex: '#18181b', label: 'Encre noire' },
+  { hex: '#475569', label: 'Ardoise' },
+  { hex: '#4f46e5', label: 'Indigo' },
+  { hex: '#0284c7', label: 'Bleu océan' },
+  { hex: '#059669', label: 'Émeraude' },
+  { hex: '#d97706', label: 'Ocre' },
+  { hex: '#e11d48', label: 'Carmin' },
+  { hex: '#7c3aed', label: 'Violet' },
+];
+
+export const HIGHLIGHTER_COLORS: { hex: string; label: string }[] = [
+  { hex: '#facc15', label: 'Jaune' },
+  { hex: '#4ade80', label: 'Vert' },
+  { hex: '#38bdf8', label: 'Bleu' },
+  { hex: '#fb7185', label: 'Corail' },
+  { hex: '#c084fc', label: 'Lilas' },
+  { hex: '#fb923c', label: 'Orange' },
+];
+
+export function isLightPaper(paper: InkPaperColor): boolean {
+  return paper === 'white' || paper === 'sepia';
+}
+
+/** Renvoie la couleur de base optimale du stylo (Noir sur feuille claire, Ivoire sur feuille sombre) */
 export function getDefaultPenColor(paper: InkPaperColor): string {
-  return paper === 'white' || paper === 'sepia' ? '#18181b' : '#ffffff';
+  return isLightPaper(paper) ? '#18181b' : '#f4f4f5';
 }
 
 export interface Bounds {
@@ -83,7 +144,7 @@ export function strokeBounds(s: InkStroke): Bounds {
 }
 
 export function docBounds(doc: InkDocument): Bounds | null {
-  if (doc.strokes.length === 0 && (!doc.latexBlocks || doc.latexBlocks.length === 0)) return null;
+  if (doc.strokes.length === 0) return null;
   let b: Bounds | null = null;
   for (const s of doc.strokes) {
     if (s.points.length < 3) continue;
@@ -96,26 +157,6 @@ export function docBounds(doc: InkDocument): Bounds | null {
           maxY: Math.max(b.maxY, sb.maxY),
         }
       : sb;
-  }
-  if (doc.latexBlocks && doc.latexBlocks.length > 0) {
-    for (const lb of doc.latexBlocks) {
-      const padW = 200;
-      const padH = 80;
-      const blockBounds: Bounds = {
-        minX: lb.x,
-        minY: lb.y,
-        maxX: lb.x + padW,
-        maxY: lb.y + padH,
-      };
-      b = b
-        ? {
-            minX: Math.min(b.minX, blockBounds.minX),
-            minY: Math.min(b.minY, blockBounds.minY),
-            maxX: Math.max(b.maxX, blockBounds.maxX),
-            maxY: Math.max(b.maxY, blockBounds.maxY),
-          }
-        : blockBounds;
-    }
   }
   return b;
 }
@@ -407,6 +448,11 @@ export function drawBackgroundWorld(
     ctx.fillStyle = p.line;
     const t = 1 / pxScale;
     for (let y = y0; y <= r.maxY; y += step) ctx.fillRect(r.minX, y, r.maxX - r.minX, t);
+  } else if (bg === 'grid') {
+    ctx.fillStyle = p.line;
+    const t = 1 / pxScale;
+    for (let y = y0; y <= r.maxY; y += step) ctx.fillRect(r.minX, y, r.maxX - r.minX, t);
+    for (let x = x0; x <= r.maxX; x += step) ctx.fillRect(x, r.minY, t, r.maxY - r.minY);
   } else {
     ctx.fillStyle = p.dot;
     const d = 2.4 / Math.sqrt(pxScale);
@@ -487,6 +533,7 @@ export function inkToSvg(doc: InkDocument): string {
   parts.push(
     `<defs>` +
       `<pattern id="lined" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><rect width="${GRID}" height="1" fill="${p.line}"/></pattern>` +
+      `<pattern id="grid" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><rect width="${GRID}" height="1" fill="${p.line}"/><rect width="1" height="${GRID}" fill="${p.line}"/></pattern>` +
       `<pattern id="dots" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><rect x="0.3" y="0.3" width="2.4" height="2.4" fill="${p.dot}"/></pattern>` +
       `</defs>`
   );
@@ -522,28 +569,6 @@ export function inkToSvg(doc: InkDocument): string {
         parts.push(
           `<path d="${sp.d}" fill="none" stroke="${color}" stroke-width="${f2(s.width)}" stroke-linecap="round" stroke-linejoin="round"${op}/>`
         );
-      }
-    }
-  }
-
-  // Blocs LaTeX dactylographiés intégrés
-  if (doc.latexBlocks && doc.latexBlocks.length > 0) {
-    for (const lb of doc.latexBlocks) {
-      try {
-        const html = katex.renderToString(lb.latex, {
-          displayMode: lb.displayMode ?? true,
-          throwOnError: false,
-        });
-        const fs = lb.fontSize || 20;
-        const color = lb.color || (paper === 'white' || paper === 'sepia' ? '#18181b' : '#ffffff');
-        parts.push(
-          `<g transform="translate(${f2(lb.x)}, ${f2(lb.y)})">` +
-            `<foreignObject width="600" height="400">` +
-            `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:${fs}px;color:${color};font-family:KaTeX_Main, serif;">${html}</div>` +
-            `</foreignObject></g>`
-        );
-      } catch {
-        // ignore
       }
     }
   }

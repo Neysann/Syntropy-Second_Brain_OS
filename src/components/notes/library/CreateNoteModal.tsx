@@ -40,7 +40,7 @@ interface CreateNoteModalProps {
 }
 
 const PAPER_OPTIONS: { id: InkPaperColor; label: string }[] = [
-  { id: 'dark', label: 'Noir' },
+  { id: 'dark', label: 'Sombre' },
   { id: 'white', label: 'Blanc' },
   { id: 'sepia', label: 'Crème' },
   { id: 'slate', label: 'Ardoise' },
@@ -49,6 +49,7 @@ const PAPER_OPTIONS: { id: InkPaperColor; label: string }[] = [
 const PATTERN_OPTIONS: { id: InkBackground; label: string }[] = [
   { id: 'dark', label: 'Uni' },
   { id: 'lined', label: 'Ligné' },
+  { id: 'grid', label: 'Quadrillé' },
   { id: 'dots', label: 'Pointillé' },
 ];
 
@@ -106,6 +107,13 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
       return {
         backgroundColor: activePaper.bg,
         backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, ${activePaper.line} 15px, ${activePaper.line} 16px)`,
+      };
+    }
+    if (background === 'grid') {
+      return {
+        backgroundColor: activePaper.bg,
+        backgroundImage: `linear-gradient(to right, ${activePaper.line} 1px, transparent 1px), linear-gradient(to bottom, ${activePaper.line} 1px, transparent 1px)`,
+        backgroundSize: '16px 16px',
       };
     }
     if (background === 'dots') {
