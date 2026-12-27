@@ -28,6 +28,7 @@ import {
 import { useData } from '@/context/DataContext';
 import { useTheme } from '@/context/ThemeContext';
 import { Task, TaskPriority, TaskStatus, Project } from '@/types';
+import { EmptyState } from '@/components/ui';
 import TaskModal from '@/components/tasks/TaskModal';
 import ProjectModal from '@/components/tasks/ProjectModal';
 
@@ -369,9 +370,12 @@ export default function TasksPage() {
                 {/* Cartes de tâches dans la colonne */}
                 <div className="space-y-3 flex-1 overflow-y-auto">
                   {colTasks.length === 0 ? (
-                    <div className="text-center py-12 text-zinc-400 dark:text-zinc-600 text-xs">
-                      Aucune tâche dans cette colonne
-                    </div>
+                    <EmptyState
+                      variant="tasks"
+                      compact
+                      title="Rien ici pour l'instant"
+                      description="Ajoute une action quand tu es prêt."
+                    />
                   ) : (
                     colTasks.map((task) => {
                       const parentProject = projects.find((p) => p.id === task.projectId);
@@ -492,10 +496,11 @@ export default function TasksPage() {
             }`}
         >
           {filteredTasks.length === 0 ? (
-            <div className="text-center py-16 text-zinc-500">
-              <CheckSquare className="w-8 h-8 mx-auto text-zinc-600 mb-2" />
-              <p className="text-sm font-medium">Aucune tâche ne correspond à vos filtres.</p>
-            </div>
+            <EmptyState
+              variant="tasks"
+              title="Aucune tâche pour ces filtres"
+              description="Assouplis la recherche ou crée une nouvelle tâche pour démarrer."
+            />
           ) : (
             <div className="divide-y divide-inherit">
               {filteredTasks.map((task) => {

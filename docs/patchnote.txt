@@ -2,6 +2,23 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.1.3] - 2026-12-27 (Fond, Micro-Interactions, États Vides & Signature Syntropy)
+--------------------------------------------------------------------------------
+1. Fond plus chaleureux avec grain subtil (`src/app/globals.css`) :
+- Sombre : `#0B0C10` → `#0F1016` (charbon légèrement encré) + grain SVG ultra-léger (~2.8 %).
+- Clair : `#F7F8FA` → `#F6F5F2` (papier cassé doux) + grain SVG ultra-léger (~2.2 %).
+- Aucun changement de structure ni de hiérarchie des cartes du Dashboard.
+
+2. Micro-interactions & animations légères (`src/app/globals.css`, `ui/*`, `Sidebar`, `AppShell`, `DashboardGrid`) :
+- Retour tactile `anim-press` (`active:scale-[0.98]`), ouverture fluide des modales (`anim-modal-in` / `anim-backdrop-in`), tiroir mobile (`anim-drawer-up`), apparition en cascade des widgets (`anim-stagger`), rebond de coche (`anim-check-pop` sur Tâches/Habitudes) et rail actif animé (`anim-rail-in` + hover icônes dans `Sidebar`).
+- Respect complet de `prefers-reduced-motion: reduce`.
+
+3. États vides illustrés & ton plus humain (`src/components/ui/EmptyState.tsx`) :
+- Nouveau composant `EmptyState` avec tracés SVG mono-ligne teintés `--accent` (`tasks`, `calendar`, `search`, `default`), intégré sur `Tasks`, `Calendar`, `CommandPaletteModal`, plus textes adoucis sur le Dashboard, `AuthModal` et `TodoListWidget`.
+
+4. Signature visuelle Syntropy (`src/components/ui/SyntropyMark.tsx`) :
+- Composants `SyntropyMark` (logo encadré + repère d'accent) et `SyntropyDivider` intégrés sur l'écran de chargement, `AuthModal`, `Sidebar` et le header mobile.
+
 #### [V3.1.2] - 2026-12-27 (Nettoyage & Branchement Réel des Paramètres Éditeur & Notes)
 --------------------------------------------------------------------------------
 1. Onglet Paramètres → Éditeur & Notes (`src/app/settings/page.tsx`) :

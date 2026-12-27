@@ -135,7 +135,7 @@ export default function DashboardPage() {
             <span className="text-[var(--accent-text)]">{userFirstName}</span>
           </>
         }
-        description="Vue synthétique de votre journée et de vos modules actifs."
+        description="Content de te retrouver — tout est à sa place pour avancer sereinement."
         actions={
           <>
             <button

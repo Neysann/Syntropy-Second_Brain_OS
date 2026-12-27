@@ -104,8 +104,8 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
  className="flex items-center gap-2 px-2 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
               >
                 <div
- className={`w-3.5 h-3.5 rounded-[3px] flex items-center justify-center flex-shrink-0 ${
-                    isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'border border-[var(--border-strong)]'
+                  className={`w-3.5 h-3.5 rounded-[3px] flex items-center justify-center flex-shrink-0 transition-colors ${
+                    isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)] anim-check-pop' : 'border border-[var(--border-strong)]'
                   }`}
                 >
                   {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -117,7 +117,7 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
             );
           })}
           {displayedTasks.length === 0 && (
-            <span className="text-xs text-[var(--text-muted)] block py-1">Aucune tâche en attente.</span>
+            <span className="text-xs text-[var(--text-muted)] block py-1">Tout est calme ici — rien d’urgent.</span>
           )}
         </div>
 
@@ -161,8 +161,8 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
                   <button
                     type="button"
                     onClick={() => toggleTaskStatus(task.id)}
- className={`w-4 h-4 rounded-[3px] flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${
-                      isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'border border-[var(--border-strong)] hover:border-[var(--accent)]'
+                    className={`w-4 h-4 rounded-[3px] flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${
+                      isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)] anim-check-pop' : 'border border-[var(--border-strong)] hover:border-[var(--accent)]'
                     }`}
                   >
                     {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}

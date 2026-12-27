@@ -27,6 +27,7 @@ import { useData } from '@/context/DataContext';
 import { useDailyLife } from '@/context/DailyLifeContext';
 import { useTheme } from '@/context/ThemeContext';
 import { CURRENT_VERSION } from '@/lib/core/version';
+import { EmptyState } from '@/components/ui';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
@@ -424,14 +425,14 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 bg-black/65 select-none"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 bg-black/65 select-none anim-backdrop-in"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Palette de commandes"
-        className="w-full max-w-2xl rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-2xl rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[80vh] anim-modal-in"
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -485,11 +486,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
         {/* Résultats */}
         <div className="overflow-y-auto p-2 space-y-0.5 flex-1">
           {filteredItems.length === 0 ? (
-            <div className="text-center py-12 px-4 space-y-1.5">
-              <Search className="w-6 h-6 mx-auto text-[var(--text-muted)] mb-2" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">Aucun résultat pour « {query} »</p>
-              <p className="text-xs text-[var(--text-muted)]">Essayez un autre mot-clé ou changez de catégorie.</p>
-            </div>
+            <EmptyState
+              variant="search"
+              title={`Rien trouvé pour « ${query} »`}
+              description="Essaie un autre mot-clé ou change de filtre."
+            />
           ) : (
             filteredItems.map((item, index) => {
               const isSelected = index === selectedIndex;

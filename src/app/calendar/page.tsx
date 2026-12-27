@@ -29,6 +29,7 @@ import { useData } from '@/context/DataContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { Project, Task, ParaCategory, CalendarEvent } from '@/types';
+import { EmptyState } from '@/components/ui';
 import ProjectModal from '@/components/tasks/ProjectModal';
 import { EventModal } from '@/components/calendar/EventModal';
 import { CalendarSyncModal } from '@/components/calendar/CalendarSyncModal';
@@ -926,24 +927,27 @@ export default function CalendarPage() {
           </div>
 
           {agendaItems.length === 0 ? (
-            <div className="text-center py-16 text-zinc-500 text-sm space-y-2">
-              <CalendarIcon className="w-10 h-10 mx-auto text-zinc-700 mb-2 opacity-50" />
-              <p>Aucun événement ni échéance dans l'agenda.</p>
-              <div className="flex justify-center gap-2 pt-2">
-                <button
-                  onClick={() => openNewEventOnDate(selectedDateStr)}
- className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent)]"
-                >
-                  + Créer un événement
-                </button>
-                <button
-                  onClick={() => setIsSyncModalOpen(true)}
- className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold border border-zinc-700 hover:bg-zinc-800 text-zinc-300"
-                >
-                  Importer via iCal / Google
-                </button>
-              </div>
-            </div>
+            <EmptyState
+              variant="calendar"
+              title="Ton agenda est libre"
+              description="Profite de l'espace ou planifie ton prochain créneau."
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    onClick={() => openNewEventOnDate(selectedDateStr)}
+                    className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] anim-press cursor-pointer"
+                  >
+                    + Créer un événement
+                  </button>
+                  <button
+                    onClick={() => setIsSyncModalOpen(true)}
+                    className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-[var(--text-primary)] anim-press cursor-pointer"
+                  >
+                    Importer via iCal / Google
+                  </button>
+                </div>
+              }
+            />
           ) : (
             <div className="space-y-3">
               {agendaItems.map((item) => {

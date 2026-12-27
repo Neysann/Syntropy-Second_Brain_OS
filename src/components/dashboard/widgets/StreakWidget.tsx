@@ -51,7 +51,9 @@ export const StreakWidget: React.FC<StreakWidgetProps> = ({ size = 'small' }) =>
                   <button
                     type="button"
                     onClick={() => toggleHabitDate(habit.id, todayStr)}
- className="w-4 h-4 rounded-[var(--radius-sm)] flex items-center justify-center border transition-colors cursor-pointer shrink-0"
+                    className={`w-4 h-4 rounded-[var(--radius-sm)] flex items-center justify-center border transition-colors cursor-pointer shrink-0 anim-press ${
+                      isTodayDone ? 'anim-check-pop' : ''
+                    }`}
                     style={{
                       backgroundColor: isTodayDone ? habit.color : 'transparent',
  borderColor: habit.color,

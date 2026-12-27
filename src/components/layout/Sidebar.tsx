@@ -26,6 +26,7 @@ import { useData } from '@/context/DataContext';
 import { useAuth } from '@/context/AuthContext';
 import { useDailyLife } from '@/context/DailyLifeContext';
 import { useReading } from '@/context/ReadingContext';
+import { SyntropyMark } from '@/components/ui';
 
 interface SidebarProps {
   onOpenSearch: () => void;
@@ -85,9 +86,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
         key={link.href}
         href={link.href}
         title={collapsed ? link.name : undefined}
-        className={`relative flex items-center ${
+        className={`relative flex items-center anim-press ${
           collapsed ? 'justify-center h-9 w-9 mx-auto' : 'gap-2.5 px-3 h-9'
-        } rounded-[var(--radius-md)] text-sm transition-colors cursor-pointer group ${
+        } rounded-[var(--radius-md)] text-sm cursor-pointer group ${
           isActive
             ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] font-medium'
@@ -96,11 +97,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
         {isActive && !collapsed && (
           <span
             aria-hidden="true"
-            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-[2px] bg-[var(--accent)]"
+            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-[2px] bg-[var(--accent)] anim-rail-in"
           />
         )}
         <Icon
-          className={`w-4 h-4 flex-shrink-0 transition-colors ${
+          className={`w-4 h-4 flex-shrink-0 transition-transform duration-150 group-hover:scale-110 ${
             isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
           }`}
         />
@@ -135,10 +136,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
           collapsed ? 'justify-center px-2' : 'justify-between px-4'
         }`}
       >
-        <Link href="/" className="flex items-center gap-2.5 overflow-hidden group cursor-pointer">
-          <div className="w-8 h-8 rounded-[var(--radius-md)] overflow-hidden border border-[var(--border-default)] bg-[var(--bg-canvas)] flex-shrink-0 flex items-center justify-center">
-            <img src="/logo.png" alt="Syntropy Logo" className="w-full h-full object-cover" />
-          </div>
+        <Link href="/" className="flex items-center gap-2.5 overflow-hidden group cursor-pointer anim-press">
+          <SyntropyMark size="sm" />
           {!collapsed && (
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">

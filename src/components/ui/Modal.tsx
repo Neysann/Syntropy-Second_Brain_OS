@@ -39,11 +39,11 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 anim-backdrop-in"
       onClick={canDismiss && onClose ? onClose : undefined}
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[88vh] flex flex-col rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden`}
+        className={`w-full ${maxWidthClass} max-h-[88vh] flex flex-col rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden anim-modal-in`}
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >

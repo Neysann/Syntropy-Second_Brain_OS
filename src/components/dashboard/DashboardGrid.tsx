@@ -176,7 +176,7 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
           : undefined
       }
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full h-full auto-rows-[204px] overflow-y-auto pb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full h-full auto-rows-[204px] overflow-y-auto pb-6 anim-stagger">
         {widgets.map((config, index) => {
           const isDraggingThis = draggedIndex === index;
           const isOverThis = dragOverInfo?.index === index;

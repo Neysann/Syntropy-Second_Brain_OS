@@ -32,6 +32,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useDailyLife } from '@/context/DailyLifeContext';
 import { useReading } from '@/context/ReadingContext';
+import { SyntropyMark, SyntropyDivider } from '@/components/ui';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -138,15 +139,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   // 1. Chargement initial de l'authentification
   if (isLoading) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)] flex-col gap-4 select-none">
-        <div className="w-12 h-12 rounded-[var(--radius-md)] overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)] flex items-center justify-center">
-          <img src="/logo.png" alt="Syntropy Logo" className="w-full h-full object-cover" />
-        </div>
-        <div className="flex flex-col items-center gap-1">
+      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)] flex-col gap-5 select-none">
+        <SyntropyMark size="lg" pulse />
+        <div className="flex flex-col items-center gap-2 w-48">
           <span className="font-bold text-base tracking-tight">Syntropy OS</span>
+          <SyntropyDivider className="w-full" />
           <span className="label-caps flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-            Initialisation de l&apos;espace...
+            Ouverture de votre espace...
           </span>
         </div>
       </div>
@@ -163,7 +163,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="flex h-screen w-screen overflow-hidden bg-transparent text-[var(--text-primary)] relative z-[1]">
       {/* Sidebar Desktop / Tablette */}
       <Sidebar onOpenSearch={() => setIsSearchOpen(true)} onOpenAuth={() => setIsAuthModalOpen(true)} />
 
@@ -171,10 +171,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
         {/* Header mobile (< md) */}
         <header className="flex md:hidden items-center justify-between h-14 px-3 sm:px-4 border-b border-[var(--border-default)] bg-[var(--bg-surface)] flex-shrink-0 z-20 select-none">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-[var(--radius-sm)] overflow-hidden border border-[var(--border-default)] bg-[var(--bg-canvas)] flex-shrink-0">
-              <img src="/logo.png" alt="Syntropy Logo" className="w-full h-full object-cover" />
-            </div>
+          <Link href="/" className="flex items-center gap-2 anim-press">
+            <SyntropyMark size="sm" />
             <span className="font-bold text-sm tracking-tight text-[var(--text-primary)] flex items-center gap-1.5">
               Syntropy
               <span className="font-mono text-[10px] font-medium px-1 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] leading-none">
@@ -240,9 +238,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Tiroir « Plus » mobile */}
         {isMoreOpen && (
-          <div className="md:hidden fixed inset-0 z-40 bg-black/60" onClick={() => setIsMoreOpen(false)}>
+          <div className="md:hidden fixed inset-0 z-40 bg-black/60 anim-backdrop-in" onClick={() => setIsMoreOpen(false)}>
             <div
-              className="absolute bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] left-3 right-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-2"
+              className="absolute bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] left-3 right-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 anim-drawer-up"
               style={{ boxShadow: 'var(--shadow-modal)' }}
               onClick={(e) => e.stopPropagation()}
             >

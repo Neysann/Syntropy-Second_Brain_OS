@@ -10,3 +10,7 @@ export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 export { PageHeader } from './PageHeader';
 export type { PageHeaderProps } from './PageHeader';
+export { EmptyState } from './EmptyState';
+export type { EmptyStateProps } from './EmptyState';
+export { SyntropyMark, SyntropyDivider } from './SyntropyMark';
+export type { SyntropyMarkProps } from './SyntropyMark';

@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { SyntropyMark, SyntropyDivider } from '@/components/ui';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -43,13 +44,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, canDismis
   if (user) {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 anim-backdrop-in"
         onClick={canDismiss ? onClose : undefined}
       >
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col relative"
+          className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col relative anim-modal-in"
           style={{ boxShadow: 'var(--shadow-modal)' }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -204,13 +205,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, canDismis
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 anim-backdrop-in"
       onClick={canDismiss ? onClose : undefined}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col relative"
+        className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col relative anim-modal-in"
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -227,9 +228,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, canDismis
 
         {/* En-tête */}
         <div className="pt-8 pb-5 px-6 text-center flex flex-col items-center">
-          <div className="w-12 h-12 rounded-[var(--radius-md)] overflow-hidden border border-[var(--border-default)] bg-[var(--bg-canvas)] mb-3">
-            <img src="/logo.png" alt="Syntropy Logo" className="w-full h-full object-cover" />
-          </div>
+          <SyntropyMark size="lg" className="mb-3" />
           <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
             <span>Syntropy</span>
             <span className="font-mono text-xs font-medium px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
@@ -238,11 +237,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, canDismis
           </h2>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
             {mode === 'login'
-              ? 'Connectez-vous pour accéder à votre espace de travail.'
+              ? 'Content de te revoir. Ton espace est prêt.'
               : mode === 'signup'
-              ? 'Créez votre compte personnel sécurisé.'
-              : "Récupérez l'accès à votre compte par email."}
+              ? 'Crée ton espace personnel en quelques secondes.'
+              : 'On t’envoie un lien pour retrouver ton accès.'}
           </p>
+          <SyntropyDivider className="w-28 mt-4" />
         </div>
 
         {/* Sélecteur Connexion / Inscription */}
