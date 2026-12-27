@@ -10,11 +10,52 @@ import type {
   InkPenTool,
   InkWidthPresetsMap,
   InkEraserWidthsMap,
+  InkPageSize,
+  InkPageOrientation,
 } from '@/types';
 
 export const BG_COLOR = '#09090b'; // zinc-950
 export const HIGHLIGHT_ALPHA = 0.38;
 export const GRID = 32;
+export const PAGE_GAP = 40;
+
+export const PAGE_DIMENSIONS: Record<InkPageSize, { label: string; w: number; h: number }> = {
+  a4: { label: 'A4', w: 794, h: 1123 },
+  a5: { label: 'A5', w: 559, h: 794 },
+  letter: { label: 'US Letter', w: 816, h: 1056 },
+};
+
+export function getPageDimensions(size: InkPageSize = 'a4', orientation: InkPageOrientation = 'portrait') {
+  const base = PAGE_DIMENSIONS[size] || PAGE_DIMENSIONS.a4;
+  return orientation === 'landscape' ? { w: base.h, h: base.w } : { w: base.w, h: base.h };
+}
+
+export function getPageStride(size: InkPageSize = 'a4', orientation: InkPageOrientation = 'portrait'): number {
+  return getPageDimensions(size, orientation).h + PAGE_GAP;
+}
+
+export function getPageRect(
+  index: number,
+  size: InkPageSize = 'a4',
+  orientation: InkPageOrientation = 'portrait'
+): Bounds {
+  const { w, h } = getPageDimensions(size, orientation);
+  const y0 = index * (h + PAGE_GAP);
+  return { minX: 0, minY: y0, maxX: w, maxY: y0 + h };
+}
+
+export function getStrokePageIndex(
+  s: InkStroke,
+  size: InkPageSize = 'a4',
+  orientation: InkPageOrientation = 'portrait',
+  pageCount = 1
+): number {
+  const b = strokeBounds(s);
+  const cy = (b.minY + b.maxY) / 2;
+  const stride = getPageStride(size, orientation);
+  if (stride <= 0) return 0;
+  return Math.max(0, Math.min(Math.max(0, pageCount - 1), Math.floor(Math.max(0, cy + PAGE_GAP / 2) / stride)));
+}
 
 export const PAPER_COLORS: Record<InkPaperColor, { bg: string; line: string; dot: string; name: string }> = {
   dark: { bg: '#0F1016', line: 'rgba(255,255,255,0.08)', dot: 'rgba(255,255,255,0.20)', name: 'Fond sombre' },
@@ -462,6 +503,57 @@ export function drawBackgroundWorld(
   }
 }
 
+/** Dessine une feuille de page délimitée avec ombre portée, motif clippé et badge numéro discret. */
+export function drawPageSheetWorld(
+  ctx: CanvasRenderingContext2D,
+  rect: Bounds,
+  bg: InkBackground,
+  pxScale: number,
+  paper: InkPaperColor,
+  pageIndex: number,
+  totalPages: number,
+  deskIsDark: boolean
+) {
+  const w = rect.maxX - rect.minX;
+  const h = rect.maxY - rect.minY;
+  const p = PAPER_COLORS[paper] || PAPER_COLORS.dark;
+
+  ctx.save();
+  // Ombre portée douce sous la feuille
+  ctx.shadowColor = deskIsDark ? 'rgba(0,0,0,0.48)' : 'rgba(17,24,39,0.16)';
+  ctx.shadowBlur = Math.max(8, 22 / Math.max(0.4, pxScale));
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = Math.max(2, 6 / Math.max(0.4, pxScale));
+  ctx.fillStyle = p.bg;
+  ctx.fillRect(rect.minX, rect.minY, w, h);
+  ctx.restore();
+
+  // Trame papier strictement clippée dans les bords de la feuille
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.minX, rect.minY, w, h);
+  ctx.clip();
+  drawBackgroundWorld(ctx, bg, rect, pxScale, paper);
+  ctx.restore();
+
+  // Bordure fine
+  ctx.save();
+  ctx.strokeStyle = isLightPaper(paper) ? 'rgba(17,24,39,0.14)' : 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = Math.max(0.75, 1 / pxScale);
+  ctx.strokeRect(rect.minX, rect.minY, w, h);
+
+  // Numéro de page discret au-dessus à droite
+  if (totalPages > 1) {
+    const fontSize = Math.max(11, Math.min(18, 12 / pxScale));
+    ctx.font = `500 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillStyle = deskIsDark ? 'rgba(161,161,170,0.75)' : 'rgba(82,82,91,0.75)';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`${pageIndex + 1} / ${totalPages}`, rect.maxX, rect.minY - 6 / pxScale);
+  }
+  ctx.restore();
+}
+
 // -------------------------------------------------------------------
 // Export PNG / SVG
 // -------------------------------------------------------------------
@@ -497,6 +589,135 @@ export function renderInkToBlob(doc: InkDocument): Promise<Blob | null> {
   drawBackgroundWorld(ctx, doc.background, b, 1, doc.paperColor || 'dark');
   for (const s of doc.strokes) drawStroke(ctx, s);
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+}
+
+export function renderInkPageToBlob(doc: InkDocument, pageIndex: number): Promise<Blob | null> {
+  const size = doc.pageSize || 'a4';
+  const orientation = doc.pageOrientation || 'portrait';
+  const rect = getPageRect(pageIndex, size, orientation);
+  const w = rect.maxX - rect.minX;
+  const h = rect.maxY - rect.minY;
+  const scale = Math.min(2, 4096 / Math.max(w, h));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.ceil(w * scale));
+  canvas.height = Math.max(1, Math.ceil(h * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return Promise.resolve(null);
+  ctx.scale(scale, scale);
+  ctx.translate(-rect.minX, -rect.minY);
+  drawBackgroundWorld(ctx, doc.background, rect, 1, doc.paperColor || 'dark');
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.minX, rect.minY, w, h);
+  ctx.clip();
+  for (const s of doc.strokes) {
+    if (boundsIntersect(strokeBounds(s), rect)) drawStroke(ctx, s);
+  }
+  ctx.restore();
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+}
+
+export function renderInkAllPagesToBlob(doc: InkDocument): Promise<Blob | null> {
+  const size = doc.pageSize || 'a4';
+  const orientation = doc.pageOrientation || 'portrait';
+  const count = Math.max(1, doc.pageCount || 1);
+  const { w, h } = getPageDimensions(size, orientation);
+  const gap = 24;
+  const totalH = count * h + (count - 1) * gap;
+  const scale = Math.min(2, 4096 / Math.max(w, totalH));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.ceil(w * scale));
+  canvas.height = Math.max(1, Math.ceil(totalH * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return Promise.resolve(null);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = isLightPaper(doc.paperColor || 'dark') ? '#e5e7eb' : '#090a0e';
+  ctx.fillRect(0, 0, w, totalH);
+  for (let i = 0; i < count; i++) {
+    const srcRect = getPageRect(i, size, orientation);
+    const dstY = i * (h + gap);
+    ctx.save();
+    ctx.translate(0, dstY - srcRect.minY);
+    ctx.beginPath();
+    ctx.rect(srcRect.minX, srcRect.minY, w, h);
+    ctx.clip();
+    drawBackgroundWorld(ctx, doc.background, srcRect, 1, doc.paperColor || 'dark');
+    for (const s of doc.strokes) {
+      if (boundsIntersect(strokeBounds(s), srcRect)) drawStroke(ctx, s);
+    }
+    ctx.restore();
+  }
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+}
+
+function strokesToSvgMarkup(strokes: InkStroke[]): string {
+  const out: string[] = [];
+  for (const s of strokes) {
+    const n = s.points.length / 3;
+    if (n < 1) continue;
+    const color = safeColor(s.color);
+    if (s.tool === 'fountain') {
+      const g = fountainGeometry(s);
+      if (n > 1) {
+        const sp = new SvgPath();
+        tracePolygon(sp, g);
+        out.push(`<path d="${sp.d}" fill="${color}"/>`);
+      }
+      for (const [cx, cy, r] of g.caps) {
+        out.push(`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(Math.max(0.1, r))}" fill="${color}"/>`);
+      }
+    } else {
+      const op = s.tool === 'highlighter' ? ` opacity="${HIGHLIGHT_ALPHA}"` : '';
+      if (n === 1) {
+        out.push(`<circle cx="${f2(s.points[0])}" cy="${f2(s.points[1])}" r="${f2(s.width / 2)}" fill="${color}"${op}/>`);
+      } else {
+        const sp = new SvgPath();
+        traceSmooth(sp, toXY(s.points), true);
+        out.push(
+          `<path d="${sp.d}" fill="none" stroke="${color}" stroke-width="${f2(s.width)}" stroke-linecap="round" stroke-linejoin="round"${op}/>`
+        );
+      }
+    }
+  }
+  return out.join('');
+}
+
+export function inkPageToSvg(doc: InkDocument, pageIndex: number): string {
+  const size = doc.pageSize || 'a4';
+  const orientation = doc.pageOrientation || 'portrait';
+  const rect = getPageRect(pageIndex, size, orientation);
+  const w = rect.maxX - rect.minX;
+  const h = rect.maxY - rect.minY;
+  const paper = doc.paperColor || 'dark';
+  const p = PAPER_COLORS[paper] || PAPER_COLORS.dark;
+  const clipId = `page-clip-${pageIndex}`;
+  const visibleStrokes = doc.strokes.filter((s) => boundsIntersect(strokeBounds(s), rect));
+  const parts: string[] = [];
+  parts.push(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f2(rect.minX)} ${f2(rect.minY)} ${f2(w)} ${f2(h)}" width="${Math.round(w)}" height="${Math.round(h)}">`
+  );
+  parts.push(
+    `<defs>` +
+      `<clipPath id="${clipId}"><rect x="${f2(rect.minX)}" y="${f2(rect.minY)}" width="${f2(w)}" height="${f2(h)}"/></clipPath>` +
+      `<pattern id="lined" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><rect width="${GRID}" height="1" fill="${p.line}"/></pattern>` +
+      `<pattern id="grid" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><rect width="${GRID}" height="1" fill="${p.line}"/><rect width="1" height="${GRID}" fill="${p.line}"/></pattern>` +
+      `<pattern id="dots" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><rect x="0.3" y="0.3" width="2.4" height="2.4" fill="${p.dot}"/></pattern>` +
+      `</defs>`
+  );
+  parts.push(`<rect x="${f2(rect.minX)}" y="${f2(rect.minY)}" width="${f2(w)}" height="${f2(h)}" fill="${p.bg}"/>`);
+  if (doc.background !== 'dark') {
+    parts.push(
+      `<rect x="${f2(rect.minX)}" y="${f2(rect.minY)}" width="${f2(w)}" height="${f2(h)}" fill="url(#${doc.background})"/>`
+    );
+  }
+  parts.push(`<g clip-path="url(#${clipId})">${strokesToSvgMarkup(visibleStrokes)}</g>`);
+  parts.push('</svg>');
+  return parts.join('');
+}
+
+export function inkAllPagesToSvgList(doc: InkDocument): string[] {
+  const count = Math.max(1, doc.pageCount || 1);
+  return Array.from({ length: count }, (_, i) => inkPageToSvg(doc, i));
 }
 
 class SvgPath implements PathLike {

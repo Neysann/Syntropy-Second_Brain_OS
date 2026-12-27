@@ -30,12 +30,24 @@ import {
   Save,
   SlidersHorizontal,
   Plus,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  Infinity as InfinityIcon,
+  FilePlus2,
+  ScrollText,
+  Square,
+  X,
 } from 'lucide-react';
 import type {
   InkBackground,
   InkDocument,
   InkEraserMode,
   InkEraserWidthsMap,
+  InkLayout,
+  InkPageOrientation,
+  InkPageSize,
+  InkPageViewMode,
   InkPaperColor,
   InkPenTool,
   InkTool,
@@ -52,9 +64,11 @@ import {
   PAPER_COLORS,
   TOOL_WIDTH_RANGE,
   getDefaultPenColor,
+  getPageDimensions,
   isLightPaper,
 } from '@/lib/ink/ink';
 import { useSettings } from '@/context/SettingsContext';
+import { useTheme } from '@/context/ThemeContext';
 
 export interface StylusCanvasProps {
   initialDocument: InkDocument;
@@ -112,6 +126,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   height,
 }) => {
   const { settings, updateSetting } = useSettings();
+  const { theme } = useTheme();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -142,6 +157,9 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   const [openPopover, setOpenPopover] = useState<PopoverId>(null);
   const [popoverCoords, setPopoverCoords] = useState<{ top: number; left: number }>({ top: 56, left: 12 });
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [thumbsOpen, setThumbsOpen] = useState<boolean>(false);
+  const [confirmDeletePage, setConfirmDeletePage] = useState<number | null>(null);
+  const [thumbRevision, setThumbRevision] = useState<number>(0);
 
   const [uiState, setUiState] = useState<InkUiState>({
     canUndo: false,
@@ -152,6 +170,13 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     selectionBounds: null,
     hasStrokes: initialDocument.strokes.length > 0,
     view: { x: 0, y: 0, scale: 1 },
+    layout: initialDocument.layout === 'pages' ? 'pages' : 'infinite',
+    pageSize: initialDocument.pageSize || 'a4',
+    pageOrientation: initialDocument.pageOrientation || 'portrait',
+    pageViewMode: initialDocument.pageViewMode || 'vertical',
+    pageCount: Math.max(1, initialDocument.pageCount || 1),
+    activePage: 0,
+    activePageHasStrokes: false,
   });
 
   // Préréglages d'épaisseur synchronisés avec AppSettings (Firestore)
@@ -231,7 +256,10 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
         shapeAssist,
         fingerDraws,
       },
-      onChange: (nextDoc) => onChangeRef.current(nextDoc),
+      onChange: (nextDoc) => {
+        onChangeRef.current(nextDoc);
+        setThumbRevision((r) => r + 1);
+      },
       onUiChange: (nextUi) => setUiState(nextUi),
       onToolShortcut: (shortcutTool) => handleSelectToolRef.current(shortcutTool),
       onToggleShapeAssist: () => setShapeAssist((v) => !v),
@@ -273,6 +301,11 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       fingerDraws,
     });
   }, [tool, eraserMode, color, widthPreset, customWidth, penWidths, eraserWidths, shapeAssist, fingerDraws]);
+
+  // Synchronisation du thème (rafraîchit le fond bureau autour des pages)
+  useEffect(() => {
+    engineRef.current?.invalidateCache();
+  }, [theme]);
 
   // Fermeture popovers au clic extérieur / Escape / resize
   useEffect(() => {
@@ -402,36 +435,62 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // Exports
-  const handleExportPng = async () => {
-    if (!engineRef.current) return;
-    const blob = await engineRef.current.exportPng();
-    if (!blob) return;
+  // Exports (adaptés au mode Pages et au mode Tableau infini)
+  const triggerBlobDownload = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${exportName}.png`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportPng = async () => {
+    if (!engineRef.current) return;
+    const isPages = uiState.layout === 'pages';
+    const blob = isPages
+      ? await engineRef.current.exportPagePng(uiState.activePage)
+      : await engineRef.current.exportPng();
+    if (!blob) return;
+    const suffix = isPages && uiState.pageCount > 1 ? `-p${uiState.activePage + 1}` : '';
+    triggerBlobDownload(blob, `${exportName}${suffix}.png`);
+    setOpenPopover(null);
+  };
+
+  const handleExportAllPagesPng = async () => {
+    if (!engineRef.current) return;
+    const blob = await engineRef.current.exportAllPagesPng();
+    if (!blob) return;
+    triggerBlobDownload(blob, `${exportName}-complet.png`);
     setOpenPopover(null);
   };
 
   const handleExportSvg = () => {
     if (!engineRef.current) return;
-    const svgStr = engineRef.current.exportSvg();
+    const isPages = uiState.layout === 'pages';
+    const svgStr = isPages
+      ? engineRef.current.exportPageSvg(uiState.activePage)
+      : engineRef.current.exportSvg();
+    const suffix = isPages && uiState.pageCount > 1 ? `-p${uiState.activePage + 1}` : '';
     const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${exportName}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
+    triggerBlobDownload(blob, `${exportName}${suffix}.svg`);
     setOpenPopover(null);
   };
 
   const handlePrintPdf = () => {
     if (!engineRef.current) return;
-    const svgStr = engineRef.current.exportSvg();
+    const isPages = uiState.layout === 'pages';
+    const svgs = isPages
+      ? engineRef.current.exportAllPagesSvgs()
+      : [engineRef.current.exportSvg()];
+    const dims = getPageDimensions(uiState.pageSize, uiState.pageOrientation);
+    const pageCss = isPages
+      ? `@page{size:${dims.w}px ${dims.h}px;margin:0}body{margin:0}.sheet{width:${dims.w}px;height:${dims.h}px;page-break-after:always;break-after:page;overflow:hidden}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet svg{display:block;width:100%;height:100%}`
+      : `@page{margin:12mm}body{margin:0;display:flex;justify-content:center;align-items:flex-start}svg{max-width:100%;height:auto}`;
+    const bodyHtml = isPages
+      ? svgs.map((s) => `<div class="sheet">${s}</div>`).join('')
+      : svgs[0];
+
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
     iframe.style.right = '0';
@@ -444,20 +503,32 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     const doc = win?.document;
     if (doc && win) {
       doc.open();
-      doc.write(
-        `<!doctype html><html><head><title>${exportName}</title>` +
-          `<style>@page{margin:12mm}body{margin:0;display:flex;justify-content:center;align-items:flex-start}svg{max-width:100%;height:auto}</style>` +
-          `</head><body>${svgStr}</body></html>`
-      );
+      doc.write(`<!doctype html><html><head><title>${exportName}</title><style>${pageCss}</style></head><body>${bodyHtml}</body></html>`);
       doc.close();
       win.focus();
       win.print();
     }
     setTimeout(() => {
-      document.body.removeChild(iframe);
-    }, 1000);
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    }, 1500);
     setOpenPopover(null);
   };
+
+  // Miniatures vectorielles (data URL SVG sûre, calculées hors render dans un effet)
+  const [thumbnails, setThumbnails] = useState<{ index: number; src: string }[]>([]);
+  useEffect(() => {
+    if (!thumbsOpen || uiState.layout !== 'pages') return;
+    const engine = engineRef.current;
+    if (!engine) return;
+    const list = Array.from({ length: uiState.pageCount }, (_, i) => {
+      const svg = engine.getPageThumbnailSvg(i) || '';
+      return {
+        index: i,
+        src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+      };
+    });
+    setThumbnails(list);
+  }, [thumbsOpen, uiState.layout, uiState.pageCount, uiState.pageSize, uiState.pageOrientation, background, paperColor, thumbRevision]);
 
   const handleClearCanvas = () => {
     if (!confirmClear) {
@@ -805,9 +876,104 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       {openPopover === 'paper' && (
         <div
           ref={popoverRef}
-          style={{ top: popoverCoords.top, left: popoverCoords.left, width: 268 }}
+          style={{ top: popoverCoords.top, left: popoverCoords.left, width: 278 }}
           className="fixed z-[150] p-3.5 rounded-[var(--radius-md)] bg-surface border border-line-strong shadow-[var(--shadow-modal)] space-y-3.5 anim-modal-in"
         >
+          {/* Disposition : Pages (Goodnotes) vs Tableau infini */}
+          <div className="space-y-1.5">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Disposition</div>
+            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
+              {([
+                { id: 'pages' as InkLayout, label: 'Pages', icon: <Layers className="w-3.5 h-3.5" /> },
+                { id: 'infinite' as InkLayout, label: 'Infini', icon: <InfinityIcon className="w-3.5 h-3.5" /> },
+              ]).map((opt) => {
+                const active = uiState.layout === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => engineRef.current?.setLayout(opt.id)}
+                    className={`flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
+                      active ? 'bg-accent text-accent-fg' : 'text-fg-secondary hover:text-fg'
+                    }`}
+                  >
+                    {opt.icon}
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {uiState.layout === 'pages' && (
+            <div className="space-y-2.5 pb-2.5 border-b border-line">
+              <div className="space-y-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Format de page</div>
+                <div className="grid grid-cols-3 gap-1 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
+                  {([
+                    { id: 'a4' as InkPageSize, label: 'A4' },
+                    { id: 'a5' as InkPageSize, label: 'A5' },
+                    { id: 'letter' as InkPageSize, label: 'Letter' },
+                  ]).map((sz) => (
+                    <button
+                      key={sz.id}
+                      type="button"
+                      onClick={() => engineRef.current?.setPageConfig(sz.id, uiState.pageOrientation)}
+                      className={`py-1 text-[11px] font-medium rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
+                        uiState.pageSize === sz.id ? 'bg-accent text-accent-fg' : 'text-fg-secondary hover:text-fg'
+                      }`}
+                    >
+                      {sz.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Orientation</div>
+                  <div className="grid grid-cols-2 gap-0.5 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
+                    {([
+                      { id: 'portrait' as InkPageOrientation, label: 'Port.' },
+                      { id: 'landscape' as InkPageOrientation, label: 'Pays.' },
+                    ]).map((or) => (
+                      <button
+                        key={or.id}
+                        type="button"
+                        onClick={() => engineRef.current?.setPageConfig(uiState.pageSize, or.id)}
+                        className={`py-1 text-[10px] font-medium rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
+                          uiState.pageOrientation === or.id ? 'bg-accent text-accent-fg' : 'text-fg-secondary hover:text-fg'
+                        }`}
+                      >
+                        {or.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Navigation</div>
+                  <div className="grid grid-cols-2 gap-0.5 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
+                    {([
+                      { id: 'vertical' as InkPageViewMode, label: 'Défil.' },
+                      { id: 'single' as InkPageViewMode, label: '1 page' },
+                    ]).map((vm) => (
+                      <button
+                        key={vm.id}
+                        type="button"
+                        onClick={() => engineRef.current?.setPageViewMode(vm.id)}
+                        className={`py-1 text-[10px] font-medium rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
+                          uiState.pageViewMode === vm.id ? 'bg-accent text-accent-fg' : 'text-fg-secondary hover:text-fg'
+                        }`}
+                      >
+                        {vm.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Couleur de feuille */}
           <div className="space-y-2">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Couleur de feuille</div>
@@ -910,7 +1076,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       {openPopover === 'actions' && (
         <div
           ref={popoverRef}
-          style={{ top: popoverCoords.top, left: popoverCoords.left, width: 216 }}
+          style={{ top: popoverCoords.top, left: popoverCoords.left, width: 236 }}
           className="fixed z-[150] p-1.5 rounded-[var(--radius-md)] bg-surface border border-line-strong shadow-[var(--shadow-modal)] space-y-0.5 anim-modal-in"
         >
           <button
@@ -919,15 +1085,33 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
             className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium text-fg hover:bg-elevated transition-colors cursor-pointer"
           >
             <ImageIcon className="w-3.5 h-3.5 text-accent-text" />
-            <span>Exporter en PNG</span>
+            <span>
+              {uiState.layout === 'pages' && uiState.pageCount > 1
+                ? `PNG (page ${uiState.activePage + 1})`
+                : 'Exporter en PNG'}
+            </span>
           </button>
+          {uiState.layout === 'pages' && uiState.pageCount > 1 && (
+            <button
+              type="button"
+              onClick={handleExportAllPagesPng}
+              className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium text-fg hover:bg-elevated transition-colors cursor-pointer"
+            >
+              <ImageIcon className="w-3.5 h-3.5 text-fg-secondary" />
+              <span>PNG (toutes les pages)</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleExportSvg}
             className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium text-fg hover:bg-elevated transition-colors cursor-pointer"
           >
             <FileCode className="w-3.5 h-3.5 text-accent-text" />
-            <span>Exporter en SVG</span>
+            <span>
+              {uiState.layout === 'pages' && uiState.pageCount > 1
+                ? `SVG (page ${uiState.activePage + 1})`
+                : 'Exporter en SVG'}
+            </span>
           </button>
           <button
             type="button"
@@ -935,7 +1119,11 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
             className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium text-fg hover:bg-elevated transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-fg-secondary" />
-            <span>Imprimer / PDF</span>
+            <span>
+              {uiState.layout === 'pages' && uiState.pageCount > 1
+                ? `Imprimer / PDF (${uiState.pageCount} pages)`
+                : 'Imprimer / PDF'}
+            </span>
           </button>
 
           <div className="my-1 border-t border-line" />
@@ -1031,6 +1219,193 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
               className="anim-press flex items-center justify-center w-7 h-7 rounded-[var(--radius-sm)] text-danger hover:bg-danger/10 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Tiroir de miniatures (mode Pages) */}
+        {thumbsOpen && uiState.layout === 'pages' && (
+          <aside className="absolute left-0 top-0 bottom-0 w-44 z-30 bg-surface border-r border-line shadow-[var(--shadow-md)] flex flex-col anim-rail-in">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-line">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">
+                Pages ({uiState.pageCount})
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setThumbsOpen(false);
+                  setConfirmDeletePage(null);
+                }}
+                aria-label="Fermer les miniatures"
+                className="p-1 rounded-[var(--radius-sm)] text-fg-muted hover:text-fg hover:bg-elevated cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5 scrollbar-thin">
+              {thumbnails.map((th) => {
+                const isActive = th.index === uiState.activePage;
+                const confirming = confirmDeletePage === th.index;
+                return (
+                  <div key={th.index} className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        engineRef.current?.goToPage(th.index);
+                        setConfirmDeletePage(null);
+                      }}
+                      className={`group relative w-full rounded-[var(--radius-sm)] overflow-hidden border transition-all cursor-pointer ${
+                        isActive
+                          ? 'border-accent ring-1 ring-accent'
+                          : 'border-line hover:border-line-strong'
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={th.src}
+                        alt={`Page ${th.index + 1}`}
+                        className="block w-full h-auto"
+                        draggable={false}
+                      />
+                      <span
+                        className={`absolute bottom-1 right-1 px-1.5 py-0.5 rounded-[3px] font-mono text-[10px] font-semibold ${
+                          isActive
+                            ? 'bg-accent text-accent-fg'
+                            : 'bg-black/55 text-white'
+                        }`}
+                      >
+                        {th.index + 1}
+                      </span>
+                    </button>
+                    <div className="flex items-center justify-end gap-1">
+                      {confirming ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              engineRef.current?.deletePage(th.index);
+                              setConfirmDeletePage(null);
+                            }}
+                            className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-danger text-white text-[10px] font-semibold cursor-pointer"
+                          >
+                            Suppr.
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeletePage(null)}
+                            className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-elevated text-fg text-[10px] cursor-pointer"
+                          >
+                            Non
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => engineRef.current?.duplicatePage(th.index)}
+                            title="Dupliquer la page"
+                            className="p-1 rounded-[var(--radius-sm)] text-fg-muted hover:text-fg hover:bg-elevated cursor-pointer"
+                          >
+                            <Copy className="w-3 h-3" />
+                          </button>
+                          {uiState.pageCount > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeletePage(th.index)}
+                              title="Supprimer la page"
+                              className="p-1 rounded-[var(--radius-sm)] text-fg-muted hover:text-danger hover:bg-danger/10 cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="p-2 border-t border-line">
+              <button
+                type="button"
+                onClick={() => engineRef.current?.addPage(uiState.activePage)}
+                className="anim-press w-full flex items-center justify-center gap-1.5 h-8 rounded-[var(--radius-sm)] bg-accent hover:bg-accent-hover text-accent-fg text-xs font-semibold cursor-pointer"
+              >
+                <FilePlus2 className="w-3.5 h-3.5" />
+                <span>Nouvelle page</span>
+              </button>
+            </div>
+          </aside>
+        )}
+
+        {/* Pilule compacte de navigation Pages (bas-centre, visible uniquement en mode Pages) */}
+        {uiState.layout === 'pages' && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-0.5 px-1 h-8 rounded-[var(--radius-md)] bg-surface/95 border border-line shadow-[var(--shadow-sm)]">
+            <button
+              type="button"
+              disabled={uiState.activePage <= 0}
+              onClick={() => engineRef.current?.prevPage()}
+              title="Page précédente (PageUp)"
+              aria-label="Page précédente"
+              className="flex items-center justify-center w-6 h-6 rounded-[var(--radius-sm)] text-fg-secondary hover:text-fg hover:bg-elevated disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setThumbsOpen((v) => !v);
+                setConfirmDeletePage(null);
+              }}
+              title="Afficher les miniatures des pages"
+              className={`px-2 h-6 rounded-[var(--radius-sm)] font-mono text-[11px] font-medium tabular-nums cursor-pointer ${
+                thumbsOpen
+                  ? 'bg-accent-soft text-accent-text'
+                  : 'text-fg hover:bg-elevated'
+              }`}
+            >
+              {uiState.activePage + 1} / {uiState.pageCount}
+            </button>
+            <button
+              type="button"
+              disabled={uiState.activePage >= uiState.pageCount - 1}
+              onClick={() => engineRef.current?.nextPage()}
+              title="Page suivante (PageDown)"
+              aria-label="Page suivante"
+              className="flex items-center justify-center w-6 h-6 rounded-[var(--radius-sm)] text-fg-secondary hover:text-fg hover:bg-elevated disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+            <div className="h-4 w-px bg-line mx-0.5" />
+            <button
+              type="button"
+              onClick={() => engineRef.current?.addPage()}
+              title="Ajouter une page"
+              aria-label="Ajouter une page"
+              className="flex items-center justify-center w-6 h-6 rounded-[var(--radius-sm)] text-accent-text hover:bg-accent-soft cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                engineRef.current?.setPageViewMode(
+                  uiState.pageViewMode === 'vertical' ? 'single' : 'vertical'
+                )
+              }
+              title={
+                uiState.pageViewMode === 'vertical'
+                  ? 'Passer en vue 1 page à la fois'
+                  : 'Passer en défilement vertical'
+              }
+              aria-label="Basculer le mode d'affichage des pages"
+              className="flex items-center justify-center w-6 h-6 rounded-[var(--radius-sm)] text-fg-secondary hover:text-fg hover:bg-elevated cursor-pointer"
+            >
+              {uiState.pageViewMode === 'vertical' ? (
+                <ScrollText className="w-3.5 h-3.5" />
+              ) : (
+                <Square className="w-3.5 h-3.5" />
+              )}
             </button>
           </div>
         )}

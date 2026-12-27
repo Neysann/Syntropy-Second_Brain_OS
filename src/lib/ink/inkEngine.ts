@@ -8,6 +8,10 @@ import type {
   InkDocument,
   InkEraserMode,
   InkEraserWidthsMap,
+  InkLayout,
+  InkPageOrientation,
+  InkPageSize,
+  InkPageViewMode,
   InkPaperColor,
   InkPenTool,
   InkStroke,
@@ -19,13 +23,23 @@ import {
   Bounds,
   DEFAULT_ERASER_WIDTHS,
   DEFAULT_PEN_WIDTHS,
+  PAGE_GAP,
   boundsIntersect,
   drawBackgroundWorld,
+  drawPageSheetWorld,
   drawStroke,
+  getPageDimensions,
+  getPageRect,
+  getPageStride,
+  getStrokePageIndex,
+  inkAllPagesToSvgList,
+  inkPageToSvg,
   inkToSvg,
   isLightPaper,
   pointInPolygon,
   recognizeShape,
+  renderInkAllPagesToBlob,
+  renderInkPageToBlob,
   renderInkToBlob,
   simplifyStroke,
   splitStrokeByCircle,
@@ -57,6 +71,19 @@ export interface InkUiState {
   selectionBounds: { x: number; y: number; w: number; h: number } | null;
   hasStrokes: boolean;
   view: { x: number; y: number; scale: number };
+  // Mode Pages
+  layout: InkLayout;
+  pageSize: InkPageSize;
+  pageOrientation: InkPageOrientation;
+  pageViewMode: InkPageViewMode;
+  pageCount: number;
+  activePage: number;
+  activePageHasStrokes: boolean;
+}
+
+interface HistoryEntry {
+  strokes: InkStroke[];
+  pageCount: number;
 }
 
 interface InkEngineOptions {
@@ -102,6 +129,12 @@ function transformStroke(s: InkStroke, t: Transform): InkStroke {
   return { ...s, points: pts, width: Math.max(0.5, Math.min(200, s.width * t.k)) };
 }
 
+function shiftStrokeY(s: InkStroke, dy: number): InkStroke {
+  const pts = s.points.slice();
+  for (let i = 1; i < pts.length; i += 3) pts[i] += dy;
+  return { ...s, points: pts };
+}
+
 function transformBounds(b: Bounds, t: Transform): Bounds {
   const x0 = t.ox + (b.minX - t.ox) * t.k + t.dx;
   const x1 = t.ox + (b.maxX - t.ox) * t.k + t.dx;
@@ -122,9 +155,15 @@ export class InkEngine {
   private strokes: InkStroke[];
   private background: InkBackground;
   private paperColor: InkPaperColor = 'dark';
+  private layout: InkLayout = 'infinite';
+  private pageSize: InkPageSize = 'a4';
+  private pageOrientation: InkPageOrientation = 'portrait';
+  private pageViewMode: InkPageViewMode = 'vertical';
+  private pageCount = 1;
+  private activePage = 0;
   private view = { x: 0, y: 0, scale: 1 };
-  private undoStack: InkStroke[][] = [];
-  private redoStack: InkStroke[][] = [];
+  private undoStack: HistoryEntry[] = [];
+  private redoStack: HistoryEntry[] = [];
   private settings: InkSettings;
   private onChange: (doc: InkDocument) => void;
   private onUiChange: (ui: InkUiState) => void;
@@ -171,12 +210,18 @@ export class InkEngine {
     this.strokes = opts.doc.strokes;
     this.background = opts.doc.background;
     this.paperColor = opts.doc.paperColor || 'dark';
+    this.layout = opts.doc.layout === 'pages' ? 'pages' : 'infinite';
+    this.pageSize = opts.doc.pageSize || 'a4';
+    this.pageOrientation = opts.doc.pageOrientation || 'portrait';
+    this.pageViewMode = opts.doc.pageViewMode || 'vertical';
+    this.pageCount = Math.max(1, Math.round(opts.doc.pageCount || 1));
+    this.activePage = 0;
     this.settings = opts.settings;
     this.onChange = opts.onChange;
     this.onUiChange = opts.onUiChange;
     this.onToolShortcut = opts.onToolShortcut;
     this.onToggleShapeAssist = opts.onToggleShapeAssist;
-    this.needsFit = this.strokes.length > 0;
+    this.needsFit = this.layout === 'pages' || this.strokes.length > 0;
 
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', this.onPointerDown);
@@ -235,11 +280,17 @@ export class InkEngine {
     this.strokes = doc.strokes;
     this.background = doc.background;
     this.paperColor = doc.paperColor || 'dark';
+    this.layout = doc.layout === 'pages' ? 'pages' : 'infinite';
+    this.pageSize = doc.pageSize || 'a4';
+    this.pageOrientation = doc.pageOrientation || 'portrait';
+    this.pageViewMode = doc.pageViewMode || 'vertical';
+    this.pageCount = Math.max(1, Math.round(doc.pageCount || 1));
+    this.activePage = 0;
     this.undoStack = [];
     this.redoStack = [];
     this.clearSelection(false);
     this.cacheDirty = true;
-    this.needsFit = doc.strokes.length > 0;
+    this.needsFit = this.layout === 'pages' || doc.strokes.length > 0;
     if (this.cssW > 0) this.applyPendingFit();
     this.emitUi();
     this.requestRender();
@@ -251,6 +302,15 @@ export class InkEngine {
       background: this.background,
       paperColor: this.paperColor,
       strokes: this.strokes,
+      layout: this.layout,
+      ...(this.layout === 'pages'
+        ? {
+            pageSize: this.pageSize,
+            pageOrientation: this.pageOrientation,
+            pageCount: this.pageCount,
+            pageViewMode: this.pageViewMode,
+          }
+        : {}),
     };
   }
 
@@ -275,17 +335,163 @@ export class InkEngine {
   undo() {
     const prev = this.undoStack.pop();
     if (!prev) return;
-    this.redoStack.push(this.strokes);
-    this.strokes = prev;
+    this.redoStack.push({ strokes: this.strokes, pageCount: this.pageCount });
+    this.strokes = prev.strokes;
+    this.pageCount = Math.max(1, prev.pageCount);
+    this.activePage = Math.min(this.activePage, this.pageCount - 1);
     this.afterHistoryChange();
   }
 
   redo() {
     const next = this.redoStack.pop();
     if (!next) return;
-    this.undoStack.push(this.strokes);
-    this.strokes = next;
+    this.undoStack.push({ strokes: this.strokes, pageCount: this.pageCount });
+    this.strokes = next.strokes;
+    this.pageCount = Math.max(1, next.pageCount);
+    this.activePage = Math.min(this.activePage, this.pageCount - 1);
     this.afterHistoryChange();
+  }
+
+  // ------------------------------------------------------------------
+  // Mode Pages (Goodnotes)
+  // ------------------------------------------------------------------
+  setLayout(layout: InkLayout) {
+    if (this.layout === layout) return;
+    this.layout = layout;
+    if (layout === 'pages') {
+      // Si des tracés existent déjà, calculer un nombre minimal de pages pour les couvrir
+      if (this.strokes.length > 0) {
+        let maxY = 0;
+        for (const s of this.strokes) {
+          const b = this.boundsOf(s);
+          if (b.maxY > maxY) maxY = b.maxY;
+        }
+        const stride = getPageStride(this.pageSize, this.pageOrientation);
+        this.pageCount = Math.max(1, Math.min(200, Math.ceil(Math.max(1, maxY) / stride)));
+      } else {
+        this.pageCount = Math.max(1, this.pageCount);
+      }
+      this.activePage = 0;
+      this.fitPage(0, 'top');
+    } else {
+      this.cacheDirty = true;
+      this.emitUi();
+      this.requestRender();
+    }
+    this.onChange(this.getDocument());
+  }
+
+  setPageConfig(size: InkPageSize, orientation: InkPageOrientation) {
+    if (this.pageSize === size && this.pageOrientation === orientation) return;
+    this.pageSize = size;
+    this.pageOrientation = orientation;
+    if (this.layout === 'pages') {
+      this.fitPage(this.activePage, this.pageViewMode === 'single' ? 'center' : 'top');
+    }
+    this.onChange(this.getDocument());
+  }
+
+  setPageViewMode(mode: InkPageViewMode) {
+    if (this.pageViewMode === mode) return;
+    this.pageViewMode = mode;
+    this.clearSelection(false);
+    if (this.layout === 'pages') {
+      this.fitPage(this.activePage, mode === 'single' ? 'center' : 'top');
+    }
+    this.onChange(this.getDocument());
+  }
+
+  goToPage(index: number) {
+    if (this.layout !== 'pages') return;
+    const clamped = Math.max(0, Math.min(this.pageCount - 1, index));
+    this.activePage = clamped;
+    this.clearSelection(false);
+    this.fitPage(clamped, this.pageViewMode === 'single' ? 'center' : 'top');
+  }
+
+  nextPage() {
+    if (this.activePage < this.pageCount - 1) this.goToPage(this.activePage + 1);
+  }
+
+  prevPage() {
+    if (this.activePage > 0) this.goToPage(this.activePage - 1);
+  }
+
+  addPage(afterIndex?: number) {
+    if (this.layout !== 'pages') return;
+    const insertAt =
+      typeof afterIndex === 'number'
+        ? Math.max(0, Math.min(this.pageCount, afterIndex + 1))
+        : this.pageCount;
+    const stride = getPageStride(this.pageSize, this.pageOrientation);
+    let nextStrokes = this.strokes;
+    if (insertAt < this.pageCount) {
+      nextStrokes = this.strokes.map((s) => {
+        const pi = getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount);
+        return pi >= insertAt ? shiftStrokeY(s, stride) : s;
+      });
+    }
+    this.commit(nextStrokes, undefined, this.pageCount + 1);
+    this.activePage = insertAt;
+    this.fitPage(insertAt, this.pageViewMode === 'single' ? 'center' : 'top');
+  }
+
+  duplicatePage(index: number) {
+    if (this.layout !== 'pages' || index < 0 || index >= this.pageCount) return;
+    const stride = getPageStride(this.pageSize, this.pageOrientation);
+    const shifted: InkStroke[] = [];
+    const clones: InkStroke[] = [];
+    for (const s of this.strokes) {
+      const pi = getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount);
+      if (pi === index) {
+        shifted.push(s);
+        clones.push({ ...shiftStrokeY(s, stride), id: uid() });
+      } else if (pi > index) {
+        shifted.push(shiftStrokeY(s, stride));
+      } else {
+        shifted.push(s);
+      }
+    }
+    this.commit([...shifted, ...clones], undefined, this.pageCount + 1);
+    this.activePage = index + 1;
+    this.fitPage(this.activePage, this.pageViewMode === 'single' ? 'center' : 'top');
+  }
+
+  deletePage(index: number) {
+    if (this.layout !== 'pages' || this.pageCount <= 1 || index < 0 || index >= this.pageCount) return;
+    const stride = getPageStride(this.pageSize, this.pageOrientation);
+    const nextStrokes: InkStroke[] = [];
+    for (const s of this.strokes) {
+      const pi = getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount);
+      if (pi === index) continue;
+      if (pi > index) nextStrokes.push(shiftStrokeY(s, -stride));
+      else nextStrokes.push(s);
+    }
+    this.clearSelection(false);
+    const nextCount = this.pageCount - 1;
+    this.commit(nextStrokes, undefined, nextCount);
+    this.activePage = Math.min(index, nextCount - 1);
+    this.fitPage(this.activePage, this.pageViewMode === 'single' ? 'center' : 'top');
+  }
+
+  getPageThumbnailSvg(index: number): string {
+    return inkPageToSvg(this.getDocument(), index);
+  }
+
+  async exportPagePng(index = this.activePage): Promise<Blob | null> {
+    return renderInkPageToBlob(this.getDocument(), index);
+  }
+
+  async exportAllPagesPng(): Promise<Blob | null> {
+    return renderInkAllPagesToBlob(this.getDocument());
+  }
+
+  exportPageSvg(index = this.activePage): string {
+    return inkPageToSvg(this.getDocument(), index);
+  }
+
+  exportAllPagesSvgs(): string[] {
+    return inkAllPagesToSvgList(this.getDocument());
   }
 
   clearCanvas() {
@@ -363,6 +569,11 @@ export class InkEngine {
     this.canvas.focus({ preventScroll: true });
   }
 
+  invalidateCache() {
+    this.cacheDirty = true;
+    this.requestRender();
+  }
+
   getView() {
     return { ...this.view };
   }
@@ -409,11 +620,12 @@ export class InkEngine {
   // ------------------------------------------------------------------
   // État / historique
   // ------------------------------------------------------------------
-  private commit(next: InkStroke[], prevOverride?: InkStroke[]) {
-    this.undoStack.push(prevOverride ?? this.strokes);
+  private commit(next: InkStroke[], prevOverride?: InkStroke[], nextPageCount?: number) {
+    this.undoStack.push({ strokes: prevOverride ?? this.strokes, pageCount: this.pageCount });
     if (this.undoStack.length > HISTORY_MAX) this.undoStack.shift();
     this.redoStack = [];
     this.strokes = next;
+    if (typeof nextPageCount === 'number') this.pageCount = Math.max(1, nextPageCount);
     this.cacheDirty = true;
     this.emitUi();
     this.requestRender();
@@ -451,6 +663,12 @@ export class InkEngine {
         h: Math.round(c.y - a.y),
       };
     }
+    let activePageHasStrokes = this.strokes.length > 0;
+    if (this.layout === 'pages') {
+      activePageHasStrokes = this.strokes.some(
+        (s) => getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) === this.activePage
+      );
+    }
     const ui: InkUiState = {
       canUndo: this.undoStack.length > 0,
       canRedo: this.redoStack.length > 0,
@@ -460,6 +678,13 @@ export class InkEngine {
       selectionBounds,
       hasStrokes: this.strokes.length > 0,
       view: { ...this.view },
+      layout: this.layout,
+      pageSize: this.pageSize,
+      pageOrientation: this.pageOrientation,
+      pageViewMode: this.pageViewMode,
+      pageCount: this.pageCount,
+      activePage: this.activePage,
+      activePageHasStrokes,
     };
     const key = JSON.stringify(ui);
     if (key === this.lastUi) return;
@@ -473,10 +698,46 @@ export class InkEngine {
   private applyPendingFit() {
     if (!this.needsFit) return;
     this.needsFit = false;
-    this.fitContent(1);
+    if (this.layout === 'pages') {
+      this.fitPage(this.activePage, this.pageViewMode === 'single' ? 'center' : 'top');
+    } else {
+      this.fitContent(1);
+    }
+  }
+
+  private fitPage(index: number, align: 'top' | 'center' = 'center') {
+    if (this.cssW === 0 || this.cssH === 0) return;
+    const { w, h } = getPageDimensions(this.pageSize, this.pageOrientation);
+    const rect = getPageRect(index, this.pageSize, this.pageOrientation);
+    const padX = Math.min(48, this.cssW * 0.06);
+    const padY = Math.min(40, this.cssH * 0.06);
+    const scaleByW = (this.cssW - padX * 2) / w;
+    const scaleByH = (this.cssH - padY * 2) / h;
+    const scale = Math.max(
+      MIN_SCALE,
+      Math.min(1.35, align === 'top' ? Math.min(scaleByW, 1.15) : Math.min(scaleByW, scaleByH))
+    );
+    const x = (this.cssW - w * scale) / 2;
+    const y = align === 'center' ? (this.cssH - h * scale) / 2 - rect.minY * scale : padY - rect.minY * scale;
+    this.view = { scale, x, y };
+    this.cacheDirty = true;
+    this.emitUi();
+    this.requestRender();
+  }
+
+  private syncActivePageFromView() {
+    if (this.layout !== 'pages' || this.pageViewMode !== 'vertical' || this.cssH === 0) return;
+    const centerWorldY = (this.cssH / 2 - this.view.y) / this.view.scale;
+    const stride = getPageStride(this.pageSize, this.pageOrientation);
+    const idx = Math.max(0, Math.min(this.pageCount - 1, Math.floor(Math.max(0, centerWorldY + PAGE_GAP / 2) / stride)));
+    if (idx !== this.activePage) this.activePage = idx;
   }
 
   private fitContent(maxScale = 1.5) {
+    if (this.layout === 'pages') {
+      this.fitPage(this.activePage, this.pageViewMode === 'single' ? 'center' : 'top');
+      return;
+    }
     if (this.strokes.length === 0 || this.cssW === 0) {
       this.view = { x: 0, y: 0, scale: 1 };
     } else {
@@ -594,6 +855,12 @@ export class InkEngine {
         this.spacePan = true;
         this.updateCursor();
       }
+    } else if (e.key === 'PageDown' && this.layout === 'pages') {
+      e.preventDefault();
+      this.nextPage();
+    } else if (e.key === 'PageUp' && this.layout === 'pages') {
+      e.preventDefault();
+      this.prevPage();
     } else if (!mod && !e.altKey) {
       if (key === 'p') this.onToolShortcut?.('pen');
       else if (key === 'f') this.onToolShortcut?.('fountain');
@@ -618,6 +885,7 @@ export class InkEngine {
       this.zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0015));
     } else {
       this.view = { ...this.view, x: this.view.x - e.deltaX, y: this.view.y - e.deltaY };
+      this.syncActivePageFromView();
       this.cacheDirty = true;
       this.emitUi();
       this.requestRender();
@@ -797,6 +1065,7 @@ export class InkEngine {
       if (this.gesture === 'pan' && e.pointerId === this.activeId) {
         this.view = { ...this.view, x: this.view.x + (p.x - this.panLast.x), y: this.view.y + (p.y - this.panLast.y) };
         this.panLast = p;
+        this.syncActivePageFromView();
         this.cacheDirty = true;
         this.emitUi();
         this.requestRender();
@@ -819,6 +1088,7 @@ export class InkEngine {
       const p = this.pos(e);
       this.view = { ...this.view, x: this.view.x + (p.x - this.panLast.x), y: this.view.y + (p.y - this.panLast.y) };
       this.panLast = p;
+      this.syncActivePageFromView();
       this.cacheDirty = true;
       this.emitUi();
       this.requestRender();
@@ -981,7 +1251,11 @@ export class InkEngine {
       if (poly.length >= 6) {
         const ids = new Set<string>();
         let box: Bounds | null = null;
+        const singlePageOnly = this.layout === 'pages' && this.pageViewMode === 'single';
         for (const s of this.strokes) {
+          if (singlePageOnly && getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) !== this.activePage) {
+            continue;
+          }
           const n = s.points.length / 3;
           let inside = 0;
           for (let i = 0; i < n; i++) if (pointInPolygon(s.points[i * 3], s.points[i * 3 + 1], poly)) inside++;
@@ -1043,9 +1317,15 @@ export class InkEngine {
 
     let changed = false;
     let cur = this.strokes;
+    const singlePageOnly = this.layout === 'pages' && this.pageViewMode === 'single';
     for (const [px, py] of pts) {
       if (this.eraseTool === 'stroke') {
-        const next = cur.filter((s) => !strokeHitsCircle(s, px, py, r));
+        const next = cur.filter((s) => {
+          if (singlePageOnly && getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) !== this.activePage) {
+            return true;
+          }
+          return !strokeHitsCircle(s, px, py, r);
+        });
         if (next.length !== cur.length) {
           cur = next;
           changed = true;
@@ -1054,6 +1334,10 @@ export class InkEngine {
         const next: InkStroke[] = [];
         let touched = false;
         for (const s of cur) {
+          if (singlePageOnly && getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) !== this.activePage) {
+            next.push(s);
+            continue;
+          }
           const pieces = splitStrokeByCircle(s, px, py, r);
           if (pieces === null) next.push(s);
           else {
@@ -1096,12 +1380,40 @@ export class InkEngine {
       maxX: (this.cssW - x) / scale + m,
       maxY: (this.cssH - y) / scale + m,
     };
-    drawBackgroundWorld(c, this.background, vis, scale, this.paperColor);
-    const sel = this.selection;
-    for (const s of this.strokes) {
-      if (sel && sel.has(s.id)) continue;
-      if (!boundsIntersect(this.boundsOf(s), vis)) continue;
-      drawStroke(c, s);
+    if (this.layout === 'pages') {
+      const deskIsDark =
+        typeof document !== 'undefined'
+          ? document.documentElement.classList.contains('dark')
+          : !isLightPaper(this.paperColor);
+      c.fillStyle = deskIsDark ? '#090a0e' : '#e5e4df';
+      c.fillRect(vis.minX, vis.minY, vis.maxX - vis.minX, vis.maxY - vis.minY);
+
+      const startIdx = this.pageViewMode === 'single' ? this.activePage : 0;
+      const endIdx = this.pageViewMode === 'single' ? this.activePage : this.pageCount - 1;
+      for (let i = startIdx; i <= endIdx; i++) {
+        const rect = getPageRect(i, this.pageSize, this.pageOrientation);
+        if (!boundsIntersect(rect, vis)) continue;
+        drawPageSheetWorld(c, rect, this.background, scale, this.paperColor, i, this.pageCount, deskIsDark);
+      }
+
+      const sel = this.selection;
+      const singleOnly = this.pageViewMode === 'single';
+      for (const s of this.strokes) {
+        if (sel && sel.has(s.id)) continue;
+        if (singleOnly && getStrokePageIndex(s, this.pageSize, this.pageOrientation, this.pageCount) !== this.activePage) {
+          continue;
+        }
+        if (!boundsIntersect(this.boundsOf(s), vis)) continue;
+        drawStroke(c, s);
+      }
+    } else {
+      drawBackgroundWorld(c, this.background, vis, scale, this.paperColor);
+      const sel = this.selection;
+      for (const s of this.strokes) {
+        if (sel && sel.has(s.id)) continue;
+        if (!boundsIntersect(this.boundsOf(s), vis)) continue;
+        drawStroke(c, s);
+      }
     }
     this.cacheDirty = false;
   }

@@ -142,6 +142,10 @@ export type InkPaperColor = 'dark' | 'white' | 'sepia' | 'slate';
 export type InkWidthPreset = 'thin' | 'medium' | 'thick';
 export type InkWidthPresetsMap = Record<InkPenTool, Record<InkWidthPreset, number>>;
 export type InkEraserWidthsMap = Record<InkWidthPreset, number>;
+export type InkLayout = 'infinite' | 'pages';
+export type InkPageSize = 'a4' | 'a5' | 'letter';
+export type InkPageOrientation = 'portrait' | 'landscape';
+export type InkPageViewMode = 'vertical' | 'single';
 
 export interface InkStroke {
   id: string;
@@ -156,6 +160,12 @@ export interface InkDocument {
   background: InkBackground;
   paperColor?: InkPaperColor;
   strokes: InkStroke[];
+  // Métadonnées optionnelles du mode Pages (absentes => 'infinite' pour rétrocompatibilité)
+  layout?: InkLayout;
+  pageSize?: InkPageSize;
+  pageOrientation?: InkPageOrientation;
+  pageCount?: number;
+  pageViewMode?: InkPageViewMode;
 }
 
 // Emplacement manuscrit intégré dans une note classique (référencé dans le texte par @@ink:<id>@@)

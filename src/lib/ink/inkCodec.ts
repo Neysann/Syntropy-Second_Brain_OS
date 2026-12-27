@@ -2,7 +2,17 @@
 // Syntropy Stylus — codec compact (deltas entiers + gzip + base64)
 // Format : "g1:<base64 gzip(json)>"  ou  "j1:<json>" (repli sans CompressionStream)
 // ===================================================================
-import type { InkBackground, InkDocument, InkPaperColor, InkPenTool, InkStroke } from '@/types';
+import type {
+  InkBackground,
+  InkDocument,
+  InkLayout,
+  InkPageOrientation,
+  InkPageSize,
+  InkPageViewMode,
+  InkPaperColor,
+  InkPenTool,
+  InkStroke,
+} from '@/types';
 import { uid } from '@/lib/ink/ink';
 
 type PackedStroke = [string, string, number, number[]]; // [outil, couleur, largeur×10, deltas xyp]
@@ -10,6 +20,11 @@ interface Packed {
   v: 1;
   b: string;
   pc?: string;
+  l?: 'i' | 'p';
+  ps?: InkPageSize;
+  po?: 'p' | 'l';
+  pcnt?: number;
+  pm?: 'v' | 's';
   s: PackedStroke[];
 }
 
@@ -17,9 +32,34 @@ const TOOL_TO_CODE: Record<InkPenTool, string> = { pen: 'p', fountain: 'f', high
 const CODE_TO_TOOL: Record<string, InkPenTool> = { p: 'pen', f: 'fountain', h: 'highlighter' };
 const BACKGROUNDS: InkBackground[] = ['dark', 'lined', 'grid', 'dots'];
 const PAPER_COLOR_LIST: InkPaperColor[] = ['dark', 'white', 'sepia', 'slate'];
+const PAGE_SIZE_LIST: InkPageSize[] = ['a4', 'a5', 'letter'];
 
-export function emptyInkDocument(paperColor: InkPaperColor = 'dark'): InkDocument {
-  return { version: 1, background: 'dark', paperColor, strokes: [] };
+export interface EmptyInkOptions {
+  background?: InkBackground;
+  layout?: InkLayout;
+  pageSize?: InkPageSize;
+  pageOrientation?: InkPageOrientation;
+  pageCount?: number;
+  pageViewMode?: InkPageViewMode;
+}
+
+export function emptyInkDocument(paperColor: InkPaperColor = 'dark', opts?: EmptyInkOptions): InkDocument {
+  const layout = opts?.layout ?? 'infinite';
+  return {
+    version: 1,
+    background: opts?.background ?? 'dark',
+    paperColor,
+    strokes: [],
+    layout,
+    ...(layout === 'pages'
+      ? {
+          pageSize: opts?.pageSize ?? 'a4',
+          pageOrientation: opts?.pageOrientation ?? 'portrait',
+          pageCount: Math.max(1, Math.min(200, Math.round(opts?.pageCount ?? 1))),
+          pageViewMode: opts?.pageViewMode ?? 'vertical',
+        }
+      : {}),
+  };
 }
 
 function pack(doc: InkDocument): Packed {
@@ -39,7 +79,15 @@ function pack(doc: InkDocument): Packed {
       }
       return [TOOL_TO_CODE[st.tool], st.color, Math.round(st.width * 10), d];
     });
-  return { v: 1, b: doc.background, pc: doc.paperColor || 'dark', s };
+  const packed: Packed = { v: 1, b: doc.background, pc: doc.paperColor || 'dark', s };
+  if (doc.layout === 'pages') {
+    packed.l = 'p';
+    packed.ps = doc.pageSize || 'a4';
+    packed.po = doc.pageOrientation === 'landscape' ? 'l' : 'p';
+    packed.pcnt = Math.max(1, Math.min(200, Math.round(doc.pageCount || 1)));
+    packed.pm = doc.pageViewMode === 'single' ? 's' : 'v';
+  }
+  return packed;
 }
 
 function unpack(raw: unknown): InkDocument | null {
@@ -48,6 +96,14 @@ function unpack(raw: unknown): InkDocument | null {
   if (o.v !== 1 || !Array.isArray(o.s)) return null;
   const background = BACKGROUNDS.includes(o.b as InkBackground) ? (o.b as InkBackground) : 'dark';
   const paperColor = PAPER_COLOR_LIST.includes(o.pc as InkPaperColor) ? (o.pc as InkPaperColor) : 'dark';
+  const layout: InkLayout = o.l === 'p' ? 'pages' : 'infinite';
+  const pageSize: InkPageSize = PAGE_SIZE_LIST.includes(o.ps as InkPageSize) ? (o.ps as InkPageSize) : 'a4';
+  const pageOrientation: InkPageOrientation = o.po === 'l' ? 'landscape' : 'portrait';
+  const pageCount =
+    typeof o.pcnt === 'number' && Number.isFinite(o.pcnt)
+      ? Math.max(1, Math.min(200, Math.round(o.pcnt)))
+      : 1;
+  const pageViewMode: InkPageViewMode = o.pm === 's' ? 'single' : 'vertical';
   const strokes: InkStroke[] = [];
   for (const entry of o.s) {
     if (!Array.isArray(entry) || entry.length < 4) continue;
@@ -73,7 +129,14 @@ function unpack(raw: unknown): InkDocument | null {
     if (!ok) continue;
     strokes.push({ id: uid(), tool, color, width: Math.max(0.5, Math.min(200, w10 / 10)), points });
   }
-  return { version: 1, background, paperColor, strokes };
+  return {
+    version: 1,
+    background,
+    paperColor,
+    strokes,
+    layout,
+    ...(layout === 'pages' ? { pageSize, pageOrientation, pageCount, pageViewMode } : {}),
+  };
 }
 
 function bytesToBase64(bytes: Uint8Array): string {

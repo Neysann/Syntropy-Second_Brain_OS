@@ -2,6 +2,30 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.3.0] - 2026-12-27 (Mode Pages façon Goodnotes pour les Notes Manuscrites)
+--------------------------------------------------------------------------------
+1. Architecture unifiée Pages + Tableau infini (`src/types/index.ts`, `src/lib/ink/inkCodec.ts`, `src/lib/ink/ink.ts`) :
+- Ajout des types `InkLayout` (`'infinite' | 'pages'`), `InkPageSize` (`'a4' | 'a5' | 'letter'`), `InkPageOrientation` (`'portrait' | 'landscape'`) et `InkPageViewMode` (`'vertical' | 'single'`).
+- Codec `v: 1` rétrocompatible (champs optionnels `l`, `ps`, `po`, `pcnt`, `pm`) : les notes existantes s'ouvrent automatiquement en **Tableau infini** sans aucun déplacement ni perte de tracé.
+- Nouveaux helpers de pages : `PAGE_GAP`, `PAGE_DIMENSIONS` (`A4` 794×1123, `A5` 559×794, `US Letter` 816×1056), `getPageDimensions`, `getPageStride`, `getPageRect`, `getStrokePageIndex`, `drawPageSheetWorld` (ombre portée, trame papier strictement clippée, bordure fine, numéro `i / N` discret).
+- Nouveaux exports vectoriels et raster : `renderInkPageToBlob`, `renderInkAllPagesToBlob`, `inkPageToSvg`, `inkAllPagesToSvgList` (PDF / Impression multi-pages vectoriel exact).
+
+2. Moteur vectoriel multi-pages (`src/lib/ink/inkEngine.ts`) :
+- Historique `undo/redo` enrichi en `{ strokes, pageCount }` : annuler/rétablir une suppression, duplication ou insertion de page restaure proprement les tracés et le nombre de pages.
+- Double mode de navigation : **Défilement vertical continu** (pages empilées avec mise à jour automatique de `activePage`) et **Vue 1 page à la fois** (filtrage rendu, gomme et lasso sur la page active uniquement).
+- API complète : `setLayout`, `setPageConfig`, `setPageViewMode`, `goToPage`, `nextPage`, `prevPage`, `addPage`, `duplicatePage`, `deletePage`, `getPageThumbnailSvg`, `exportPagePng`, `exportAllPagesPng`, `exportPageSvg`, `exportAllPagesSvgs`, `invalidateCache`.
+- Raccourcis clavier additionnels : `PageDown` / `PageUp` pour naviguer entre les pages.
+
+3. Interface Goodnotes dans `StylusCanvas.tsx` :
+- Popover **Papier & Options** : bascule **`Pages` / `Infini`**, choix **`A4` / `A5` / `Letter`**, orientation **`Portrait` / `Paysage`**, navigation **`Défilement` / `1 page`**.
+- **Pilule flottante bas-centre** (mode Pages) : `←`, compteur `1 / N` (ouvre les miniatures), `→`, `+` (ajouter une page), bascule rapide `Défilement / 1 page`.
+- **Tiroir de miniatures vectorielles** (data URL SVG sûre, zéro `dangerouslySetInnerHTML`) : aperçu en direct, saut de page, duplication, suppression avec confirmation inline 2-étapes (sans `window.confirm`), bouton `+ Nouvelle page`.
+- **Menu Export adapté** : `PNG (page active)`, `PNG (toutes les pages)`, `SVG (page active)`, `Imprimer / PDF (N pages)` avec `@page` exact et sauts de pages vectoriels.
+- Rafraîchissement instantané du fond bureau autour des feuilles lors du changement de thème Dark/Light.
+
+4. Création par défaut en Pages A4 (`CreateNoteModal.tsx`, `src/app/notes/page.tsx`) :
+- **Pages A4 Portrait** sélectionné par défaut pour toute nouvelle note manuscrite, avec sélecteurs `Pages / Tableau infini`, `A4 / A5 / Letter`, `Portrait / Paysage` et mini-aperçu proportionnel.
+
 #### [V3.2.0] - 2026-12-27 (Refonte Complète des Notes Manuscrites & Création /notes)
 --------------------------------------------------------------------------------
 1. Barre d'outils manuscrite compacte façon Goodnotes / Excalidraw (`src/components/notes/ink/StylusCanvas.tsx`) :

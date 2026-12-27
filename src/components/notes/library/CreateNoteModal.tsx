@@ -13,7 +13,14 @@ import {
   ArrowRight,
   Check,
 } from 'lucide-react';
-import type { InkBackground, InkPaperColor, NoteFolder } from '@/types';
+import type {
+  InkBackground,
+  InkLayout,
+  InkPageOrientation,
+  InkPageSize,
+  InkPaperColor,
+  NoteFolder,
+} from '@/types';
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { PAPER_COLORS } from '@/lib/ink/ink';
@@ -26,6 +33,9 @@ export interface CreateNotePayload {
   tags: string[];
   paperColor?: InkPaperColor;
   background?: InkBackground;
+  layout?: InkLayout;
+  pageSize?: InkPageSize;
+  pageOrientation?: InkPageOrientation;
 }
 
 interface CreateNoteModalProps {
@@ -75,6 +85,9 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
   const [tagsInput, setTagsInput] = useState('');
   const [paperColor, setPaperColor] = useState<InkPaperColor>(defaultPaper);
   const [background, setBackground] = useState<InkBackground>('lined');
+  const [layout, setLayout] = useState<InkLayout>('pages');
+  const [pageSize, setPageSize] = useState<InkPageSize>('a4');
+  const [pageOrientation, setPageOrientation] = useState<InkPageOrientation>('portrait');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -85,6 +98,9 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
     setFolderId(isRealFolderId(defaultFolderId) ? defaultFolderId : '');
     setPaperColor((settings.defaultInkPaperColor || 'dark') as InkPaperColor);
     setBackground('lined');
+    setLayout('pages');
+    setPageSize('a4');
+    setPageOrientation('portrait');
   }, [isOpen, defaultFolderId, settings.defaultInkPaperColor]);
 
   useEffect(() => {
@@ -145,6 +161,9 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
         tags: parsedTags.length > 0 ? parsedTags : defaultTags,
         paperColor: format === 'ink' ? paperColor : undefined,
         background: format === 'ink' ? background : undefined,
+        layout: format === 'ink' ? layout : undefined,
+        pageSize: format === 'ink' && layout === 'pages' ? pageSize : undefined,
+        pageOrientation: format === 'ink' && layout === 'pages' ? pageOrientation : undefined,
       });
       onClose();
     } finally {
@@ -278,7 +297,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                   )}
                 </div>
                 <p className={`text-[11px] mt-1 leading-relaxed ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  Canevas vectoriel infini au stylet, stylo plume, surligneur &amp; formes.
+                  Cahier à pages (A4, A5, Letter) ou tableau blanc infini au stylet.
                 </p>
               </div>
             </button>
@@ -293,6 +312,94 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
             >
               <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-4 items-center">
                 <div className="space-y-3">
+                  <div>
+                    <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                      Disposition
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {([
+                        { id: 'pages' as InkLayout, label: 'Pages (Goodnotes)' },
+                        { id: 'infinite' as InkLayout, label: 'Tableau infini' },
+                      ]).map((opt) => {
+                        const selected = layout === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setLayout(opt.id)}
+                            className={`px-3 py-1.5 rounded-[var(--radius-md)] border text-xs font-medium transition-all cursor-pointer ${
+                              selected
+                                ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.12))] text-[var(--accent-text,#818cf8)]'
+                                : isDark
+                                ? 'border-zinc-700 text-zinc-300 hover:bg-zinc-800'
+                                : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {layout === 'pages' && (
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <div>
+                        <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                          Format
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {([
+                            { id: 'a4' as InkPageSize, label: 'A4' },
+                            { id: 'a5' as InkPageSize, label: 'A5' },
+                            { id: 'letter' as InkPageSize, label: 'Letter' },
+                          ]).map((sz) => (
+                            <button
+                              key={sz.id}
+                              type="button"
+                              onClick={() => setPageSize(sz.id)}
+                              className={`px-2.5 py-1 rounded-[var(--radius-sm)] border text-xs font-medium cursor-pointer ${
+                                pageSize === sz.id
+                                  ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.12))] text-[var(--accent-text,#818cf8)]'
+                                  : isDark
+                                  ? 'border-zinc-700 text-zinc-300 hover:bg-zinc-800'
+                                  : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+                              }`}
+                            >
+                              {sz.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                          Orientation
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {([
+                            { id: 'portrait' as InkPageOrientation, label: 'Portrait' },
+                            { id: 'landscape' as InkPageOrientation, label: 'Paysage' },
+                          ]).map((or) => (
+                            <button
+                              key={or.id}
+                              type="button"
+                              onClick={() => setPageOrientation(or.id)}
+                              className={`px-2.5 py-1 rounded-[var(--radius-sm)] border text-xs font-medium cursor-pointer ${
+                                pageOrientation === or.id
+                                  ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.12))] text-[var(--accent-text,#818cf8)]'
+                                  : isDark
+                                  ? 'border-zinc-700 text-zinc-300 hover:bg-zinc-800'
+                                  : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+                              }`}
+                            >
+                              {or.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div>
                     <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                       Couleur du papier
@@ -354,22 +461,30 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                 </div>
 
                 {/* Mini aperçu de feuille */}
-                <div
- className="h-24 rounded-[var(--radius-md)] border border-zinc-500/30 shadow-inner flex items-end justify-end p-2"
-                  style={getPaperPreviewStyle()}
-                >
-                  <span
- className="text-[10px] font-medium px-1.5 py-0.5 rounded-md backdrop-blur-xs"
-                    style={{
-                      color: paperColor === 'white' || paperColor === 'sepia' ? '#18181b' : '#f4f4f5',
-                      backgroundColor:
-                        paperColor === 'white' || paperColor === 'sepia'
-                          ? 'rgba(0,0,0,0.06)'
-                          : 'rgba(255,255,255,0.08)',
-                    }}
+                <div className="flex flex-col items-center justify-center gap-1.5">
+                  <div
+                    className={`rounded-[var(--radius-sm)] border border-zinc-500/35 shadow-sm flex items-end justify-end p-1.5 transition-all ${
+                      layout === 'infinite'
+                        ? 'w-full h-24'
+                        : pageOrientation === 'landscape'
+                        ? 'w-32 h-22'
+                        : 'w-20 h-28'
+                    }`}
+                    style={getPaperPreviewStyle()}
                   >
-                    Aperçu
-                  </span>
+                    <span
+                      className="text-[9px] font-mono font-medium px-1 py-0.5 rounded-[3px]"
+                      style={{
+                        color: paperColor === 'white' || paperColor === 'sepia' ? '#18181b' : '#f4f4f5',
+                        backgroundColor:
+                          paperColor === 'white' || paperColor === 'sepia'
+                            ? 'rgba(0,0,0,0.06)'
+                            : 'rgba(255,255,255,0.08)',
+                      }}
+                    >
+                      {layout === 'infinite' ? '∞' : pageSize.toUpperCase()}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

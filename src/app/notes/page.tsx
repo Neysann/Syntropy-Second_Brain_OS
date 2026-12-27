@@ -630,10 +630,14 @@ function NotesContent() {
   const handleCreateNoteFromModal = async (payload: CreateNotePayload) => {
     if (payload.format === 'ink') {
       const paper = payload.paperColor || ((settings.defaultInkPaperColor || 'dark') as 'dark' | 'white' | 'sepia' | 'slate');
-      const initialDoc = {
-        ...emptyInkDocument(paper),
+      const initialDoc = emptyInkDocument(paper, {
         background: payload.background || 'lined',
-      };
+        layout: payload.layout || 'pages',
+        pageSize: payload.pageSize || 'a4',
+        pageOrientation: payload.pageOrientation || 'portrait',
+        pageCount: 1,
+        pageViewMode: 'vertical',
+      });
       const encodedInk = await encodeInk(initialDoc);
       const created = await addNote({
         title: payload.title,
