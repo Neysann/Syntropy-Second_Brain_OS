@@ -2948,14 +2948,34 @@ html.dark.oled .animate-ping {
   padding: 0 2px;
 }
 
-/* Feuille blanche forcée (même en thème sombre) — curseur texte garanti visible */
+/* Feuille blanche forcée (même en thème sombre) — caret & curseur I-beam 100% visibles sur Windows/Electron */
+html.light {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
 .syntropy-paper-light,
 .syntropy-paper-light input,
 .syntropy-paper-light textarea,
+.syntropy-paper-light .syntropy-docs-prose,
+.syntropy-paper-light .ProseMirror,
+.syntropy-paper-light .ProseMirror * {
+  color-scheme: light;
+  caret-color: #000000 !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='24' viewBox='0 0 20 24'%3E%3Cpath d='M7 3h6M10 3v18M7 21h6' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M7 3h6M10 3v18M7 21h6' stroke='%23000000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 10 12, text;
+}
+
+.syntropy-paper-light,
 .syntropy-paper-light .syntropy-docs-prose {
   color: #1f2328;
-  caret-color: #111827 !important;
-  cursor: text;
+}
+
+.syntropy-paper-light .ProseMirror a,
+.syntropy-paper-light .ProseMirror button,
+.syntropy-paper-light .ProseMirror input[type="checkbox"] {
+  cursor: pointer;
 }
 
 .syntropy-paper-light ::selection {
@@ -2977,14 +2997,27 @@ html.dark.oled .animate-ping {
   color: #1e293b;
 }
 
-/* Feuille sombre — curseur texte blanc garanti visible */
+/* Feuille sombre — caret & curseur I-beam 100% visibles */
 .syntropy-paper-dark,
 .syntropy-paper-dark input,
 .syntropy-paper-dark textarea,
+.syntropy-paper-dark .syntropy-docs-prose,
+.syntropy-paper-dark .ProseMirror,
+.syntropy-paper-dark .ProseMirror * {
+  color-scheme: dark;
+  caret-color: #ffffff !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='24' viewBox='0 0 20 24'%3E%3Cpath d='M7 3h6M10 3v18M7 21h6' stroke='%23000000' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M7 3h6M10 3v18M7 21h6' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 10 12, text;
+}
+
+.syntropy-paper-dark,
 .syntropy-paper-dark .syntropy-docs-prose {
   color: #e4e4e7;
-  caret-color: #ffffff !important;
-  cursor: text;
+}
+
+.syntropy-paper-dark .ProseMirror a,
+.syntropy-paper-dark .ProseMirror button,
+.syntropy-paper-dark .ProseMirror input[type="checkbox"] {
+  cursor: pointer;
 }
 
 /* Empêcher la règle Nothing OS de casser le curseur / fond du titre en mode feuille blanche */

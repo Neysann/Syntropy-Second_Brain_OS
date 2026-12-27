@@ -2,6 +2,13 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.0.9] - 2026-12-27 (Correctif Définitif Curseur & Caret Invisibles sur Page Blanche)
+--------------------------------------------------------------------------------
+1. `color-scheme` & Curseur I-Beam à Contraste Garanti (`src/context/SettingsContext.tsx`, `src/app/globals.css`) :
+- Synchronisation de `document.documentElement.style.colorScheme` avec le thème actif (`'light'` / `'dark'`) + règles CSS `html.light { color-scheme: light }` et `html.dark { color-scheme: dark }`.
+- Ajout d'un **curseur I-beam haute lisibilité** (trait noir avec halo blanc sur feuille blanche ; trait blanc avec halo noir sur feuille sombre) sur `.syntropy-paper-light`, `.syntropy-paper-dark`, `.ProseMirror` et ses enfants, plus `caret-color: #000000 !important` / `#ffffff !important`.
+- Conservation de `cursor: pointer` sur les liens, boutons et cases à cocher à l'intérieur de l'éditeur.
+
 #### [V3.0.8] - 2026-12-27 (Dossiers Mis en Avant, Correctif Icône « Folder », Listes Par Ligne & Défilement Menu /)
 --------------------------------------------------------------------------------
 1. Correctif Icône Littérale « Folder » (`src/lib/notes/folderUtils.ts`, `src/lib/core/dataService.ts`, composants Notes) :

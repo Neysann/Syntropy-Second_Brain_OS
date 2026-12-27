@@ -187,12 +187,14 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (effectiveTheme === 'dark') {
       root.classList.add('dark');
       body.classList.add('dark');
+      root.style.colorScheme = 'dark';
       root.setAttribute('data-color-mode', 'dark');
       root.setAttribute('data-theme', 'dark');
       body.setAttribute('data-theme', 'dark');
     } else {
       root.classList.add('light');
       body.classList.add('light');
+      root.style.colorScheme = 'light';
       root.setAttribute('data-color-mode', 'light');
       root.setAttribute('data-theme', 'light');
       body.setAttribute('data-theme', 'light');
