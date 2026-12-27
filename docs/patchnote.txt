@@ -2,6 +2,22 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.5.0] - 2026-12-27 (Application Android .apk via Capacitor & Onglet Application)
+--------------------------------------------------------------------------------
+1. Paramètres → Onglet « Application » (`src/app/settings/page.tsx`) :
+- Renommage de **« Application Desktop »** en **« Application »** (sous-titre *Windows (.exe) & Android (.apk)* sur le web).
+- Refonte de la carte publique de téléchargement avec les tokens *Professional* (Light/Dark) et ajout du bouton **`Télécharger Android (.apk)`** à côté de **`Télécharger Windows (.exe)`**.
+
+2. Projet natif Android Capacitor — Option A hors-ligne (`capacitor.config.ts`, `android/`) :
+- Installation de `@capacitor/core`, `@capacitor/android` et `@capacitor/cli`.
+- Embarque directement le build statique Next.js `out/` (l'application démarre instantanément même hors-ligne, synchronisée avec Firestore).
+- `android/app/build.gradle` configuré pour calculer automatiquement `versionName` et `versionCode` (`major * 10000 + minor * 100 + patch`, ex. `3.5.0` → `30500`) depuis `package.json`.
+- Signature **Release** pilotée par variables d'environnement (`ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), avec repli automatique en **Debug** tant que les secrets GitHub ne sont pas renseignés.
+
+3. GitHub Actions unifié (`.github/workflows/release.yml`, `scripts/publish.js`) :
+- Nouveau workflow à 3 jobs sans race condition : `build-windows` (`windows-latest`), `build-android` (`ubuntu-latest`, JDK 21) et `publish-release` qui publie **`.exe` + `.apk` + `latest.yml` + `.blockmap`** dans la même GitHub Release à chaque tag `v*`.
+- Synchronisation miroir étendue dans `scripts/publish.js` (`capacitor.config.ts` et `android/` hors `.gradle` / `build`).
+
 #### [V3.4.2] - 2026-12-27 (1ère Couleur « Auto » & Recoloration des Tracés / Textes)
 --------------------------------------------------------------------------------
 1. 1ère pastille explicitement « Automatique » (`src/lib/ink/ink.ts`, `StylusCanvas.tsx`) :

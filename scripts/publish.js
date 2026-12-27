@@ -59,11 +59,12 @@ function pruneRemovedSync(src, dest, ignoreList = []) {
 
 if (gitDir !== rootDir) {
   console.log('📦 Synchronisation miroir vers second-brain-os/...');
-  const dirsToSync = ['src', 'public', 'electron', '.github', 'scripts', 'config', 'docs'];
+  const dirsToSync = ['src', 'public', 'electron', '.github', 'scripts', 'config', 'docs', 'android'];
   const filesToSync = [
     'package.json',
     'next.config.ts',
     'tsconfig.json',
+    'capacitor.config.ts',
     'firebase.json',
     '.firebaserc',
     'README.md',
@@ -76,6 +77,8 @@ if (gitDir !== rootDir) {
     'out',
     '.git',
     '.agents',
+    '.gradle',
+    'build',
     'scratch',
     'check-domains.js',
     'sync-firebase-auth.js',
