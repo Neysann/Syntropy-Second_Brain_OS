@@ -111,15 +111,15 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
       <div className="space-y-4">
         {/* Ville Météo */}
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Ville sélectionnée
           </label>
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80">
+          <div className="flex items-center justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <div className="flex items-center gap-2.5">
               <span className="text-xl">{settings.flag || '🇫🇷'}</span>
               <div>
-                <p className="text-xs font-bold text-zinc-900 dark:text-white">{currentCity}</p>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
+                <p className="text-xs font-bold text-[var(--text-primary)]">{currentCity}</p>
+                <p className="text-[10px] text-[var(--text-muted)] font-mono">
                   {settings.timezone || 'Europe/Paris'}
                 </p>
               </div>
@@ -130,7 +130,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                 setCitySearchTarget('weather');
                 setIsCitySearchOpen(true);
               }}
-              className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+ className="px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <MapPin className="w-3.5 h-3.5" />
               <span>Changer la ville</span>
@@ -141,17 +141,17 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         {/* Unités de mesure */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
               Température
             </label>
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
+            <div className="grid grid-cols-2 p-1 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
               <button
                 type="button"
                 onClick={() => updateField('temperatureUnit', 'celsius')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                   tempUnit === 'celsius'
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
                 °C (Celsius)
@@ -159,10 +159,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => updateField('temperatureUnit', 'fahrenheit')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                   tempUnit === 'fahrenheit'
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
                 °F (Fahrenheit)
@@ -171,17 +171,17 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
               Vent
             </label>
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
+            <div className="grid grid-cols-2 p-1 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
               <button
                 type="button"
                 onClick={() => updateField('windSpeedUnit', 'kmh')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                   windUnit === 'kmh'
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
                 km/h
@@ -189,10 +189,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => updateField('windSpeedUnit', 'mph')}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                   windUnit === 'mph'
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
                 mph
@@ -202,28 +202,28 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         </div>
 
         {/* Détails visuels */}
-        <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">
-          <label className="flex items-center justify-between p-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
-            <span className="text-xs text-zinc-800 dark:text-zinc-200">
+        <div className="space-y-2 pt-1 border-t border-[var(--border-default)]">
+          <label className="flex items-center justify-between p-2.5 rounded-[var(--radius-md)] hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
+            <span className="text-xs text-[var(--text-primary)]">
               Afficher le vent et l'humidité
             </span>
             <input
               type="checkbox"
               checked={showDetails}
               onChange={(e) => updateField('showDetails', e.target.checked)}
-              className="rounded-md border-zinc-300 text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+ className="rounded-md border-zinc-300 text-[var(--accent-text)] focus:ring-[var(--accent-border)] w-4 h-4 cursor-pointer"
             />
           </label>
 
-          <label className="flex items-center justify-between p-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
-            <span className="text-xs text-zinc-800 dark:text-zinc-200">
+          <label className="flex items-center justify-between p-2.5 rounded-[var(--radius-md)] hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
+            <span className="text-xs text-[var(--text-primary)]">
               Afficher les prévisions par heure (format étendu)
             </span>
             <input
               type="checkbox"
               checked={showHourly}
               onChange={(e) => updateField('showHourly', e.target.checked)}
-              className="rounded-md border-zinc-300 text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+ className="rounded-md border-zinc-300 text-[var(--accent-text)] focus:ring-[var(--accent-border)] w-4 h-4 cursor-pointer"
             />
           </label>
         </div>
@@ -246,17 +246,17 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
       <div className="space-y-4">
         {/* Style d'Horloge */}
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Style du Cadran
           </label>
-          <div className="grid grid-cols-3 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
+          <div className="grid grid-cols-3 p-1 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <button
               type="button"
               onClick={() => updateField('mode', 'dual')}
-              className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-2 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'dual'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
               🌍 Double Fuseau
@@ -264,10 +264,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
             <button
               type="button"
               onClick={() => updateField('mode', 'analog')}
-              className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-2 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'analog'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
               ⏱️ Analogique
@@ -275,10 +275,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
             <button
               type="button"
               onClick={() => updateField('mode', 'digital')}
-              className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-2 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'digital'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
               🔢 Numérique
@@ -288,17 +288,17 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
 
         {/* Ville Principale (Horloge Locale) */}
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Fuseau Horaire Principal
           </label>
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80">
+          <div className="flex items-center justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <div className="flex items-center gap-2">
               <span className="text-xl">{settings.primaryFlag || '🏠'}</span>
               <div>
-                <p className="text-xs font-bold text-zinc-900 dark:text-white">
+                <p className="text-xs font-bold text-[var(--text-primary)]">
                   {settings.primaryCityName ? settings.primaryCityName : 'Heure Locale (Système)'}
                 </p>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
+                <p className="text-[10px] text-[var(--text-muted)] font-mono">
                   {settings.primaryTimezone || 'Automatique'}
                 </p>
               </div>
@@ -312,7 +312,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                     updateField('primaryTimezone', undefined);
                     updateField('primaryFlag', undefined);
                   }}
-                  className="px-2 py-1 text-[11px] text-zinc-500 hover:text-rose-500 cursor-pointer"
+ className="px-2 py-1 text-[11px] text-zinc-500 hover:text-rose-500 cursor-pointer"
                 >
                   Réinitialiser
                 </button>
@@ -323,7 +323,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                   setCitySearchTarget('clock_primary');
                   setIsCitySearchOpen(true);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+ className="px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <MapPin className="w-3.5 h-3.5" />
                 <span>Modifier</span>
@@ -335,7 +335,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         {/* Villes Secondaires pour le mode Double Fuseau */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
               Villes Secondaires (Horloge Mondiale)
             </label>
             {secondaryCities.length < 5 && (
@@ -346,7 +346,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                   setCitySearchTarget('clock_secondary');
                   setIsCitySearchOpen(true);
                 }}
-                className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+ className="text-[10px] text-[var(--accent-text)] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
               >
                 <Plus className="w-3 h-3" /> Ajouter une ville
               </button>
@@ -357,11 +357,11 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
             {secondaryCities.map((city: any, idx: number) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/60"
+ className="flex items-center justify-between p-2 rounded-[var(--radius-md)] bg-zinc-50 dark:bg-zinc-800/50 border border-[var(--border-default)]"
               >
                 <div className="flex items-center gap-2">
                   <span>{city.flag || '🌐'}</span>
-                  <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">
                     {city.name}
                   </span>
                   <span className="text-[10px] text-zinc-400 font-mono">({city.timezone})</span>
@@ -374,7 +374,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                       setCitySearchTarget('clock_secondary');
                       setIsCitySearchOpen(true);
                     }}
-                    className="p-1 rounded-lg text-zinc-400 hover:text-purple-600 dark:hover:text-purple-300 transition-colors cursor-pointer"
+ className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-[var(--accent-text)] dark:hover:text-[var(--accent-text)] transition-colors cursor-pointer"
                     title="Changer cette ville"
                   >
                     <Sliders className="w-3 h-3" />
@@ -386,7 +386,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                         const updated = secondaryCities.filter((_: any, i: number) => i !== idx);
                         updateField('secondaryCities', updated);
                       }}
-                      className="p-1 rounded-lg text-zinc-400 hover:text-rose-600 transition-colors cursor-pointer"
+ className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-rose-600 transition-colors cursor-pointer"
                       title="Supprimer cette ville"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -399,16 +399,16 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         </div>
 
         {/* Options d'affichage */}
-        <div className="space-y-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+        <div className="space-y-2 pt-2 border-t border-[var(--border-default)]">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-800 dark:text-zinc-200">Format d'heure</span>
-            <div className="flex p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+            <span className="text-xs text-[var(--text-primary)]">Format d'heure</span>
+            <div className="flex p-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
               <button
                 type="button"
                 onClick={() => updateField('timeFormat', '24h')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+ className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                   timeFormat === '24h'
-                    ? 'bg-purple-600 text-white shadow-xs'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                     : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400'
                 }`}
               >
@@ -417,9 +417,9 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => updateField('timeFormat', '12h')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+ className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                   timeFormat === '12h'
-                    ? 'bg-purple-600 text-white shadow-xs'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                     : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400'
                 }`}
               >
@@ -428,25 +428,25 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
             </div>
           </div>
 
-          <label className="flex items-center justify-between p-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
-            <span className="text-xs text-zinc-800 dark:text-zinc-200">Afficher les secondes</span>
+          <label className="flex items-center justify-between p-2 rounded-[var(--radius-md)] hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
+            <span className="text-xs text-[var(--text-primary)]">Afficher les secondes</span>
             <input
               type="checkbox"
               checked={showSeconds}
               onChange={(e) => updateField('showSeconds', e.target.checked)}
-              className="rounded-md border-zinc-300 text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+ className="rounded-md border-zinc-300 text-[var(--accent-text)] focus:ring-[var(--accent-border)] w-4 h-4 cursor-pointer"
             />
           </label>
 
-          <label className="flex items-center justify-between p-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
-            <span className="text-xs text-zinc-800 dark:text-zinc-200">
+          <label className="flex items-center justify-between p-2 rounded-[var(--radius-md)] hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
+            <span className="text-xs text-[var(--text-primary)]">
               Afficher le numéro de semaine
             </span>
             <input
               type="checkbox"
               checked={showWeek}
               onChange={(e) => updateField('showWeekNumber', e.target.checked)}
-              className="rounded-md border-zinc-300 text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+ className="rounded-md border-zinc-300 text-[var(--accent-text)] focus:ring-[var(--accent-border)] w-4 h-4 cursor-pointer"
             />
           </label>
         </div>
@@ -462,7 +462,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
     return (
       <div className="space-y-4">
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Durée de Concentration (Focus)
           </label>
           <div className="grid grid-cols-4 gap-2">
@@ -471,10 +471,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                 key={dur}
                 type="button"
                 onClick={() => updateField('focusDuration', dur)}
-                className={`py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                  focusDuration === dur
-                    ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
-                    : 'bg-zinc-100 dark:bg-zinc-800/70 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-purple-50 dark:hover:bg-purple-950/30'
+ className={`py-2 rounded-[var(--radius-md)] border text-xs font-bold transition-all cursor-pointer ${
+ focusDuration === dur
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent-border)] shadow-xs'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] dark:hover:bg-[var(--accent-soft)]'
                 }`}
               >
                 {dur} min
@@ -484,7 +484,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Durée de la Pause
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -493,10 +493,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                 key={dur}
                 type="button"
                 onClick={() => updateField('breakDuration', dur)}
-                className={`py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+ className={`py-2 rounded-[var(--radius-md)] border text-xs font-bold transition-all cursor-pointer ${
                   breakDuration === dur
-                    ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
-                    : 'bg-zinc-100 dark:bg-zinc-800/70 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-purple-50 dark:hover:bg-purple-950/30'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent-border)] shadow-xs'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] dark:hover:bg-[var(--accent-soft)]'
                 }`}
               >
                 {dur} min
@@ -505,17 +505,17 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
           </div>
         </div>
 
-        <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
-          <label className="flex items-center justify-between p-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
-            <span className="text-xs text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-purple-500" />
+        <div className="pt-2 border-t border-[var(--border-default)]">
+          <label className="flex items-center justify-between p-2.5 rounded-[var(--radius-md)] hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
+            <span className="text-xs text-[var(--text-primary)] flex items-center gap-2">
+              <Volume2 className="w-4 h-4 text-[var(--accent-text)]" />
               Signal sonore discret à la fin du cycle
             </span>
             <input
               type="checkbox"
               checked={soundEnabled}
               onChange={(e) => updateField('soundEnabled', e.target.checked)}
-              className="rounded-md border-zinc-300 text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+ className="rounded-md border-zinc-300 text-[var(--accent-text)] focus:ring-[var(--accent-border)] w-4 h-4 cursor-pointer"
             />
           </label>
         </div>
@@ -529,7 +529,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
 
     const colors = [
       { id: 'amber', name: 'Ambre classique', bg: 'bg-amber-500' },
-      { id: 'purple', name: 'Violet Syntropy', bg: 'bg-purple-600' },
+      { id: 'purple', name: 'Violet Syntropy', bg: 'bg-[var(--accent)]' },
       { id: 'emerald', name: 'Vert Émeraude', bg: 'bg-emerald-500' },
       { id: 'cyan', name: 'Cyan Lagon', bg: 'bg-cyan-500' },
       { id: 'rose', name: 'Rose Doux', bg: 'bg-rose-500' },
@@ -539,7 +539,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
     return (
       <div className="space-y-4">
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Nuance du Post-it & Accents
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -548,14 +548,14 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                 key={c.id}
                 type="button"
                 onClick={() => updateField('themeColor', c.id)}
-                className={`p-2.5 rounded-2xl border flex items-center gap-2 transition-all cursor-pointer ${
+ className={`p-2.5 rounded-[var(--radius-md)] border flex items-center gap-2 transition-all cursor-pointer ${
                   themeColor === c.id
-                    ? 'border-purple-500 bg-purple-500/10 shadow-xs ring-1 ring-purple-500'
-                    : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] shadow-xs ring-1 ring-[var(--accent-border)]'
+                    : 'border-[var(--border-default)] bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100'
                 }`}
               >
                 <span className={`w-3.5 h-3.5 rounded-full ${c.bg} shrink-0`} />
-                <span className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 truncate">
+                <span className="text-[11px] font-semibold text-[var(--text-primary)] truncate">
                   {c.name}
                 </span>
               </button>
@@ -564,19 +564,19 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Taille de Police des Notes
           </label>
-          <div className="grid grid-cols-3 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
+          <div className="grid grid-cols-3 p-1 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             {['small', 'medium', 'large'].map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => updateField('fontSize', s)}
-                className={`py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold capitalize transition-colors cursor-pointer ${
                   fontSize === s
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-zinc-900'
                 }`}
               >
                 {s === 'small' ? 'Petite' : s === 'medium' ? 'Normale' : 'Grande'}
@@ -596,17 +596,17 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
     return (
       <div className="space-y-4">
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Filtre des Tâches Affichées
           </label>
-          <div className="grid grid-cols-3 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
+          <div className="grid grid-cols-3 p-1 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <button
               type="button"
               onClick={() => updateField('filter', 'all')}
-              className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                 filter === 'all'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-zinc-900'
               }`}
             >
               Toutes
@@ -614,10 +614,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
             <button
               type="button"
               onClick={() => updateField('filter', 'urgent')}
-              className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                 filter === 'urgent'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-zinc-900'
               }`}
             >
               Urgentes
@@ -625,10 +625,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
             <button
               type="button"
               onClick={() => updateField('filter', 'high')}
-              className={`py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+ className={`py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors cursor-pointer ${
                 filter === 'high'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-zinc-900'
               }`}
             >
               Haute priorité
@@ -637,7 +637,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Nombre maximal de tâches visibles
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -646,10 +646,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                 key={count}
                 type="button"
                 onClick={() => updateField('maxItems', count)}
-                className={`py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+ className={`py-2 rounded-[var(--radius-md)] border text-xs font-bold transition-all cursor-pointer ${
                   maxItems === count
-                    ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
-                    : 'bg-zinc-100 dark:bg-zinc-800/70 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent-border)] shadow-xs'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)]'
                 }`}
               >
                 {count} tâches
@@ -658,16 +658,16 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
           </div>
         </div>
 
-        <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
-          <label className="flex items-center justify-between p-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
-            <span className="text-xs text-zinc-800 dark:text-zinc-200">
+        <div className="pt-2 border-t border-[var(--border-default)]">
+          <label className="flex items-center justify-between p-2 rounded-[var(--radius-md)] hover:bg-zinc-50 dark:hover:bg-zinc-800/40 cursor-pointer">
+            <span className="text-xs text-[var(--text-primary)]">
               Masquer les tâches terminées
             </span>
             <input
               type="checkbox"
               checked={hideCompleted}
               onChange={(e) => updateField('hideCompleted', e.target.checked)}
-              className="rounded-md border-zinc-300 text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+ className="rounded-md border-zinc-300 text-[var(--accent-text)] focus:ring-[var(--accent-border)] w-4 h-4 cursor-pointer"
             />
           </label>
         </div>
@@ -691,7 +691,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
     return (
       <div className="space-y-4">
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Service Favori par Défaut
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -705,10 +705,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                 key={s.id}
                 type="button"
                 onClick={() => updateField('defaultService', s.id)}
-                className={`p-2.5 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${
+ className={`p-2.5 rounded-[var(--radius-md)] border text-xs font-semibold transition-all cursor-pointer ${
                   defaultService === s.id
-                    ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
-                    : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent-border)] shadow-xs'
+                    : 'bg-zinc-50 dark:bg-zinc-800/50 border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-zinc-100'
                 }`}
               >
                 {s.name}
@@ -718,7 +718,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
             Ambiance Zen Favorite
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -727,10 +727,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
                 key={sound.id}
                 type="button"
                 onClick={() => updateField('defaultZenSound', sound.id)}
-                className={`p-2 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+ className={`p-2 rounded-[var(--radius-md)] border text-xs font-medium transition-all cursor-pointer ${
                   defaultZenSound === sound.id
-                    ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/40 shadow-xs'
-                    : 'bg-zinc-100 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-border)] shadow-xs'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)]'
                 }`}
               >
                 {sound.name}
@@ -766,22 +766,22 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
         <div
-          className="relative w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
+ className="relative w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[var(--radius-md)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-4 sm:p-5 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[var(--border-default)] bg-[var(--bg-elevated)]">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400">
+              <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-text)] ">
                 <Settings className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
                   {getWidgetTitle()}
                 </h3>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                <p className="text-[11px] text-[var(--text-muted)]">
                   Configurez vos préférences pour ce widget
                 </p>
               </div>
@@ -789,7 +789,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-md)] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -818,18 +818,18 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
           </div>
 
           {/* Footer buttons */}
-          <div className="flex items-center justify-end gap-2.5 p-4 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-end gap-2.5 p-4 border-t border-[var(--border-default)] bg-[var(--bg-elevated)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-md shadow-purple-500/25 transition-all cursor-pointer flex items-center gap-1.5"
+ className="px-5 py-2 rounded-[var(--radius-md)] text-xs font-bold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-md transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Enregistrer</span>

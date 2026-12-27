@@ -2,6 +2,29 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.1.0] - 2026-12-27 (Refonte Globale de l'Interface — Design System « Professional »)
+--------------------------------------------------------------------------------
+1. Nouveau Design System « Professional » (`DESIGN.md`, `src/app/globals.css`, `src/app/layout.tsx`) :
+- Refonte intégrale inspirée de `bergside/awesome-design-skills/skills/professional`, adaptée en **mode Sombre par défaut** (`#0B0C10` / `#12141A` / `#1A1D26`) avec **mode Clair** complet (`#F7F8FA` / `#FFFFFF` / `#F1F3F7`).
+- Remplacement du fichier `globals.css` (3 127 lignes → ~470 lignes propres) avec tokens sémantiques Tailwind v4 `@theme inline` (`--bg-canvas`, `--bg-surface`, `--bg-elevated`, `--border-default`, `--text-primary`, `--accent`, `--accent-fg`, etc.).
+- Nouveau **système de couleurs d'accent sémantique** (zéro écrasement de `purple-*`/`indigo-*`) avec **Indigo `#726EFF` par défaut** + 5 autres palettes (`Bleu Acier`, `Émeraude`, `Framboise`, `Ambre`, `Monochrome`) et contraste WCAG 2.2 AA (`--accent-fg` calculé par palette).
+- Chargement auto-hébergé de **Poppins** (titres & corps) et **IBM Plex Mono** (labels majuscules, badges, métriques, raccourcis) via `next/font/google` (100 % compatible hors-ligne avec Electron `output: 'export'`).
+- Géométrie nette **`4px` / `8px`**, échelle d'espacement cohérente `4/8/12/16/24/32`, états `:focus-visible` explicites et préservation intégrale des styles éditeur A4 (`.syntropy-docs-prose`, `.syntropy-paper-*`, `@media print`).
+
+2. Suppression Définitive des Anciens Thèmes & Nettoyage :
+- Suppression complète de `Liquid Glass` (orbes aurora, flous lourds), `Nothing OS` (polices `Ndot57`/`NType82`, Glyph SVG), `Cyberpunk HUD` (`MatrixRainCanvas.tsx`) et du laboratoire secret (`SecretThemeModal.tsx`).
+- Retrait du serveur MCP `getdesign` et nettoyage de toutes les branches `uiStyle` / `darkBgStyle` / `neonIntensity` / `surfaceTransparency` / `reduceTransparency` dans `src/`.
+- Migration automatique douce dans `SettingsContext.tsx` et le script anti-FOUC de `layout.tsx` pour convertir les anciens réglages persistés (`localStorage` & Firestore) vers `Indigo #726EFF` / `dark` / `light`.
+
+3. Primitifs UI, Coquille Globale & Navigation Mobile Complète :
+- Ajout de `src/components/ui/` (`Button`, `Card`, `Input`, `Textarea`, `Select`, `Badge`, `Modal`, `PageHeader`).
+- Refonte de `Sidebar.tsx` (rail actif `--accent`, labels caps mono, toggle Clair/Sombre, suppression de la version en dur `SNT-OS-1.2.0`), `AppShell.tsx`, `CommandPaletteModal.tsx` (ajout des modules *Lectures* et *E.V.R.I.S.*), `AuthModal.tsx` et `/quick-capture`.
+- Nouvelle **barre basse mobile à 5 onglets** avec tiroir **« Plus »** donnant un accès direct à **Habitudes, Budget, Lectures, E.V.R.I.S. et Paramètres** (+ toggle Clair/Sombre).
+
+4. Refonte du Dashboard, des 17 Widgets, des Modules Métiers, E.V.R.I.S. & Paramètres :
+- Dashboard (`src/app/page.tsx`), `DashboardGrid`, `WidgetDrawer`, `WidgetSettingsModal`, `CitySearchModal` et l'ensemble des 17 widgets migrés vers les nouveaux tokens (réécriture complète de `ClockWidget`, `WeatherWidget`, `FocusTimerWidget`, `TodoListWidget`, `StreakWidget` et `CalendarWidget`).
+- Migration complète de `Tasks`, `Calendar`, `Habits`, `Budget`, `Reading`, la bibliothèque/modales `Notes` (cœur éditeur TipTap/Ink/LaTeX préservé), `EvrisHub`, `Settings` (nouvel onglet **Apparence** épuré), `DesktopSettingsSection`, `AdminUpdateSection`, `AdminControlPanel` et `WhatsNewModal` (`IS_MAJOR_RELEASE = true`).
+
 #### [V3.0.9] - 2026-12-27 (Correctif Définitif Curseur & Caret Invisibles sur Page Blanche)
 --------------------------------------------------------------------------------
 1. `color-scheme` & Curseur I-Beam à Contraste Garanti (`src/context/SettingsContext.tsx`, `src/app/globals.css`) :

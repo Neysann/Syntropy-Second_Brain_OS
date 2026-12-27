@@ -81,16 +81,16 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
   // ==========================================
   if (size === 'small') {
     return (
-      <div className="relative flex flex-col h-full justify-between p-3 select-none overflow-hidden rounded-2xl group">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+      <div className="relative flex flex-col h-full justify-between p-3 select-none overflow-hidden rounded-[var(--radius-md)] group">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5 truncate">
-            <Quote className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
+            <Quote className="w-3.5 h-3.5 text-[var(--accent-text)] " />
             <span className="truncate">Inspiration</span>
           </span>
           <button
             type="button"
             onClick={nextQuote}
-            className="p-1 rounded text-zinc-400 hover:text-purple-600 transition-colors cursor-pointer"
+ className="p-1 rounded text-zinc-400 hover:text-[var(--accent-text)] transition-colors cursor-pointer"
             title="Autre citation"
           >
             <RefreshCw className="w-2.5 h-2.5" />
@@ -98,10 +98,10 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
         </div>
 
         <div className="my-auto text-center px-1">
-          <p className="text-xs font-serif italic text-zinc-800 dark:text-zinc-200 line-clamp-3 leading-snug">
+          <p className="text-xs font-serif italic text-[var(--text-primary)] line-clamp-3 leading-snug">
             “{current.text}”
           </p>
-          <div className="mt-1 text-[10px] font-mono text-purple-600 dark:text-purple-400 font-semibold truncate">
+          <div className="mt-1 text-[10px] font-mono text-[var(--accent-text)] font-semibold truncate">
             — {current.author}
           </div>
         </div>
@@ -110,7 +110,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
           {QUOTES.map((_, i) => (
             <span
               key={i}
-              className={`w-1 h-1 rounded-full ${i === quoteIndex ? 'bg-purple-600' : 'bg-zinc-300 dark:bg-zinc-700'}`}
+ className={`w-1 h-1 rounded-full ${i === quoteIndex ? 'bg-[var(--accent)]' : 'bg-zinc-300 dark:bg-zinc-700'}`}
             />
           ))}
         </div>
@@ -123,20 +123,20 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
   // ==========================================
   if (size === 'large' || size === 'full') {
     return (
-      <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden rounded-2xl group gap-3">
+      <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden rounded-[var(--radius-md)] group gap-3">
         {/* Fond atmosphérique */}
         <div className="absolute inset-0 bg-gradient-to-t from-purple-500/10 via-white dark:via-zinc-950 dark:to-purple-950/20 -z-10" />
 
         {/* En-tête large */}
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+            <div className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
               <Quote className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                 <span>Pensée du Jour & Réflexion</span>
-                <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400">
+                <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] ">
                   {current.tag}
                 </span>
               </div>
@@ -148,7 +148,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
             <button
               type="button"
               onClick={handleCopy}
-              className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] dark:hover:bg-zinc-700 text-[var(--text-secondary)] transition-colors cursor-pointer"
               title="Copier la citation"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -156,7 +156,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
             <button
               type="button"
               onClick={handleSaveToNotes}
-              className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] dark:hover:bg-zinc-700 text-[var(--text-secondary)] transition-colors cursor-pointer"
               title="Enregistrer dans les notes Syntropy"
             >
               {saved ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
@@ -164,7 +164,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
             <button
               type="button"
               onClick={nextQuote}
-              className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-xs"
+ className="px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-xs"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Changer</span>
@@ -174,23 +174,23 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
 
         {/* Corps central : Citation stylisée */}
         <div className="my-auto py-2 flex flex-col items-center justify-center text-center max-w-xl mx-auto">
-          <span className="text-4xl text-purple-500/30 font-serif leading-none mb-1">“</span>
-          <p className="text-base sm:text-lg font-serif italic text-zinc-900 dark:text-zinc-100 leading-relaxed drop-shadow-xs">
+          <span className="text-4xl text-[var(--accent-text)]/30 font-serif leading-none mb-1">“</span>
+          <p className="text-base sm:text-lg font-serif italic text-[var(--text-primary)] leading-relaxed drop-shadow-xs">
             {current.text}
           </p>
-          <div className="mt-2 text-xs font-mono text-purple-600 dark:text-purple-400 font-bold">
+          <div className="mt-2 text-xs font-mono text-[var(--accent-text)] font-bold">
             — {current.author}
           </div>
         </div>
 
         {/* Question de réflexion introspective */}
-        <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+        <div className="p-3 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-start gap-2.5">
+          <Sparkles className="w-4 h-4 text-[var(--accent-text)]  shrink-0 mt-0.5" />
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)] ">
               Piste de réflexion pour aujourd&apos;hui
             </div>
-            <p className="text-xs text-zinc-800 dark:text-zinc-200 mt-0.5 font-medium">
+            <p className="text-xs text-[var(--text-primary)] mt-0.5 font-medium">
               {current.question}
             </p>
           </div>
@@ -203,11 +203,11 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
   // VUE 3 : FORMAT MEDIUM (2x1) - ATMOSPHERIC CARD
   // ==========================================
   return (
-    <div className="relative flex flex-col h-full justify-between p-4 overflow-hidden rounded-2xl select-none group">
+    <div className="relative flex flex-col h-full justify-between p-4 overflow-hidden rounded-[var(--radius-md)] select-none group">
       {/* Fond en dégradé atmosphérique adapté au mode clair et sombre */}
       <div className="absolute inset-0 bg-gradient-to-t from-purple-50/80 via-white to-purple-50/40 dark:from-zinc-950 dark:via-purple-950/40 dark:to-indigo-950/30 -z-10" />
       <div
-        className="absolute inset-0 opacity-20 -z-10 bg-cover bg-center transition-all duration-700"
+ className="absolute inset-0 opacity-20 -z-10 bg-cover bg-center transition-all duration-700"
         style={{
           backgroundImage:
             'radial-gradient(ellipse at bottom, rgba(168, 85, 247, 0.25) 0%, rgba(15, 23, 42, 0.4) 70%)',
@@ -218,27 +218,27 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
       <svg
         viewBox="0 0 400 100"
         preserveAspectRatio="none"
-        className="absolute bottom-0 left-0 right-0 w-full h-16 opacity-20 dark:opacity-30 text-purple-400 dark:text-purple-900 fill-current -z-10"
+ className="absolute bottom-0 left-0 right-0 w-full h-16 opacity-20 dark:opacity-30 text-[var(--accent-text)] dark:text-[var(--accent-text)] fill-current -z-10"
       >
         <path d="M0,100 L0,70 L60,40 L120,65 L180,30 L250,75 L320,35 L400,60 L400,100 Z" />
       </svg>
 
       {/* En-tête */}
-      <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5">
-          <Quote className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
+          <Quote className="w-3.5 h-3.5 text-[var(--accent-text)] " />
           <span>Citation du jour</span>
         </span>
         <div className="flex items-center gap-2">
           {isEditing && (
-            <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-700 dark:text-purple-300 font-mono border border-purple-500/40">
+            <span className="text-[9px] px-1.5 py-0.2 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] font-mono border border-[var(--accent-border)]">
               Taille personnalisée
             </span>
           )}
           <button
             type="button"
             onClick={nextQuote}
-            className="p-1 rounded-md text-zinc-500 hover:text-purple-600 dark:hover:text-purple-300 hover:bg-purple-500/10 transition-colors cursor-pointer"
+ className="p-1 rounded-md text-zinc-500 hover:text-[var(--accent-text)] dark:hover:text-[var(--accent-text)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer"
             title="Autre citation"
           >
             <RefreshCw className="w-3 h-3" />
@@ -248,13 +248,13 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
 
       {/* Corps de la citation */}
       <div className="my-auto py-2 text-center flex flex-col items-center justify-center">
-        <span className="text-3xl text-purple-500/40 dark:text-purple-400/40 font-serif leading-none mb-1 select-none">
+        <span className="text-3xl text-[var(--accent-text)]/40 /40 font-serif leading-none mb-1 select-none">
           “
         </span>
-        <p className="text-sm sm:text-base font-serif italic text-zinc-900 dark:text-zinc-100 max-w-md leading-relaxed drop-shadow-xs">
+        <p className="text-sm sm:text-base font-serif italic text-[var(--text-primary)] max-w-md leading-relaxed drop-shadow-xs">
           {current.text}
         </p>
-        <div className="mt-2 text-xs font-mono text-purple-700 dark:text-purple-300/80 font-medium">
+        <div className="mt-2 text-xs font-mono text-[var(--accent-text)] /80 font-medium">
           — {current.author}
         </div>
       </div>
@@ -264,9 +264,9 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
         {QUOTES.map((_, i) => (
           <span
             key={i}
-            className={`w-1 h-1 rounded-full transition-all ${
+ className={`w-1 h-1 rounded-full transition-all ${
               i === quoteIndex
-                ? 'w-4 bg-purple-600 dark:bg-purple-400'
+                ? 'w-4 bg-[var(--accent)] dark:bg-purple-400'
                 : 'bg-zinc-300 dark:bg-zinc-700'
             }`}
           />

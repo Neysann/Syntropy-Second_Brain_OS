@@ -146,14 +146,14 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm animate-in fade-in duration-150"
+ className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65 animate-in fade-in duration-150"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <form
         onSubmit={handleSubmit}
-        className={`w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${
+ className={`w-full max-w-2xl max-h-[92vh] flex flex-col rounded-[var(--radius-md)] border shadow-2xl overflow-hidden ${
           isDark
             ? 'bg-zinc-950 border-zinc-800 text-zinc-100'
             : 'bg-white border-zinc-200 text-zinc-900'
@@ -161,7 +161,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
       >
         {/* Header */}
         <div
-          className={`flex items-center justify-between px-5 py-4 border-b flex-shrink-0 ${
+ className={`flex items-center justify-between px-5 py-4 border-b flex-shrink-0 ${
             isDark ? 'border-zinc-800/80' : 'border-zinc-200'
           }`}
         >
@@ -174,7 +174,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className={`p-2 rounded-xl transition-colors cursor-pointer ${
+ className={`p-2 rounded-[var(--radius-md)] transition-colors cursor-pointer ${
               isDark
                 ? 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
                 : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
@@ -192,7 +192,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
             <button
               type="button"
               onClick={() => setFormat('text')}
-              className={`group relative flex items-start gap-3.5 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+ className={`group relative flex items-start gap-3.5 p-4 rounded-[var(--radius-md)] border text-left transition-all cursor-pointer ${
                 format === 'text'
                   ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.1))]'
                   : isDark
@@ -201,7 +201,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
               }`}
             >
               <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors"
+ className="w-11 h-11 rounded-[var(--radius-md)] flex items-center justify-center flex-shrink-0 transition-colors"
                 style={{
                   backgroundColor:
                     format === 'text'
@@ -219,7 +219,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                   <span className="text-sm font-bold">Note Texte</span>
                   {format === 'text' && (
                     <span
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-white"
+ className="w-5 h-5 rounded-full flex items-center justify-center text-white"
                       style={{ backgroundColor: 'var(--accent-primary, #6366f1)' }}
                     >
                       <Check className="w-3 h-3" />
@@ -235,7 +235,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
             <button
               type="button"
               onClick={() => setFormat('ink')}
-              className={`group relative flex items-start gap-3.5 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+ className={`group relative flex items-start gap-3.5 p-4 rounded-[var(--radius-md)] border text-left transition-all cursor-pointer ${
                 format === 'ink'
                   ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.1))]'
                   : isDark
@@ -244,7 +244,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
               }`}
             >
               <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors"
+ className="w-11 h-11 rounded-[var(--radius-md)] flex items-center justify-center flex-shrink-0 transition-colors"
                 style={{
                   backgroundColor:
                     format === 'ink'
@@ -262,7 +262,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                   <span className="text-sm font-bold">Note Manuscrite</span>
                   {format === 'ink' && (
                     <span
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-white"
+ className="w-5 h-5 rounded-full flex items-center justify-center text-white"
                       style={{ backgroundColor: 'var(--accent-primary, #6366f1)' }}
                     >
                       <Check className="w-3 h-3" />
@@ -279,7 +279,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
           {/* Options Papier pour Note Manuscrite */}
           {format === 'ink' && (
             <div
-              className={`rounded-2xl border p-4 space-y-3 animate-in fade-in duration-150 ${
+ className={`rounded-[var(--radius-md)] border p-4 space-y-3 animate-in fade-in duration-150 ${
                 isDark ? 'bg-zinc-900/50 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
               }`}
             >
@@ -298,7 +298,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                             key={opt.id}
                             type="button"
                             onClick={() => setPaperColor(opt.id)}
-                            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+ className={`flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--radius-md)] border text-xs font-medium transition-all cursor-pointer ${
                               selected
                                 ? 'border-[var(--accent-primary,#6366f1)] ring-1 ring-[var(--accent-primary,#6366f1)]'
                                 : isDark
@@ -307,7 +307,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                             }`}
                           >
                             <span
-                              className="w-4 h-4 rounded-full border border-black/20 flex-shrink-0"
+ className="w-4 h-4 rounded-full border border-black/20 flex-shrink-0"
                               style={{ backgroundColor: swatch.bg }}
                             />
                             <span>{opt.label}</span>
@@ -329,7 +329,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                             key={pat.id}
                             type="button"
                             onClick={() => setBackground(pat.id)}
-                            className={`px-3 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] border text-xs font-medium transition-all cursor-pointer ${
                               selected
                                 ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.12))] text-[var(--accent-text,#818cf8)]'
                                 : isDark
@@ -347,11 +347,11 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
 
                 {/* Mini aperçu de feuille */}
                 <div
-                  className="h-24 rounded-xl border border-zinc-500/30 shadow-inner flex items-end justify-end p-2"
+ className="h-24 rounded-[var(--radius-md)] border border-zinc-500/30 shadow-inner flex items-end justify-end p-2"
                   style={getPaperPreviewStyle()}
                 >
                   <span
-                    className="text-[10px] font-medium px-1.5 py-0.5 rounded-md backdrop-blur-xs"
+ className="text-[10px] font-medium px-1.5 py-0.5 rounded-md backdrop-blur-xs"
                     style={{
                       color: paperColor === 'white' || paperColor === 'sepia' ? '#18181b' : '#f4f4f5',
                       backgroundColor:
@@ -379,7 +379,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={format === 'ink' ? 'Ex: Schéma thermodynamique...' : 'Ex: Cours — Chapitre 3...'}
-                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none transition-colors ${
+ className={`w-full px-3.5 py-2.5 rounded-[var(--radius-md)] border text-sm outline-none transition-colors ${
                   isDark
                     ? 'bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:border-[var(--accent-primary,#6366f1)]'
                     : 'bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 focus:border-[var(--accent-primary,#6366f1)]'
@@ -395,7 +395,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
               <select
                 value={folderId}
                 onChange={(e) => setFolderId(e.target.value)}
-                className={`w-full px-3 py-2.5 rounded-xl border text-sm outline-none transition-colors cursor-pointer ${
+ className={`w-full px-3 py-2.5 rounded-[var(--radius-md)] border text-sm outline-none transition-colors cursor-pointer ${
                   isDark
                     ? 'bg-zinc-900 border-zinc-800 text-zinc-100 focus:border-[var(--accent-primary,#6366f1)]'
                     : 'bg-white border-zinc-300 text-zinc-900 focus:border-[var(--accent-primary,#6366f1)]'
@@ -422,7 +422,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder={format === 'ink' ? 'Manuscrit, Schéma' : 'Cours, Révision'}
-                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none transition-colors ${
+ className={`w-full px-3.5 py-2.5 rounded-[var(--radius-md)] border text-sm outline-none transition-colors ${
                   isDark
                     ? 'bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:border-[var(--accent-primary,#6366f1)]'
                     : 'bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 focus:border-[var(--accent-primary,#6366f1)]'
@@ -443,7 +443,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                   onClose();
                   onOpenTemplates();
                 }}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer ${
+ className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--radius-md)] border text-left text-xs font-semibold transition-colors cursor-pointer ${
                   isDark
                     ? 'border-zinc-800 bg-zinc-900/40 hover:bg-zinc-800/80 text-zinc-200'
                     : 'border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-800'
@@ -459,7 +459,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                   onClose();
                   onImportMarkdown();
                 }}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer ${
+ className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--radius-md)] border text-left text-xs font-semibold transition-colors cursor-pointer ${
                   isDark
                     ? 'border-zinc-800 bg-zinc-900/40 hover:bg-zinc-800/80 text-zinc-200'
                     : 'border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-800'
@@ -475,7 +475,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                   onClose();
                   onImportDocuments();
                 }}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer ${
+ className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--radius-md)] border text-left text-xs font-semibold transition-colors cursor-pointer ${
                   isDark
                     ? 'border-zinc-800 bg-zinc-900/40 hover:bg-zinc-800/80 text-zinc-200'
                     : 'border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-800'
@@ -490,14 +490,14 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
 
         {/* Footer */}
         <div
-          className={`flex items-center justify-end gap-2 px-5 py-3.5 border-t flex-shrink-0 ${
+ className={`flex items-center justify-end gap-2 px-5 py-3.5 border-t flex-shrink-0 ${
             isDark ? 'border-zinc-800/80 bg-zinc-900/30' : 'border-zinc-200 bg-zinc-50'
           }`}
         >
           <button
             type="button"
             onClick={onClose}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+ className={`px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold transition-colors cursor-pointer ${
               isDark
                 ? 'text-zinc-300 hover:bg-zinc-800'
                 : 'text-zinc-700 hover:bg-zinc-200'
@@ -508,7 +508,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white transition-all cursor-pointer disabled:opacity-50 shadow-sm"
+ className="flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-md)] text-xs font-bold text-white transition-all cursor-pointer disabled:opacity-50 shadow-sm"
             style={{ backgroundColor: 'var(--accent-primary, #6366f1)' }}
           >
             <span>{format === 'ink' ? 'Créer la note manuscrite' : 'Créer la note'}</span>

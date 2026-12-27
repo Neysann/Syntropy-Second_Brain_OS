@@ -334,9 +334,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     return (
       <div className="flex flex-col h-full justify-between p-3 select-none">
         {/* Header */}
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5">
-            <Music className="w-3.5 h-3.5 text-purple-500" />
+            <Music className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span className="truncate">{pcMedia?.active ? pcAppName : 'Musique & Ambiance'}</span>
           </span>
           {pcMedia?.active && (
@@ -346,9 +346,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
 
         {/* Contenu Principal */}
         {pcMedia?.active ? (
-          <div className="p-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex flex-col justify-between my-auto">
+          <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex flex-col justify-between my-auto">
             <div className="min-w-0">
-              <span className="text-[9px] uppercase tracking-wider font-bold text-purple-400 block truncate">
+              <span className="text-[9px] uppercase tracking-wider font-bold text-[var(--accent-text)] block truncate">
                 {pcAppName}
               </span>
               <h4 className="text-xs font-bold text-zinc-100 truncate mt-0.5">
@@ -360,10 +360,10 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             </div>
 
             {/* Barre de contrôle direct */}
-            <div className="flex items-center justify-between mt-2 pt-2 border-t border-purple-500/20">
+            <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--accent-border)]">
               <button
                 onClick={() => handleControlPcMedia('previous')}
-                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                 title="Piste précédente"
               >
                 <SkipBack className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
 
               <button
                 onClick={() => handleControlPcMedia(isPcPlaying ? 'pause' : 'play')}
-                className="w-7 h-7 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shadow-md shadow-purple-600/30 cursor-pointer transition-transform active:scale-95"
+ className="w-7 h-7 rounded-full bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
                 title={isPcPlaying ? 'Mettre en pause' : 'Lancer la lecture'}
               >
                 {isPcPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
@@ -379,7 +379,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
 
               <button
                 onClick={() => handleControlPcMedia('next')}
-                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                 title="Piste suivante"
               >
                 <SkipForward className="w-3.5 h-3.5" />
@@ -387,12 +387,12 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-2.5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between my-auto">
+          <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between my-auto">
             <div>
-              <span className="text-[9px] uppercase tracking-wider font-bold text-purple-500 block">
+              <span className="text-[9px] uppercase tracking-wider font-bold text-[var(--accent-text)] block">
                 {activeMode === 'zen' ? 'Générateur Lo-Fi' : activePlaylist.service.toUpperCase()}
               </span>
-              <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate mt-0.5">
+              <h4 className="text-xs font-bold text-[var(--text-primary)] truncate mt-0.5">
                 {activeMode === 'zen' ? 'Ondes Alpha 432Hz' : activePlaylist.title}
               </h4>
             </div>
@@ -402,7 +402,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                 if (activeMode === 'zen') toggleZen();
                 else window.open(activePlaylist.urlOrId.startsWith('http') ? activePlaylist.urlOrId : `https://open.spotify.com/playlist/${activePlaylist.urlOrId}`, '_blank');
               }}
-              className="mt-2.5 w-full py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-colors"
+ className="mt-2.5 w-full py-1.5 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-colors"
             >
               {isZenPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
               <span>{isZenPlaying ? 'Arrêter' : 'Lancer le son'}</span>
@@ -428,17 +428,17 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         {/* Header avec Onglets de Mode */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <Music className="w-4 h-4 text-purple-500" />
+            <Music className="w-4 h-4 text-[var(--accent-text)]" />
             <span className="text-xs font-bold">Lecteur & Playlists</span>
           </div>
 
-          <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center gap-1 bg-[var(--bg-elevated)] p-0.5 rounded-[var(--radius-md)] border border-[var(--border-default)]">
             {isDesktopAvailable && (
               <button
                 onClick={() => setActiveMode('pc')}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+ className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
                   activeMode === 'pc'
-                    ? 'bg-purple-600 text-white shadow-xs'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -448,9 +448,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             )}
             <button
               onClick={() => setActiveMode('stream')}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+ className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
                 activeMode === 'stream'
-                  ? 'bg-purple-600 text-white shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
@@ -459,9 +459,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             </button>
             <button
               onClick={() => setActiveMode('zen')}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+ className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
                 activeMode === 'zen'
-                  ? 'bg-purple-600 text-white shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
@@ -473,18 +473,18 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
 
         {/* Corps selon le mode actif */}
         {activeMode === 'pc' && (
-          <div className="flex-1 flex flex-col justify-between p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex-1 flex flex-col justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             {pcMedia?.active ? (
               <>
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-purple-400 block">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">
                       En direct de {pcAppName}
                     </span>
-                    <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                    <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
                       {pcMedia.title || 'Titre en cours'}
                     </h4>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    <p className="text-[11px] text-[var(--text-muted)] truncate">
                       {pcMedia.artist || 'Artiste'}
                     </p>
                   </div>
@@ -493,19 +493,19 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     <button
                       onClick={() => handleControlPcMedia('previous')}
-                      className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                     >
                       <SkipBack className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleControlPcMedia(isPcPlaying ? 'pause' : 'play')}
-                      className="w-8 h-8 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shadow-md shadow-purple-600/30 cursor-pointer"
+ className="w-8 h-8 rounded-full bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center shadow-md cursor-pointer"
                     >
                       {isPcPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                     </button>
                     <button
                       onClick={() => handleControlPcMedia('next')}
-                      className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                     >
                       <SkipForward className="w-4 h-4" />
                     </button>
@@ -519,7 +519,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                     {[0.8, 1.4, 0.6, 1.8, 1.1, 0.4].map((h, i) => (
                       <span
                         key={i}
-                        className={`w-1 rounded-full bg-purple-500 transition-all ${isPcPlaying ? 'animate-pulse' : 'opacity-40'}`}
+ className={`w-1 rounded-full bg-[var(--accent)] transition-all ${isPcPlaying ? 'animate-pulse' : 'opacity-40'}`}
                         style={{ height: `${h * (isPcPlaying ? 10 : 3)}px` }}
                       />
                     ))}
@@ -537,13 +537,13 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         )}
 
         {activeMode === 'stream' && (
-          <div className="flex-1 flex flex-col justify-between p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex-1 flex flex-col justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-purple-400 block">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">
                   {activePlaylist.service.toUpperCase()}
                 </span>
-                <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
                   {activePlaylist.title}
                 </h4>
               </div>
@@ -554,7 +554,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                   const target = playlists.find((p) => p.id === e.target.value);
                   if (target) setActivePlaylist(target);
                 }}
-                className="px-2 py-1 rounded-xl text-xs bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 max-w-[130px] truncate"
+ className="px-2 py-1 rounded-[var(--radius-md)] text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-strong)] max-w-[130px] truncate"
               >
                 {playlists.map((p) => (
                   <option key={p.id} value={p.id}>{p.title}</option>
@@ -562,12 +562,12 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center justify-between pt-2 mt-2 border-t border-zinc-200 dark:border-zinc-800/80">
+            <div className="flex items-center justify-between pt-2 mt-2 border-t border-[var(--border-default)]">
               <a
                 href={activePlaylist.urlOrId.startsWith('http') ? activePlaylist.urlOrId : `https://open.spotify.com/playlist/${activePlaylist.urlOrId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[11px] font-semibold text-purple-500 hover:text-purple-400 transition-colors"
+ className="flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-text)] hover:text-[var(--accent-text)] transition-colors"
               >
                 <span>Ouvrir sur {activePlaylist.service}</span>
                 <ExternalLink className="w-3 h-3" />
@@ -581,18 +581,18 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         )}
 
         {activeMode === 'zen' && (
-          <div className="flex-1 flex flex-col justify-between p-3 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex-1 flex flex-col justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-purple-400 block">Ambiance Focus</span>
-                <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">Ambiance Focus</span>
+                <h4 className="text-xs font-bold text-[var(--text-primary)]">
                   {ZEN_SOUNDS.find((s) => s.id === activeZenSound)?.name}
                 </h4>
               </div>
 
               <button
                 onClick={toggleZen}
-                className="px-3 py-1 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
+ className="px-3 py-1 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 {isZenPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 <span>{isZenPlaying ? 'Stop' : 'Lancer'}</span>
@@ -607,10 +607,10 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                     setActiveZenSound(s.id);
                     if (isZenPlaying) startZenAudio(s.id);
                   }}
-                  className={`p-1 rounded-lg text-[10px] font-semibold truncate transition-colors cursor-pointer ${
+ className={`p-1 rounded-[var(--radius-sm)] text-[10px] font-semibold truncate transition-colors cursor-pointer ${
                     activeZenSound === s.id
-                      ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                      : 'bg-zinc-200/60 dark:bg-zinc-800/60 text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
+                      : 'bg-[var(--bg-subtle)] text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   {s.icon} {s.name.split(' ')[0]}
@@ -629,9 +629,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
   return (
     <div className="flex flex-col h-full p-4 select-none space-y-3">
       {/* Header avec Statut PC & Onglets */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[var(--border-default)]">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+          <div className="p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
             <Music className="w-4 h-4" />
           </div>
           <div>
@@ -652,7 +652,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         {/* Bouton Ajouter Playlist */}
         <button
           onClick={() => setIsAddingPlaylist(!isAddingPlaylist)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white cursor-pointer shadow-xs transition-colors self-start sm:self-auto"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer shadow-xs transition-colors self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Connecter une playlist</span>
@@ -661,14 +661,14 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
 
       {/* Formulaire d'ajout rapide si ouvert */}
       {isAddingPlaylist && (
-        <form onSubmit={handleAddPlaylist} className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-purple-500/30 space-y-2 animate-in fade-in">
+        <form onSubmit={handleAddPlaylist} className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--accent-border)] space-y-2 animate-in fade-in">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="text"
               value={newPlaylistTitle}
               onChange={(e) => setNewPlaylistTitle(e.target.value)}
               placeholder="Nom de votre playlist (ex: Synthwave Focus)"
-              className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-purple-500"
+ className="px-3 py-1.5 rounded-[var(--radius-md)] text-xs bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-border)]"
               required
             />
             <input
@@ -676,7 +676,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
               value={newPlaylistUrl}
               onChange={(e) => setNewPlaylistUrl(e.target.value)}
               placeholder="Lien Spotify, YouTube ou Deezer"
-              className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-purple-500"
+ className="px-3 py-1.5 rounded-[var(--radius-md)] text-xs bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-border)]"
               required
             />
           </div>
@@ -684,13 +684,13 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             <button
               type="button"
               onClick={() => setIsAddingPlaylist(false)}
-              className="px-3 py-1 rounded-xl text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+ className="px-3 py-1 rounded-[var(--radius-md)] text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-3 py-1 rounded-xl text-xs font-semibold bg-purple-600 text-white cursor-pointer shadow-xs"
+ className="px-3 py-1 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer shadow-xs"
             >
               Sauvegarder dans Syntropy
             </button>
@@ -700,13 +700,13 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
 
       {/* Bannière Détection PC Windows si active */}
       {pcMedia?.active && (
-        <div className="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-between gap-4">
+        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-400 flex-shrink-0">
+            <div className="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-text)] flex-shrink-0">
               <Laptop className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-purple-400 block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">
                 En lecture sur votre PC • {pcAppName}
               </span>
               <h4 className="text-xs font-bold text-zinc-100 truncate">
@@ -721,19 +721,19 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => handleControlPcMedia('previous')}
-              className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-2 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <SkipBack className="w-4 h-4" />
             </button>
             <button
               onClick={() => handleControlPcMedia(isPcPlaying ? 'pause' : 'play')}
-              className="w-9 h-9 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shadow-lg shadow-purple-600/30 cursor-pointer transition-transform active:scale-95"
+ className="w-9 h-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center shadow-lg cursor-pointer transition-transform active:scale-95"
             >
               {isPcPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
             </button>
             <button
               onClick={() => handleControlPcMedia('next')}
-              className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-2 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <SkipForward className="w-4 h-4" />
             </button>
@@ -744,10 +744,10 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
       {/* Grille Playlists + Sons d'ambiance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 min-h-0">
         {/* Colonne 1 : Mes Playlists Connectées */}
-        <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between">
+        <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold flex items-center gap-1.5">
-              <ListMusic className="w-3.5 h-3.5 text-purple-500" />
+              <ListMusic className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <span>Vos Playlists</span>
             </span>
             <span className="text-[10px] text-zinc-500 font-mono">{playlists.length} connectées</span>
@@ -760,14 +760,14 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                 <div
                   key={p.id}
                   onClick={() => setActivePlaylist(p)}
-                  className={`p-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+ className={`p-2 rounded-[var(--radius-md)] border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-purple-500 bg-purple-500/15 text-purple-300 font-bold'
-                      : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/40 text-zinc-400 hover:text-zinc-200'
+                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold'
+                      : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   <div className="min-w-0 flex-1 flex items-center gap-2">
-                    <span className="text-[9px] px-1.5 py-0.5 rounded-md font-mono uppercase bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded-md font-mono uppercase bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                       {p.service}
                     </span>
                     <span className="text-xs truncate">{p.title}</span>
@@ -779,14 +779,14 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-purple-400"
+ className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-[var(--accent-text)]"
                     >
                       <ExternalLink className="w-3 h-3" />
                     </a>
                     {playlists.length > 1 && (
                       <button
                         onClick={(e) => handleDeletePlaylist(p.id, e)}
-                        className="p-1 rounded-md hover:bg-zinc-800 text-zinc-500 hover:text-rose-400 cursor-pointer"
+ className="p-1 rounded-md hover:bg-zinc-800 text-zinc-500 hover:text-rose-400 cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -799,7 +799,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
 
           {/* Lecteur iframe miniature */}
           {embedUrl && (
-            <div className="mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="mt-2 pt-2 border-t border-[var(--border-default)]">
               <iframe
                 src={embedUrl}
                 width="100%"
@@ -807,14 +807,14 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                 frameBorder="0"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"
-                className="rounded-xl shadow-xs"
+ className="rounded-[var(--radius-md)] shadow-xs"
               />
             </div>
           )}
         </div>
 
         {/* Colonne 2 : Générateur Zen & Ondes Cérébrales */}
-        <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between">
+        <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Headphones className="w-3.5 h-3.5 text-cyan-400" />
@@ -822,8 +822,8 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             </span>
             <button
               onClick={toggleZen}
-              className={`px-2.5 py-1 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
-                isZenPlaying ? 'bg-rose-600 text-white' : 'bg-purple-600 text-white'
+ className={`px-2.5 py-1 rounded-[var(--radius-md)] text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
+                isZenPlaying ? 'bg-rose-600 text-white' : 'bg-[var(--accent)] text-[var(--accent-fg)]'
               }`}
             >
               {isZenPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
@@ -841,15 +841,15 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                     setActiveZenSound(s.id);
                     if (isZenPlaying) startZenAudio(s.id);
                   }}
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+ className={`p-2 rounded-[var(--radius-md)] border text-left transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'border-purple-500 bg-purple-500/15 text-purple-300 font-bold'
-                      : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/40 text-zinc-400 hover:text-zinc-200'
+                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold'
+                      : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span>{s.icon}</span>
-                    {isSelected && <Check className="w-3 h-3 text-purple-400" />}
+                    {isSelected && <Check className="w-3 h-3 text-[var(--accent-text)]" />}
                   </div>
                   <div>
                     <span className="text-[11px] font-bold block mt-1">{s.name}</span>
@@ -861,10 +861,10 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
           </div>
 
           {/* Contrôle du Volume */}
-          <div className="flex items-center gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 mt-2">
+          <div className="flex items-center gap-2 pt-2 border-t border-[var(--border-default)] mt-2">
             <button
               onClick={() => setIsMuted(!isMuted)}
-              className="p-1 rounded-md text-zinc-400 hover:text-zinc-200 cursor-pointer"
+ className="p-1 rounded-md text-zinc-400 hover:text-zinc-200 cursor-pointer"
             >
               {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
             </button>
@@ -882,7 +882,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                   gainNodeRef.current.gain.setValueAtTime(val * 0.15, audioCtxRef.current.currentTime);
                 }
               }}
-              className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
+ className="w-full h-1.5 bg-zinc-800 rounded-[var(--radius-sm)] appearance-none cursor-pointer accent-[var(--accent)]"
             />
           </div>
         </div>

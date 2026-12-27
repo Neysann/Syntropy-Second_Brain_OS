@@ -189,102 +189,56 @@ export const CalendarWidget: React.FC = () => {
       : ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   }, [settings.firstDayOfWeek]);
 
-  const isNothing = settings.uiStyle === 'nothing';
-
   return (
-    <div
-      className={`p-6 rounded-2xl border transition-all duration-300 ${
-        isNothing
-          ? 'bg-black border-white/10 text-white shadow-none font-ntype'
-          : theme === 'dark'
-          ? 'bg-zinc-900/80 border-zinc-800/80 text-zinc-100 shadow-md shadow-black/20'
-          : 'bg-white border-zinc-200 text-zinc-900 shadow-sm'
-      }`}
-    >
+    <div className="p-5 sm:p-6 surface-card text-[var(--text-primary)]">
       {/* Header du Widget */}
-      <div className="flex items-center justify-between pb-4 border-b border-inherit mb-4">
-        <div className="flex items-center gap-2">
-          {isNothing ? (
-            <span className="nothing-red-dot" />
-          ) : (
-            <CalendarIcon
-              className="w-5 h-5 text-indigo-500 dark:text-indigo-400"
-            />
-          )}
-          <h2 className={`text-base font-bold ${isNothing ? 'font-ndot tracking-widest uppercase text-white' : ''}`}>
-            {isNothing ? 'CALENDAR // PROJECTS' : 'Calendrier des Projets'}
-          </h2>
-          <span
-            className={`text-xs px-2.5 py-0.5 rounded-full ${
-              isNothing
-                ? 'bg-zinc-950 text-zinc-400 border border-white/10 font-ndot tracking-wider'
-                : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono font-semibold'
-            }`}
-          >
-            {projects.filter((p) => p.deadline).length} {isNothing ? 'DEADLINES' : 'échéances'}
+      <div className="flex items-center justify-between pb-4 border-b border-[var(--border-default)] mb-4">
+        <div className="flex items-center gap-2.5">
+          <CalendarIcon className="w-4 h-4 text-[var(--accent-text)]" />
+          <h2 className="text-base font-semibold tracking-tight">Calendrier des Projets</h2>
+          <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
+            {projects.filter((p) => p.deadline).length} échéances
           </span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={goToToday}
-            className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors cursor-pointer ${
-              isNothing
-                ? 'border-white/10 bg-zinc-950 text-zinc-300 hover:text-white hover:border-white/30 font-ndot uppercase text-[10px]'
-                : theme === 'dark'
-                ? 'border-zinc-700 bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700'
-                : 'border-zinc-300 bg-zinc-100 text-zinc-700 hover:text-zinc-900 hover:bg-zinc-200'
-            }`}
+            className="h-7 px-2.5 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
           >
-            {isNothing ? 'TODAY' : "Aujourd'hui"}
+            Aujourd&apos;hui
           </button>
           <Link
             href="/calendar"
-            className={`text-xs font-semibold flex items-center gap-1 ${
-              isNothing
-                ? 'text-zinc-400 hover:text-white font-ndot uppercase tracking-wider text-[10px]'
-                : 'text-indigo-600 dark:text-indigo-400 hover:text-indigo-500'
-            }`}
+            className="text-xs font-semibold flex items-center gap-1 text-[var(--accent-text)] hover:underline"
           >
-            {isNothing ? 'FULL VIEW' : 'Vue complète'}
+            Vue complète
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Grille Mensuelle (7 colonnes sur lg) */}
+        {/* Grille Mensuelle */}
         <div className="lg:col-span-7 space-y-3">
-          {/* Navigation du mois */}
           <div className="flex items-center justify-between">
-            <h3
-              className={`${
-                isNothing
-                  ? 'text-sm font-ndot uppercase tracking-widest text-white'
-                  : 'text-sm font-semibold capitalize tracking-tight text-zinc-300 dark:text-zinc-200'
-              }`}
-            >
+            <h3 className="text-sm font-semibold capitalize tracking-tight text-[var(--text-primary)]">
               {monthName}
             </h3>
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={goToPreviousMonth}
-                className={`p-1 rounded-lg transition-colors ${
-                  isNothing
-                    ? 'hover:bg-zinc-900 text-zinc-400 hover:text-white border border-transparent hover:border-zinc-800'
-                    : 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200'
-                }`}
+                className="p-1.5 rounded-[var(--radius-sm)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 title="Mois précédent"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={goToNextMonth}
-                className={`p-1 rounded-lg transition-colors ${
-                  isNothing
-                    ? 'hover:bg-zinc-900 text-zinc-400 hover:text-white border border-transparent hover:border-zinc-800'
-                    : 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200'
-                }`}
+                className="p-1.5 rounded-[var(--radius-sm)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 title="Mois suivant"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -292,18 +246,12 @@ export const CalendarWidget: React.FC = () => {
             </div>
           </div>
 
-          {/* Jours de la semaine */}
-          <div
-            className={`grid grid-cols-7 text-center py-1 border-b border-inherit ${
-              isNothing ? 'text-[10px] font-mono text-zinc-400' : 'text-[11px] font-semibold text-zinc-500'
-            }`}
-          >
+          <div className="grid grid-cols-7 text-center py-1.5 border-b border-[var(--border-default)] label-caps">
             {weekdays.map((wd) => (
               <span key={wd}>{wd}</span>
             ))}
           </div>
 
-          {/* Grille des jours */}
           <div className="grid grid-cols-7 gap-1">
             {calendarDays.map((item, idx) => {
               const isSelected = item.dateStr === selectedDateStr;
@@ -313,49 +261,27 @@ export const CalendarWidget: React.FC = () => {
               return (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setSelectedDateStr(item.dateStr)}
-                  className={`min-h-[42px] p-1 rounded-xl flex flex-col items-center justify-between text-xs transition-all relative group
-                    ${
-                      isSelected
-                        ? isNothing
-                          ? 'bg-white text-black font-bold ring-1 ring-white shadow-none'
-                          : 'bg-indigo-600 text-white font-bold shadow-md shadow-indigo-600/30 ring-2 ring-indigo-400/50'
-                        : item.isToday
-                        ? isNothing
-                          ? 'bg-zinc-900 border border-[#D71920] text-white font-bold'
-                          : theme === 'dark'
-                          ? 'bg-zinc-800 border border-indigo-500/50 text-indigo-400 font-bold'
-                          : 'bg-indigo-50 border border-indigo-400 text-indigo-700 font-bold'
-                        : item.isCurrentMonth
-                        ? isNothing
-                          ? 'hover:bg-zinc-900 text-zinc-200'
-                          : theme === 'dark'
-                          ? 'hover:bg-zinc-800/60 text-zinc-300'
-                          : 'hover:bg-zinc-100 text-zinc-800'
-                        : isNothing
-                        ? 'text-zinc-700 hover:bg-zinc-950/40'
-                        : theme === 'dark'
-                        ? 'text-zinc-600 hover:bg-zinc-850/30'
-                        : 'text-zinc-400 hover:bg-zinc-100/50'
-                    }`}
+                  className={`min-h-[42px] p-1 rounded-[var(--radius-sm)] flex flex-col items-center justify-between text-xs transition-colors relative cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-transparent font-semibold'
+                      : item.isToday
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] font-semibold'
+                      : item.isCurrentMonth
+                      ? 'border-transparent hover:bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                      : 'border-transparent text-[var(--text-muted)] opacity-60 hover:bg-[var(--bg-elevated)]'
+                  }`}
                 >
-                  <span className={`${isNothing ? 'font-ndot text-xs tracking-wider' : 'text-[11px]'}`}>
-                    {item.dayNumber}
-                  </span>
-                  {isNothing && item.isToday && !isSelected && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#D71920] absolute top-1 right-1" />
-                  )}
+                  <span className="font-mono text-[11px]">{item.dayNumber}</span>
 
-                  {/* Puces de couleur pour les événements et projets de ce jour */}
                   {(hasEvents || hasProjects) && (
                     <div className="flex items-center gap-1 mt-0.5 flex-wrap justify-center">
                       {item.events.slice(0, 2).map((ev) => (
                         <span
                           key={ev.id}
                           className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                          style={{
-                            backgroundColor: isSelected ? '#ffffff' : ev.color || '#3b82f6',
-                          }}
+                          style={{ backgroundColor: isSelected ? 'var(--accent-fg)' : ev.color || '#3b82f6' }}
                           title={`Événement : ${ev.title}`}
                         />
                       ))}
@@ -363,15 +289,13 @@ export const CalendarWidget: React.FC = () => {
                         <span
                           key={p.id}
                           className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                          style={{
-                            backgroundColor: isSelected ? '#ffffff' : p.color || '#6366f1',
-                          }}
+                          style={{ backgroundColor: isSelected ? 'var(--accent-fg)' : p.color || 'var(--accent)' }}
                           title={`Projet : ${p.title}`}
                         />
                       ))}
-                      {(item.events.length + item.projects.length) > 3 && (
+                      {item.events.length + item.projects.length > 3 && (
                         <span className="text-[8px] font-mono leading-none font-bold">
-                          +{(item.events.length + item.projects.length) - 3}
+                          +{item.events.length + item.projects.length - 3}
                         </span>
                       )}
                     </div>
@@ -382,129 +306,87 @@ export const CalendarWidget: React.FC = () => {
           </div>
         </div>
 
-        {/* Détail de la date sélectionnée & Prochaines échéances (5 colonnes sur lg) */}
-        <div className="lg:col-span-5 space-y-4 lg:border-l lg:pl-6 border-inherit">
-          {/* Détail du jour sélectionné */}
+        {/* Détail du jour sélectionné & Prochaines échéances */}
+        <div className="lg:col-span-5 space-y-4 lg:border-l lg:pl-6 border-[var(--border-default)]">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                Planning du {new Date(selectedDateStr + 'T00:00:00').toLocaleDateString('fr-FR', {
+              <span className="label-caps">
+                Planning du{' '}
+                {new Date(selectedDateStr + 'T00:00:00').toLocaleDateString('fr-FR', {
                   day: 'numeric',
                   month: 'short',
                 })}
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">
+              <span className="font-mono text-[10px] px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-secondary)]">
                 {selectedDateEvents.length + selectedDateProjects.length} élément(s)
               </span>
             </div>
 
             {selectedDateEvents.length === 0 && selectedDateProjects.length === 0 && selectedDateTasks.length === 0 ? (
-              <div
-                className={`p-4 rounded-xl border text-center text-xs space-y-1 ${
-                  theme === 'dark'
-                    ? 'border-zinc-800/80 bg-zinc-950/40 text-zinc-500'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-500'
-                }`}
-              >
+              <div className="p-4 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] text-center text-xs text-[var(--text-muted)] space-y-1">
                 <p>Aucun événement ou projet prévu pour ce jour.</p>
-                <Link
-                  href="/calendar"
-                  className="text-indigo-400 hover:underline font-medium inline-block mt-1"
-                >
+                <Link href="/calendar" className="text-[var(--accent-text)] hover:underline font-medium inline-block mt-1">
                   Ouvrir le calendrier complet →
                 </Link>
               </div>
             ) : (
               <div className="space-y-2">
-                {/* Événements simples */}
                 {selectedDateEvents.map((ev) => (
                   <div
                     key={ev.id}
-                    className={`p-3 rounded-xl border flex items-center justify-between text-xs transition-colors ${
-                      isNothing
-                        ? 'bg-[#0b0b0d] border-zinc-800/90'
-                        : theme === 'dark'
-                        ? 'bg-zinc-950/60 border-zinc-800'
-                        : 'bg-zinc-50 border-zinc-200'
-                    }`}
+                    className="p-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="flex items-center gap-2.5 truncate">
                       <span
                         className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: isNothing ? '#ffffff' : (ev.color || '#3b82f6') }}
+                        style={{ backgroundColor: ev.color || '#3b82f6' }}
                       />
                       <div className="truncate">
-                        <span className="font-semibold truncate block text-zinc-200 dark:text-zinc-100">
-                          {ev.title}
-                        </span>
-                        <span className="text-[10px] text-zinc-500">
-                          {ev.allDay ? 'Journée entière' : ev.startDate.includes('T') ? ev.startDate.split('T')[1].substring(0, 5) : ''}
+                        <span className="font-semibold truncate block text-[var(--text-primary)]">{ev.title}</span>
+                        <span className="text-[10px] text-[var(--text-muted)]">
+                          {ev.allDay
+                            ? 'Journée entière'
+                            : ev.startDate.includes('T')
+                            ? ev.startDate.split('T')[1].substring(0, 5)
+                            : ''}
                           {ev.location ? ` • ${ev.location}` : ''}
                         </span>
                       </div>
                     </div>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold ${
-                        isNothing
-                          ? 'bg-zinc-900 text-zinc-300 border border-zinc-800 uppercase text-[9px]'
-                          : 'bg-blue-500/20 text-blue-400'
-                      }`}
-                    >
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-[var(--radius-sm)] bg-[#2563EB]/12 text-[#3b82f6] border border-[#2563EB]/30 font-medium flex-shrink-0">
                       Événement
                     </span>
                   </div>
                 ))}
 
-                {/* Projets */}
                 {selectedDateProjects.map((p) => (
                   <div
                     key={p.id}
-                    className={`p-3 rounded-xl border flex items-center justify-between text-xs transition-colors ${
-                      isNothing
-                        ? 'bg-[#0b0b0d] border-zinc-800/90'
-                        : theme === 'dark'
-                        ? 'bg-zinc-950/60 border-zinc-800'
-                        : 'bg-zinc-50 border-zinc-200'
-                    }`}
+                    className="p-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="flex items-center gap-2.5 truncate">
                       <span
                         className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: isNothing ? '#D71920' : (p.color || '#6366f1') }}
+                        style={{ backgroundColor: p.color || 'var(--accent)' }}
                       />
                       <div className="truncate">
-                        <span className="font-semibold truncate block text-zinc-200 dark:text-zinc-100">
-                          {p.title}
-                        </span>
-                        <span className="text-[10px] text-zinc-500 capitalize">{p.category}</span>
+                        <span className="font-semibold truncate block text-[var(--text-primary)]">{p.title}</span>
+                        <span className="text-[10px] text-[var(--text-muted)] capitalize">{p.category}</span>
                       </div>
                     </div>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold ${
-                        isNothing
-                          ? 'bg-zinc-900 text-zinc-300 border border-zinc-800 uppercase text-[9px]'
-                          : 'bg-indigo-500/20 text-indigo-400'
-                      }`}
-                    >
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] font-medium flex-shrink-0">
                       Échéance
                     </span>
                   </div>
                 ))}
 
-                {/* Tâches */}
                 {selectedDateTasks.map((t) => (
                   <div
                     key={t.id}
-                    className={`p-2.5 rounded-xl border flex items-center justify-between text-xs ${
-                      isNothing
-                        ? 'bg-[#0b0b0d] border-zinc-800/80 text-zinc-300'
-                        : theme === 'dark'
-                        ? 'bg-zinc-950/40 border-zinc-800/60 text-zinc-400'
-                        : 'bg-zinc-50 border-zinc-200 text-zinc-600'
-                    }`}
+                    className="p-2.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]"
                   >
                     <span className="truncate">Tâche : {t.title}</span>
-                    <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700/50">
+                    <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
                       {t.priority}
                     </span>
                   </div>
@@ -513,19 +395,14 @@ export const CalendarWidget: React.FC = () => {
             )}
           </div>
 
-          {/* Prochaines échéances globales */}
-          <div className="pt-2 border-t border-inherit">
-            <h4 className="text-xs font-semibold text-zinc-400 mb-2 flex items-center gap-1.5">
-              <Clock
-                className={`w-3.5 h-3.5 ${isNothing ? 'text-[#D71920]' : 'text-amber-500'}`}
-              />
-              <span className={isNothing ? 'font-mono uppercase tracking-wider text-[11px]' : ''}>
-                Prochaines livraisons de projets
-              </span>
+          <div className="pt-3 border-t border-[var(--border-default)]">
+            <h4 className="label-caps mb-2 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#D97706]" />
+              <span>Prochaines livraisons de projets</span>
             </h4>
 
             {upcomingProjects.length === 0 ? (
-              <p className="text-xs text-zinc-500 italic">Aucune date limite définie sur vos projets.</p>
+              <p className="text-xs text-[var(--text-muted)]">Aucune date limite définie sur vos projets.</p>
             ) : (
               <div className="space-y-2">
                 {upcomingProjects.map((p) => {
@@ -535,37 +412,23 @@ export const CalendarWidget: React.FC = () => {
                   return (
                     <div
                       key={p.id}
-                      className={`p-2.5 rounded-xl border flex items-center justify-between text-xs transition-colors ${
-                        isNothing
-                          ? 'bg-[#0b0b0d] border-zinc-800/80 hover:border-zinc-700'
-                          : theme === 'dark'
-                          ? 'bg-zinc-950/30 border-zinc-800/70 hover:border-zinc-700'
-                          : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300'
-                      }`}
+                      className="p-2.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-xs transition-colors"
                     >
                       <div className="flex items-center gap-2 truncate">
                         <span
                           className="w-2 h-2 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: isNothing ? '#D71920' : (p.color || '#6366f1') }}
+                          style={{ backgroundColor: p.color || 'var(--accent)' }}
                         />
-                        <span className="font-medium truncate text-zinc-300 dark:text-zinc-200">
-                          {p.title}
-                        </span>
+                        <span className="font-medium truncate text-[var(--text-primary)]">{p.title}</span>
                       </div>
 
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold flex-shrink-0 ${
+                        className={`font-mono text-[10px] px-2 py-0.5 rounded-[var(--radius-sm)] font-semibold border flex-shrink-0 ${
                           isLate
-                            ? isNothing
-                              ? 'bg-[#D71920]/20 text-[#D71920] border border-[#D71920]/40'
-                              : 'bg-rose-500/20 text-rose-400'
+                            ? 'bg-[#DC2626]/12 text-[#DC2626] dark:text-[#f87171] border-[#DC2626]/30'
                             : isToday
-                            ? isNothing
-                              ? 'bg-white/10 text-white border border-white/30'
-                              : 'bg-amber-500/20 text-amber-400'
-                            : isNothing
-                            ? 'bg-zinc-900 text-zinc-300 border border-zinc-800'
-                            : 'bg-zinc-800 text-zinc-400'
+                            ? 'bg-[#D97706]/12 text-[#D97706] dark:text-[#fbbf24] border-[#D97706]/30'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-default)]'
                         }`}
                       >
                         {isLate

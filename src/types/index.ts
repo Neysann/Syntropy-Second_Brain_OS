@@ -11,29 +11,20 @@ export type ProjectStatus = 'active' | 'on_hold' | 'completed' | 'archived';
 export type ThemeMode = 'dark' | 'light';
 
 export type ThemeSetting = 'light' | 'dark' | 'auto';
-export type AccentColor = 'purple' | 'aether' | 'cyan' | 'emerald' | 'amber' | 'red' | 'rose' | 'mix' | 'monochrome' | 'cyberpunk';
-export type DarkBgStyle = 'zinc' | 'oled';
-export type NeonIntensity = 'vibrant' | 'subtle' | 'none';
+export type AccentColor = 'indigo' | 'blue' | 'emerald' | 'rose' | 'amber' | 'mono';
 export type TypographyStyle = 'sans' | 'serif' | 'mono';
 export type DisplayDensity = 'comfortable' | 'compact';
 export type DefaultEditorMode = 'write' | 'split' | 'preview';
 export type AutoSaveDelay = 500 | 2000 | 5000;
 export type StartupView = '/' | '/tasks' | '/notes' | '/calendar';
 export type FirstDayOfWeek = 'monday' | 'sunday';
-export type UiStyle = 'syntropy' | 'nothing' | 'cyberpunk' | string;
 
 export interface AppSettings {
-  // 1. Apparence & Personnalisation (UI / UX)
-  uiStyle?: UiStyle; // 'syntropy' (Liquid Glass) ou 'nothing' (Nothing OS DA)
+  // 1. Apparence & Personnalisation (Système Professional)
   theme: ThemeSetting;
   accentColor: AccentColor;
-  previousAccentColor?: AccentColor;
-  darkBgStyle: DarkBgStyle;
-  neonIntensity: NeonIntensity;
   typography: TypographyStyle;
   density: DisplayDensity;
-  surfaceTransparency?: number; // 0 à 45 % (défaut 35)
-  reduceTransparency?: boolean; // désactive les effets de flou et de translucidité (défaut false)
 
   // 2. Éditeur de Notes & Markdown
   defaultEditorMode: DefaultEditorMode;

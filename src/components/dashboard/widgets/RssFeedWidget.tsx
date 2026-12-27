@@ -84,7 +84,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
 
     return (
       <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5 truncate">
             <Rss className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
             <span className="truncate">Veille</span>
@@ -94,12 +94,12 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
           </span>
         </div>
 
-        <div className="my-auto p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
+        <div className="my-auto p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
           <a
             href={topArt.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-amber-600 line-clamp-2"
+ className="text-xs font-semibold text-[var(--text-primary)] hover:text-amber-600 line-clamp-2"
           >
             {topArt.title}
           </a>
@@ -109,12 +109,12 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1 border-t border-zinc-100 dark:border-zinc-800/60">
+        <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1 border-t border-[var(--border-default)]">
           <a
             href={topArt.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-amber-600 flex items-center gap-0.5"
+ className="hover:text-amber-600 flex items-center gap-0.5"
           >
             <span>Lire</span>
             <ExternalLink className="w-2.5 h-2.5" />
@@ -122,7 +122,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
           <button
             type="button"
             onClick={() => handleSaveToResources(topArt)}
-            className="text-amber-600 dark:text-amber-400 font-medium hover:underline cursor-pointer flex items-center gap-0.5"
+ className="text-amber-600 dark:text-amber-400 font-medium hover:underline cursor-pointer flex items-center gap-0.5"
           >
             {isSaved ? <Check className="w-3 h-3 text-emerald-500" /> : <BookmarkPlus className="w-3 h-3" />}
             <span>{isSaved ? 'Sauvé' : 'Sauver'}</span>
@@ -145,13 +145,13 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
 
     return (
       <div className="flex flex-col h-full justify-between p-3.5 select-none gap-3">
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <div className="p-1.5 rounded-[var(--radius-sm)] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <Rss className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                 <span>Agrégateur de Veille Technologique</span>
                 <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
                   {DEFAULT_ARTICLES.length} flux
@@ -169,12 +169,12 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
                 placeholder="Filtrer les articles..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-6 pr-2 py-1 text-[11px] rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none w-32 sm:w-44"
+ className="pl-6 pr-2 py-1 text-[11px] rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-zinc-400 focus:outline-none w-32 sm:w-44"
               />
             </div>
             <Link
               href="/resources"
-              className="text-[10px] font-medium px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors flex items-center gap-1"
+ className="text-[10px] font-medium px-2 py-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors flex items-center gap-1"
             >
               <span>Ressources</span>
               <ExternalLink className="w-2.5 h-2.5" />
@@ -189,10 +189,10 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+ className={`px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
                 selectedCategory === cat
                   ? 'bg-amber-600 text-white'
-                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-zinc-900'
               }`}
             >
               {cat === 'all' ? 'Tous les flux' : cat}
@@ -207,7 +207,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
             return (
               <div
                 key={art.id}
-                className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between hover:border-amber-500/40 transition-all group"
+ className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between hover:border-amber-500/40 transition-all group"
               >
                 <div>
                   <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400 mb-1">
@@ -218,22 +218,22 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
                     href={art.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:text-amber-500 line-clamp-2"
+ className="text-xs font-bold text-[var(--text-primary)] hover:text-amber-500 line-clamp-2"
                   >
                     {art.title}
                   </a>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-zinc-800/60 text-[10px]">
+                <div className="flex items-center justify-between pt-2 border-t border-[var(--border-default)] text-[10px]">
                   <span className="text-zinc-400 font-mono">{art.source}</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleSaveToResources(art)}
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
+ className={`px-2 py-0.5 rounded text-[10px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
                         isSaved
                           ? 'bg-emerald-500/15 text-emerald-600 border border-emerald-500/30'
-                          : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                          : 'bg-zinc-100 hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {isSaved ? <Check className="w-2.5 h-2.5" /> : <BookmarkPlus className="w-2.5 h-2.5" />}
@@ -243,7 +243,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
                       href={art.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+ className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                     >
                       <ExternalLink className="w-3 h-3" />
                     </a>
@@ -262,7 +262,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
   // ==========================================
   return (
     <div className="flex flex-col h-full justify-between p-3 select-none">
-      <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)] mb-1.5">
         <span className="flex items-center gap-1.5">
           <Rss className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
           <span>Flux RSS / Veille</span>
@@ -276,24 +276,24 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
           return (
             <div
               key={art.id}
-              className="p-2 rounded-xl bg-zinc-50/90 dark:bg-zinc-900/60 hover:bg-zinc-100/90 dark:hover:bg-zinc-800/60 border border-zinc-200/90 dark:border-zinc-800/80 transition-all flex flex-col gap-1 group"
+ className="p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] transition-all flex flex-col gap-1 group"
             >
               <div className="flex items-start justify-between gap-2">
                 <a
                   href={art.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-amber-500 transition-colors line-clamp-1 flex-1"
+ className="text-xs font-semibold text-[var(--text-primary)] hover:text-amber-500 transition-colors line-clamp-1 flex-1"
                 >
                   {art.title}
                 </a>
                 <button
                   type="button"
                   onClick={() => handleSaveToResources(art)}
-                  className={`p-1 rounded transition-colors cursor-pointer shrink-0 ${
+ className={`p-1 rounded transition-colors cursor-pointer shrink-0 ${
                     isSaved
                       ? 'text-emerald-500 bg-emerald-500/10'
-                      : 'text-zinc-400 hover:text-amber-500 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                      : 'text-zinc-400 hover:text-amber-500 hover:bg-[var(--bg-subtle)]'
                   }`}
                   title={isSaved ? 'Déjà enregistré dans vos Ressources' : 'Sauvegarder dans mes Ressources'}
                 >

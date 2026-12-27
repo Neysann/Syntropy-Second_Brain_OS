@@ -15,9 +15,9 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
       <div
-        className={`w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[88vh] transition-all relative ${
+ className={`w-full max-w-2xl rounded-[var(--radius-md)] border shadow-2xl overflow-hidden flex flex-col max-h-[88vh] transition-all relative ${
           theme === 'dark'
             ? 'bg-zinc-950 border-zinc-800 text-zinc-100 shadow-emerald-950/30'
             : 'bg-white border-zinc-200 text-zinc-900 shadow-2xl'
@@ -26,7 +26,7 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
         {/* Header */}
         <div className="p-6 border-b border-inherit flex items-center justify-between bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25">
+            <div className="w-10 h-10 rounded-[var(--radius-md)] bg-gradient-to-tr from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25">
               <Wallet className="w-5 h-5" />
             </div>
             <div>
@@ -44,7 +44,7 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-2 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
             title="Fermer"
           >
             <X className="w-5 h-5" />
@@ -54,7 +54,7 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
         {/* Contenu */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1 scrollbar-thin text-xs sm:text-sm">
           {/* Étape 1 : Solde Net & KPI */}
-          <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-2">
+          <div className="p-4 rounded-[var(--radius-md)] border border-zinc-800 bg-zinc-900/60 space-y-2">
             <div className="flex items-center gap-2 text-emerald-400 font-bold">
               <ArrowDownLeft className="w-4 h-4" />
               <span>1. Solde Net & Équilibre Mensuel</span>
@@ -76,8 +76,8 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
           </div>
 
           {/* Étape 2 : Plafond Mensuel */}
-          <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-2">
-            <div className="flex items-center gap-2 text-indigo-400 font-bold">
+          <div className="p-4 rounded-[var(--radius-md)] border border-zinc-800 bg-zinc-900/60 space-y-2">
+            <div className="flex items-center gap-2 text-[var(--accent-text)] font-bold">
               <Target className="w-4 h-4" />
               <span>2. Plafond Alloué & Jauge de Consommation</span>
             </div>
@@ -92,7 +92,7 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
           </div>
 
           {/* Étape 3 : Camembert SVG */}
-          <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-2">
+          <div className="p-4 rounded-[var(--radius-md)] border border-zinc-800 bg-zinc-900/60 space-y-2">
             <div className="flex items-center gap-2 text-teal-400 font-bold">
               <PieChart className="w-4 h-4" />
               <span>3. Camembert Interactif des Dépenses</span>
@@ -108,8 +108,8 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
           </div>
 
           {/* Étape 4 : Ajout d'opérations */}
-          <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-2">
-            <div className="flex items-center gap-2 text-purple-400 font-bold">
+          <div className="p-4 rounded-[var(--radius-md)] border border-zinc-800 bg-zinc-900/60 space-y-2">
+            <div className="flex items-center gap-2 text-[var(--accent-text)] font-bold">
               <Plus className="w-4 h-4" />
               <span>4. Enregistrer des Opérations</span>
             </div>
@@ -123,7 +123,7 @@ export const BudgetTutorialModal: React.FC<BudgetTutorialModalProps> = ({ isOpen
         <div className="p-4 border-t border-inherit flex items-center justify-end bg-zinc-950/80">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/20 transition-all cursor-pointer"
+ className="px-5 py-2 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/20 transition-all cursor-pointer"
           >
             J'ai compris, gérer mon budget !
           </button>

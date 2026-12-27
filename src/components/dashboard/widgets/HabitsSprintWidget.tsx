@@ -58,19 +58,19 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
   if (size === 'small') {
     return (
       <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5 truncate">
-            <Zap className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
+            <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] " />
             <span className="truncate">Sprint J{currentDayIndex}</span>
           </span>
-          <span className="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 font-bold">
+          <span className="text-[10px] font-mono text-[var(--accent-text)] font-bold">
             {checkedTodayCount}/{activeHabits.length}
           </span>
         </div>
 
-        <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden my-1">
+        <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden my-1">
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300"
+ className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
             style={{ width: `${percentToday}%` }}
           />
         </div>
@@ -78,7 +78,7 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
         {activeHabits.length === 0 || !activeCycle ? (
           <div className="my-auto text-center text-xs text-zinc-500">
             <p className="text-[10px] mb-1">Aucun sprint actif</p>
-            <Link href="/habits" className="text-indigo-600 dark:text-indigo-400 text-[10px] font-semibold underline">
+            <Link href="/habits" className="text-[var(--accent-text)] text-[10px] font-semibold underline">
               Démarrer
             </Link>
           </div>
@@ -90,10 +90,10 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                 <div
                   key={habit.id}
                   onClick={() => toggleHabitDay(activeCycle.id, habit.id, currentDayIndex)}
-                  className={`flex items-center justify-between p-1.5 rounded-lg border text-xs cursor-pointer transition-all ${
+ className={`flex items-center justify-between p-1.5 rounded-[var(--radius-sm)] border text-xs cursor-pointer transition-all ${
                     isDone
-                      ? 'bg-purple-500/15 border-purple-500/30 text-purple-900 dark:text-purple-200'
-                      : 'bg-zinc-50 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] '
+                      : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)]'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 truncate">
@@ -103,8 +103,8 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                     </span>
                   </div>
                   <div
-                    className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${
-                      isDone ? 'bg-purple-600 border-purple-500 text-white' : 'border-zinc-300 dark:border-zinc-600'
+ className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${
+                      isDone ? 'bg-[var(--accent)] border-[var(--accent-border)] text-[var(--accent-fg)]' : 'border-zinc-300 dark:border-zinc-600'
                     }`}
                   >
                     {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -118,7 +118,7 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
         <div className="text-center pt-0.5">
           <Link
             href="/habits"
-            className="text-[9px] text-zinc-400 hover:text-indigo-500 transition-colors inline-flex items-center gap-0.5"
+ className="text-[9px] text-zinc-400 hover:text-[var(--accent-text)] transition-colors inline-flex items-center gap-0.5"
           >
             <span>Détails du sprint</span>
             <ChevronRight className="w-2.5 h-2.5" />
@@ -135,16 +135,16 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
     return (
       <div className="flex flex-col h-full justify-between p-3.5 select-none gap-3">
         {/* En-tête large */}
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <div className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
               <Zap className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                 <span>Matrice Complète du Sprint 10 Jours</span>
                 {activeCycle && (
-                  <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold">
+                  <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold">
                     Jour {currentDayIndex} / 10
                   </span>
                 )}
@@ -157,7 +157,7 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
 
           <Link
             href="/habits"
-            className="text-[10px] font-medium px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors flex items-center gap-1"
+ className="text-[10px] font-medium px-2 py-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] dark:hover:bg-zinc-700 text-[var(--text-secondary)] transition-colors flex items-center gap-1"
           >
             <span>Gérer les habitudes</span>
             <ChevronRight className="w-3 h-3" />
@@ -166,13 +166,13 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
 
         {/* Matrice des 10 jours */}
         {!activeCycle ? (
-          <div className="my-auto text-center p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
-            <p className="text-xs text-zinc-700 dark:text-zinc-300 mb-2 font-medium">
+          <div className="my-auto text-center p-4 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)]">
+            <p className="text-xs text-[var(--text-secondary)] mb-2 font-medium">
               Aucun sprint de 10 jours n&apos;est actuellement en cours.
             </p>
             <Link
               href="/habits"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-xs"
+ className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold shadow-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Démarrer un nouveau cycle 10 jours</span>
@@ -182,14 +182,14 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
           <div className="flex-1 overflow-x-auto overflow-y-auto max-h-[220px] scrollbar-thin">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-400 font-mono">
+                <tr className="border-b border-[var(--border-default)] text-[10px] text-zinc-400 font-mono">
                   <th className="py-1 px-2 font-semibold">Habitude</th>
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((d) => (
                     <th
                       key={d}
-                      className={`py-1 px-1 text-center font-bold ${
+ className={`py-1 px-1 text-center font-bold ${
                         d === currentDayIndex
-                          ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 rounded-t'
+                          ? 'text-[var(--accent-text)] bg-[var(--accent-soft)] rounded-t'
                           : ''
                       }`}
                     >
@@ -201,7 +201,7 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
                 {activeHabits.map((habit) => (
                   <tr key={habit.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/40 transition-colors">
-                    <td className="py-1.5 px-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 truncate max-w-[130px]">
+                    <td className="py-1.5 px-2 text-xs font-medium text-[var(--text-primary)] truncate max-w-[130px]">
                       <span className="mr-1.5">{habit.icon}</span>
                       <span>{habit.name}</span>
                     </td>
@@ -211,19 +211,19 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                       return (
                         <td
                           key={d}
-                          className={`py-1 px-1 text-center ${
-                            isToday ? 'bg-indigo-500/5' : ''
+ className={`py-1 px-1 text-center ${
+                            isToday ? 'bg-[var(--accent-soft)]' : ''
                           }`}
                         >
                           <button
                             type="button"
                             onClick={() => toggleHabitDay(activeCycle.id, habit.id, d)}
-                            className={`w-5 h-5 mx-auto rounded border flex items-center justify-center transition-all cursor-pointer ${
+ className={`w-5 h-5 mx-auto rounded border flex items-center justify-center transition-all cursor-pointer ${
                               isDone
-                                ? 'bg-purple-600 border-purple-500 text-white shadow-xs'
+                                ? 'bg-[var(--accent)] border-[var(--accent-border)] text-[var(--accent-fg)] shadow-xs'
                                 : isToday
-                                ? 'border-indigo-400 dark:border-indigo-500 bg-white dark:bg-zinc-900'
-                                : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
+                                ? 'border-[var(--accent-border)] bg-[var(--bg-surface)]'
+                                : 'border-[var(--border-default)] hover:border-zinc-400'
                             }`}
                             title={`Jour ${d} : ${isDone ? 'Validé' : 'Non fait'} (cliquer pour basculer)`}
                           >
@@ -248,35 +248,35 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
   return (
     <div className="flex flex-col h-full justify-between p-3 select-none">
       {/* En-tête */}
-      <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5 truncate">
-          <Zap className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
-          <span className="truncate text-zinc-800 dark:text-zinc-200">
+          <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] " />
+          <span className="truncate text-[var(--text-primary)]">
             Sprint 10 Jours {activeCycle ? `(J${currentDayIndex})` : ''}
           </span>
         </span>
-        <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono font-bold">
+        <span className="text-[10px] text-[var(--accent-text)] font-mono font-bold">
           {checkedTodayCount}/{activeHabits.length}
         </span>
       </div>
 
       {/* Barre de progression aujourd'hui */}
-      <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden my-1">
+      <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden my-1">
         <div
-          className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300"
+ className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
           style={{ width: `${percentToday}%` }}
         />
       </div>
 
       {/* Liste des habitudes du jour */}
       {!activeCycle ? (
-        <div className="my-auto text-center p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs">
-          <p className="text-zinc-700 dark:text-zinc-300 text-[11px] mb-1.5">
+        <div className="my-auto text-center p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs">
+          <p className="text-[var(--text-secondary)] text-[11px] mb-1.5">
             Aucun sprint de 10 jours en cours.
           </p>
           <Link
             href="/habits"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold shadow-xs"
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] text-[10px] font-semibold shadow-xs"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Démarrer un sprint</span>
@@ -293,10 +293,10 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                 onClick={() => {
                   toggleHabitDay(activeCycle.id, habit.id, currentDayIndex);
                 }}
-                className={`flex items-center justify-between p-1.5 rounded-lg border text-xs cursor-pointer transition-all ${
+ className={`flex items-center justify-between p-1.5 rounded-[var(--radius-sm)] border text-xs cursor-pointer transition-all ${
                   isDone
-                    ? 'bg-purple-500/15 border-purple-500/30 text-purple-900 dark:text-purple-200'
-                    : 'bg-zinc-50/90 dark:bg-zinc-950/40 border-zinc-200/90 dark:border-zinc-800/80 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700'
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] '
+                    : 'bg-[var(--bg-canvas)] border-[var(--border-default)] text-[var(--text-secondary)] hover:border-zinc-300 dark:hover:border-zinc-700'
                 }`}
                 title={`Cliquer pour ${isDone ? 'décocher' : 'valider'} pour le Jour ${currentDayIndex}`}
               >
@@ -307,10 +307,10 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                   </span>
                 </div>
                 <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+ className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
                     isDone
-                      ? 'bg-purple-600 border-purple-500 text-white'
-                      : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900'
+                      ? 'bg-[var(--accent)] border-[var(--accent-border)] text-[var(--accent-fg)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
                   }`}
                 >
                   {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -325,7 +325,7 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
       <div className="text-right pt-1">
         <Link
           href="/habits"
-          className="text-[10px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 transition-colors font-medium inline-flex items-center gap-0.5"
+ className="text-[10px] text-[var(--accent-text)] hover:text-[var(--accent-text)] dark:hover:text-[var(--accent-text)] transition-colors font-medium inline-flex items-center gap-0.5"
         >
           <span>Gérer mes rituels</span>
           <ChevronRight className="w-3 h-3" />

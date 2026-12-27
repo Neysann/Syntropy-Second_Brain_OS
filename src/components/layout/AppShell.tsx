@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -15,100 +15,41 @@ import {
   HardDrive,
   User as UserIcon,
   Settings as SettingsIcon,
-  ShieldAlert,
-  LogOut,
-  Power,
+  MoreHorizontal,
+  Flame,
+  Wallet,
+  Library,
+  Bot,
+  X,
 } from 'lucide-react';
 import Sidebar from './Sidebar';
 import CommandPaletteModal from './CommandPaletteModal';
 import AuthModal from '../modals/AuthModal';
 import WhatsNewModal from '../modals/WhatsNewModal';
-import MatrixRainCanvas from './MatrixRainCanvas';
 import { useTheme } from '@/context/ThemeContext';
 import { useData } from '@/context/DataContext';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
-import { isSiteAdmin } from '@/lib/core/admin';
-import { APP_VERSION } from '@/lib/core/version';
+import { useDailyLife } from '@/context/DailyLifeContext';
+import { useReading } from '@/context/ReadingContext';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+
   const { theme, toggleTheme } = useTheme();
   const { isFirebaseConnected, stats } = useData();
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading } = useAuth();
   const { settings } = useSettings();
+  const { currentStreak, budgetStats } = useDailyLife();
+  const { books: readingBooks } = useReading();
+  const readingInProgress = readingBooks.filter((b) => b.status === 'reading').length;
+
   const pathname = usePathname();
   const router = useRouter();
 
-  // Palette dynamique des 4 orbes d'aurore boréale selon la couleur d'accentuation (au sommet pour respecter les règles des hooks)
-  const auroraColors = useMemo(() => {
-    const isDark = theme === 'dark';
-    const accent = settings.accentColor || 'purple';
-
-    switch (accent) {
-      case 'aether':
-        return {
-          orb1: isDark ? 'rgba(59, 130, 246, 0.45)' : 'rgba(59, 130, 246, 0.25)',  // Bleu Électrique
-          orb2: isDark ? 'rgba(99, 102, 241, 0.42)' : 'rgba(99, 102, 241, 0.22)', // Indigo Spectral
-          orb3: isDark ? 'rgba(139, 92, 246, 0.40)' : 'rgba(139, 92, 246, 0.22)', // Violet Néon
-          orb4: isDark ? 'rgba(79, 70, 229, 0.35)' : 'rgba(79, 70, 229, 0.18)',  // Bleu Indigo Profond
-        };
-      case 'red':
-      case 'rose':
-        return {
-          orb1: isDark ? 'rgba(224, 49, 72, 0.40)' : 'rgba(224, 49, 72, 0.22)',   // Rubis Feutré
-          orb2: isDark ? 'rgba(185, 28, 28, 0.32)' : 'rgba(185, 28, 28, 0.18)',   // Carmin Noble
-          orb3: isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(245, 158, 11, 0.14)', // Ambre doux
-          orb4: isDark ? 'rgba(159, 18, 57, 0.30)' : 'rgba(159, 18, 57, 0.16)',   // Grenat velouté
-        };
-      case 'mix':
-        return {
-          orb1: isDark ? 'rgba(139, 92, 246, 0.42)' : 'rgba(139, 92, 246, 0.24)', // Violet Synaptique
-          orb2: isDark ? 'rgba(6, 182, 212, 0.36)' : 'rgba(6, 182, 212, 0.20)',  // Cyan Céleste
-          orb3: isDark ? 'rgba(16, 185, 129, 0.34)' : 'rgba(16, 185, 129, 0.18)', // Émeraude Fraîche
-          orb4: isDark ? 'rgba(245, 158, 11, 0.30)' : 'rgba(224, 49, 72, 0.18)',  // Ambre Doré & Rubis
-        };
-      case 'cyan':
-        return {
-          orb1: isDark ? 'rgba(6, 182, 212, 0.42)' : 'rgba(6, 182, 212, 0.24)',
-          orb2: isDark ? 'rgba(59, 130, 246, 0.38)' : 'rgba(59, 130, 246, 0.20)',
-          orb3: isDark ? 'rgba(14, 165, 233, 0.32)' : 'rgba(14, 165, 233, 0.18)',
-          orb4: isDark ? 'rgba(20, 184, 166, 0.30)' : 'rgba(20, 184, 166, 0.16)',
-        };
-      case 'emerald':
-        return {
-          orb1: isDark ? 'rgba(16, 185, 129, 0.40)' : 'rgba(16, 185, 129, 0.22)',
-          orb2: isDark ? 'rgba(20, 184, 166, 0.35)' : 'rgba(20, 184, 166, 0.18)',
-          orb3: isDark ? 'rgba(6, 182, 212, 0.28)' : 'rgba(6, 182, 212, 0.15)',
-          orb4: isDark ? 'rgba(5, 150, 105, 0.32)' : 'rgba(5, 150, 105, 0.16)',
-        };
-      case 'amber':
-        return {
-          orb1: isDark ? 'rgba(245, 158, 11, 0.40)' : 'rgba(245, 158, 11, 0.22)',
-          orb2: isDark ? 'rgba(234, 88, 12, 0.32)' : 'rgba(234, 88, 12, 0.18)',
-          orb3: isDark ? 'rgba(224, 49, 72, 0.25)' : 'rgba(224, 49, 72, 0.14)',
-          orb4: isDark ? 'rgba(251, 191, 36, 0.30)' : 'rgba(251, 191, 36, 0.16)',
-        };
-      case 'monochrome':
-        return {
-          orb1: isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.10)',
-          orb2: isDark ? 'rgba(228, 228, 231, 0.15)' : 'rgba(24, 24, 27, 0.08)',
-          orb3: isDark ? 'rgba(212, 212, 216, 0.14)' : 'rgba(39, 39, 42, 0.07)',
-          orb4: isDark ? 'rgba(161, 161, 170, 0.12)' : 'rgba(63, 63, 70, 0.06)',
-        };
-      case 'purple':
-      default:
-        return {
-          orb1: isDark ? 'rgba(139, 92, 246, 0.40)' : 'rgba(168, 85, 247, 0.22)',
-          orb2: isDark ? 'rgba(59, 130, 246, 0.35)' : 'rgba(59, 130, 246, 0.20)',
-          orb3: isDark ? 'rgba(236, 72, 153, 0.30)' : 'rgba(244, 63, 94, 0.16)',
-          orb4: isDark ? 'rgba(6, 182, 212, 0.28)' : 'rgba(6, 182, 212, 0.16)',
-        };
-    }
-  }, [theme, settings.accentColor]);
-
-  // Écouteur universel clavier (Ctrl+K / Cmd+K) et événements personnalisés
+  // Écouteur universel clavier (Ctrl+K / Cmd+K)
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -116,45 +57,37 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         setIsSearchOpen((prev) => !prev);
       }
     };
-
-    const handleOpenCommandPalette = () => setIsSearchOpen(true);
-    const handleCloseCommandPalette = () => setIsSearchOpen(false);
+    const handleOpen = () => setIsSearchOpen(true);
+    const handleClose = () => setIsSearchOpen(false);
 
     window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('open-command-palette', handleOpenCommandPalette);
-    window.addEventListener('close-command-palette', handleCloseCommandPalette);
-
+    window.addEventListener('open-command-palette', handleOpen);
+    window.addEventListener('close-command-palette', handleClose);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('open-command-palette', handleOpenCommandPalette);
-      window.removeEventListener('close-command-palette', handleCloseCommandPalette);
+      window.removeEventListener('open-command-palette', handleOpen);
+      window.removeEventListener('close-command-palette', handleClose);
     };
   }, []);
 
-  // Écouteur des actions déclenchées depuis le System Tray Desktop
+  // Actions déclenchées depuis le System Tray Desktop
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
-    const electron = (window as any).electronAPI;
+    const electron = (window as { electronAPI?: { onTrayAction?: (cb: (a: { type: string }) => void) => () => void } }).electronAPI;
     if (!electron?.onTrayAction) return;
 
-    const cleanup = electron.onTrayAction((action: { type: string }) => {
-      if (action.type === 'view-tasks') {
-        router.push('/tasks');
-      } else if (action.type === 'toggle-pomodoro') {
-        window.dispatchEvent(new CustomEvent('toggle-pomodoro'));
-      }
+    const cleanup = electron.onTrayAction((action) => {
+      if (action.type === 'view-tasks') router.push('/tasks');
+      else if (action.type === 'toggle-pomodoro') window.dispatchEvent(new CustomEvent('toggle-pomodoro'));
     });
-
     return () => {
       if (cleanup) cleanup();
     };
   }, [router]);
 
   const hasRedirectedRef = React.useRef(false);
-
   React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (hasRedirectedRef.current) return;
+    if (typeof window === 'undefined' || hasRedirectedRef.current) return;
     if (pathname === '/' && settings.startupView && settings.startupView !== '/') {
       const hasVisited = sessionStorage.getItem('syntropy_session_started');
       if (!hasVisited) {
@@ -165,7 +98,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     }
   }, [pathname, settings.startupView, router]);
 
-  // Si on est sur la mini-fenêtre de capture rapide (Alt+Espace), afficher directement sans coquille
+  // Fermer le tiroir mobile lors d'un changement de route
+  React.useEffect(() => {
+    setIsMoreOpen(false);
+  }, [pathname]);
+
+  // Fenêtre autonome de capture rapide (Alt+Espace)
   if (pathname === '/quick-capture') {
     return <>{children}</>;
   }
@@ -176,485 +114,242 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return trimmed === '' ? '/' : trimmed;
   };
 
-  const isMobileLinkActive = (href: string) => {
-    const [path] = href.split('?');
-    return normalizePath(pathname) === normalizePath(path);
-  };
+  const isActivePath = (href: string) => normalizePath(pathname) === normalizePath(href.split('?')[0]);
 
-  const totalNotes = (stats as any).totalNotesCount ?? stats.notesCount ?? 0;
+  const totalNotes = stats.totalNotesCount ?? stats.notesCount ?? 0;
 
   const mobileNavItems = [
-    {
-      name: 'Accueil',
-      href: '/',
-      icon: LayoutDashboard,
-      badge: null,
-      accent: 'indigo',
-    },
-    {
-      name: 'Tâches',
-      href: '/tasks',
-      icon: CheckSquare,
-      badge: stats.pendingTasksCount > 0 ? stats.pendingTasksCount : null,
-      accent: 'indigo',
-    },
-    {
-      name: 'Notes',
-      href: '/notes',
-      icon: BookOpen,
-      badge: totalNotes > 0 ? totalNotes : null,
-      accent: 'indigo',
-    },
-    {
-      name: 'Calendrier',
-      href: '/calendar',
-      icon: CalendarIcon,
-      badge: null,
-      accent: 'indigo',
-    },
+    { name: 'Accueil', href: '/', icon: LayoutDashboard, badge: null as number | null },
+    { name: 'Tâches', href: '/tasks', icon: CheckSquare, badge: stats.pendingTasksCount > 0 ? stats.pendingTasksCount : null },
+    { name: 'Notes', href: '/notes', icon: BookOpen, badge: totalNotes > 0 ? totalNotes : null },
+    { name: 'Calendrier', href: '/calendar', icon: CalendarIcon, badge: null as number | null },
   ];
 
-  // 1. Écran de chargement pendant l'initialisation de l'authentification
+  const moreMenuItems = [
+    { name: 'Habitudes', href: '/habits', icon: Flame, meta: currentStreak > 0 ? `${currentStreak}j` : undefined },
+    { name: 'Budget', href: '/budget', icon: Wallet, meta: budgetStats ? `${budgetStats.percentUsed}%` : undefined },
+    { name: 'Lectures', href: '/reading', icon: Library, meta: readingInProgress > 0 ? `${readingInProgress}` : undefined },
+    { name: 'E.V.R.I.S.', href: '/evris', icon: Bot, meta: 'IA' },
+    { name: 'Paramètres', href: '/settings', icon: SettingsIcon },
+  ];
+
+  const isMoreRouteActive = moreMenuItems.some((item) => isActivePath(item.href));
+
+  // 1. Chargement initial de l'authentification
   if (isLoading) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-zinc-950 text-zinc-100 flex-col gap-4 select-none">
-        <div className="w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-purple-500/40 shadow-2xl shadow-purple-900/50 flex items-center justify-center bg-zinc-950 animate-pulse">
+      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)] flex-col gap-4 select-none">
+        <div className="w-12 h-12 rounded-[var(--radius-md)] overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)] flex items-center justify-center">
           <img src="/logo.png" alt="Syntropy Logo" className="w-full h-full object-cover" />
         </div>
-        <div className="flex flex-col items-center">
-          <span className="font-bold text-lg tracking-tight">Syntropy OS</span>
-          <span className="text-xs text-zinc-500 flex items-center gap-1.5 mt-1 font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-ping" />
-            Connexion au Second Brain...
+        <div className="flex flex-col items-center gap-1">
+          <span className="font-bold text-base tracking-tight">Syntropy OS</span>
+          <span className="label-caps flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+            Initialisation de l&apos;espace...
           </span>
         </div>
       </div>
     );
   }
 
-  // 2. Obligation stricte de connexion avant d'accéder au site
+  // 2. Authentification obligatoire
   if (!user) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-zinc-950 text-zinc-100 relative overflow-hidden select-none">
-        {/* Cercles néon en arrière-plan */}
-        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Modal d'authentification obligatoire (non dismissible) */}
-        <AuthModal
-          isOpen={true}
-          canDismiss={false}
-        />
+      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)] relative overflow-hidden select-none">
+        <AuthModal isOpen={true} canDismiss={false} />
       </div>
     );
   }
 
-  // 3. Accès Desktop ouvert à tous les comptes (V3.0.0)
-  // L'application Windows native (.exe) est désormais accessible sans compte Super-Admin.
-
   return (
-    <div
-      className={`flex h-screen w-screen overflow-hidden relative ${
-        theme === 'dark' ? (settings.darkBgStyle === 'oled' ? 'bg-black text-zinc-100' : 'bg-zinc-950 text-zinc-100') : 'bg-zinc-50 text-zinc-900'
-      }`}
-    >
-      {/* 0. Fond d'ambiance Aurora / Mesh Gradient Liquid Glass, Grille Nothing OS, ou Cascade Matrix Cyberpunk */}
-      {settings.uiStyle === 'cyberpunk' ? (
-        <MatrixRainCanvas />
-      ) : settings.uiStyle === 'nothing' ? (
-        <div
-          className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-black nothing-grid-bg transition-opacity duration-700"
-          aria-hidden="true"
-        >
-          {/* Simulation Hardware Transparent & Bandes LED Glyph Nothing OS */}
-          <svg
-            className="absolute inset-0 w-full h-full opacity-35"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <filter id="glyphGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="4" result="coloredBlur" />
-                <feMerge>
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            {/* Repères techniques & coordonnées Nothing HQ London */}
-            <g className="font-ndot fill-zinc-600 text-[10px] tracking-widest select-none">
-              <text x="36" y="45">NOTHING OS // V3.0</text>
-              <text x="36" y="60">GLYPH INTERFACE • ACTIVE</text>
-              <text x="36" y="75">COORD: 51.5074° N, 0.1278° W</text>
-              <text x="36" y="90">(R) HARDWARE SIMULATION</text>
-            </g>
-
-            {/* Traces de circuits en filigrane */}
-            <path
-              d="M 120 40 L 260 40 L 290 70 L 450 70"
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.08)"
-              strokeWidth="1.5"
-              strokeDasharray="4 6"
-            />
-            <circle cx="120" cy="40" r="3" fill="rgba(255, 255, 255, 0.2)" />
-            <circle cx="450" cy="70" r="3" fill="rgba(255, 255, 255, 0.2)" />
-
-            {/* Glyphe 1 : Arc Caméra Supérieur Droit */}
-            <g className="glyph-pulse">
-              <path
-                d="M calc(100vw - 320px) 60 A 80 80 0 0 1 calc(100vw - 160px) 160"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="4"
-                strokeLinecap="round"
-                filter="url(#glyphGlow)"
-              />
-              <path
-                d="M calc(100vw - 310px) 60 L calc(100vw - 260px) 20"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="4"
-                strokeLinecap="round"
-                filter="url(#glyphGlow)"
-              />
-            </g>
-
-            {/* Glyphe 2 : Grande Bobine Centrale Nothing (Segmentée avec découpes) */}
-            <g className="glyph-pulse">
-              {/* Arc supérieur gauche de la bobine */}
-              <path
-                d="M calc(50vw - 120px) calc(50vh - 80px) A 160 160 0 0 1 calc(50vw + 90px) calc(50vh - 120px)"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                filter="url(#glyphGlow)"
-              />
-              {/* Arc droit de la bobine */}
-              <path
-                d="M calc(50vw + 140px) calc(50vh - 60px) A 160 160 0 0 1 calc(50vw + 110px) calc(50vh + 110px)"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                filter="url(#glyphGlow)"
-              />
-              {/* Arc inférieur gauche de la bobine */}
-              <path
-                d="M calc(50vw - 110px) calc(50vh + 100px) A 160 160 0 0 1 calc(50vw - 150px) calc(50vh - 40px)"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                filter="url(#glyphGlow)"
-              />
-            </g>
-
-            {/* Glyphe 3 : Barre Verticale Minuteur / Batterie Glyph en bas avec point rouge */}
-            <g>
-              <line
-                x1="calc(50vw)"
-                y1="calc(100vh - 160px)"
-                x2="calc(50vw)"
-                y2="calc(100vh - 60px)"
-                stroke="#ffffff"
-                strokeWidth="4"
-                strokeLinecap="round"
-                filter="url(#glyphGlow)"
-                className="glyph-pulse"
-              />
-              {/* Point rouge iconique Nothing sous la barre Glyph */}
-              <circle
-                cx="calc(50vw)"
-                cy="calc(100vh - 42px)"
-                r="4.5"
-                fill="#D71920"
-                filter="drop-shadow(0 0 8px #D71920)"
-              />
-            </g>
-
-            {/* Croix de calage industrielles */}
-            <g stroke="rgba(255, 255, 255, 0.15)" strokeWidth="1">
-              <line x1="25" y1="20" x2="35" y2="20" />
-              <line x1="30" y1="15" x2="30" y2="25" />
-
-              <line x1="calc(100vw - 35px)" y1="20" x2="calc(100vw - 25px)" y2="20" />
-              <line x1="calc(100vw - 30px)" y1="15" x2="calc(100vw - 30px)" y2="25" />
-
-              <line x1="25" y1="calc(100vh - 20px)" x2="35" y2="calc(100vh - 20px)" />
-              <line x1="30" y1="calc(100vh - 25px)" x2="30" y2="calc(100vh - 15px)" />
-            </g>
-          </svg>
-        </div>
-      ) : (
-        <div
-          className="fixed inset-0 pointer-events-none overflow-hidden z-0 transition-opacity duration-700 select-none"
-          style={{
-            opacity: settings.reduceTransparency ? 0 : 0.85,
-          }}
-          aria-hidden="true"
-        >
-        {/* Orbe 1 : Haut Gauche */}
-        <div
-          className="absolute -top-[12%] -left-[10%] w-[65vw] h-[65vw] rounded-full blur-[140px] pointer-events-none transition-all duration-700"
-          style={{
-            background: `radial-gradient(circle, ${auroraColors.orb1} 0%, transparent 70%)`,
-          }}
-        />
-        {/* Orbe 2 : Haut Droite */}
-        <div
-          className="absolute top-[8%] -right-[12%] w-[60vw] h-[60vw] rounded-full blur-[150px] pointer-events-none transition-all duration-700"
-          style={{
-            background: `radial-gradient(circle, ${auroraColors.orb2} 0%, transparent 70%)`,
-          }}
-        />
-        {/* Orbe 3 : Bas Centre */}
-        <div
-          className="absolute -bottom-[18%] left-[25%] w-[55vw] h-[55vw] rounded-full blur-[160px] pointer-events-none transition-all duration-700"
-          style={{
-            background: `radial-gradient(circle, ${auroraColors.orb3} 0%, transparent 70%)`,
-          }}
-        />
-        {/* Orbe 4 : Bas Droite */}
-        <div
-          className="absolute bottom-[2%] -right-[8%] w-[50vw] h-[50vw] rounded-full blur-[130px] pointer-events-none transition-all duration-700"
-          style={{
-            background: `radial-gradient(circle, ${auroraColors.orb4} 0%, transparent 70%)`,
-          }}
-        />
-      </div>
-    )}
-
-      {/* Sidebar de navigation latérale (Écrans Desktop et Tablettes >= md) */}
-      <Sidebar
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenAuth={() => setIsAuthModalOpen(true)}
-      />
+    <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Sidebar Desktop / Tablette */}
+      <Sidebar onOpenSearch={() => setIsSearchOpen(true)} onOpenAuth={() => setIsAuthModalOpen(true)} />
 
       {/* Conteneur principal */}
-      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden relative z-10">
-        {/* Barre d'en-tête mobile (< md) */}
-        <header
-          className={`flex md:hidden items-center justify-between px-3 sm:px-4 py-2 border-b z-20 select-none flex-shrink-0
-            ${
-              settings.uiStyle === 'nothing'
-                ? 'bg-black border-zinc-800 text-white'
-                : theme === 'dark'
-                ? 'glass-surface border-zinc-800/80 text-zinc-100'
-                : 'glass-surface border-zinc-200 text-zinc-900'
-            }`}
-        >
+      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
+        {/* Header mobile (< md) */}
+        <header className="flex md:hidden items-center justify-between h-14 px-3 sm:px-4 border-b border-[var(--border-default)] bg-[var(--bg-surface)] flex-shrink-0 z-20 select-none">
           <Link href="/" className="flex items-center gap-2">
-            <div className={`w-8 h-8 rounded-lg overflow-hidden border flex items-center justify-center flex-shrink-0 p-0.5 ${
-              settings.uiStyle === 'nothing'
-                ? 'border-white/20 bg-black'
-                : 'border-purple-500/30 shadow-sm shadow-purple-500/20 bg-zinc-950'
-            }`}>
-              <img src="/logo.png" alt="Syntropy Logo" className="w-full h-full object-cover rounded-md" />
+            <div className="w-7 h-7 rounded-[var(--radius-sm)] overflow-hidden border border-[var(--border-default)] bg-[var(--bg-canvas)] flex-shrink-0">
+              <img src="/logo.png" alt="Syntropy Logo" className="w-full h-full object-cover" />
             </div>
-            <div className="flex flex-col">
-              <span className={`font-bold text-sm tracking-tight flex items-center gap-1.5 ${
-                settings.uiStyle === 'nothing' ? 'font-ndot uppercase tracking-wider text-white' : ''
-              }`}>
-                {settings.uiStyle === 'nothing' ? (
-                  <>
-                    NOTHING OS
-                    <span className="nothing-red-dot ml-0.5" />
-                  </>
-                ) : (
-                  <>
-                    Syntropy
-                    <span className="text-[9px] px-1 py-0.2 rounded bg-purple-500/20 text-purple-600 dark:text-purple-300 font-mono border border-purple-500/30 font-semibold">
-                      OS
-                    </span>
-                  </>
-                )}
+            <span className="font-bold text-sm tracking-tight text-[var(--text-primary)] flex items-center gap-1.5">
+              Syntropy
+              <span className="font-mono text-[10px] font-medium px-1 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] leading-none">
+                OS
               </span>
-            </div>
+            </span>
           </Link>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {user?.isAdmin && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
-                👑<span className="hidden sm:inline"> Admin</span>
-              </span>
+          <div className="flex items-center gap-1.5">
+            {settings.showSyncStatusBadge && (
+              <div
+                className={`flex items-center gap-1 px-2 h-7 rounded-[var(--radius-sm)] border font-mono text-[10px] ${
+                  isFirebaseConnected
+                    ? 'bg-[#16A34A]/10 text-[#16A34A] dark:text-[#4ade80] border-[#16A34A]/30'
+                    : 'bg-[#D97706]/10 text-[#D97706] dark:text-[#fbbf24] border-[#D97706]/30'
+                }`}
+                title={isFirebaseConnected ? 'Connecté à Cloud Firestore' : 'Mode Local'}
+              >
+                {isFirebaseConnected ? <Cloud className="w-3 h-3" /> : <HardDrive className="w-3 h-3" />}
+                <span className="hidden sm:inline">{isFirebaseConnected ? 'Cloud' : 'Local'}</span>
+              </div>
             )}
 
-            {/* Statut Firebase */}
-            <div
-              className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-mono border
-                ${
-                  isFirebaseConnected
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                    : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                }`}
-              title={isFirebaseConnected ? 'Connecté à Cloud Firestore' : 'Mode Local'}
-            >
-              {isFirebaseConnected ? (
-                <>
-                  <Cloud className="w-3 h-3 text-emerald-400 flex-shrink-0 animate-pulse" />
-                  <span className="hidden sm:inline">Cloud</span>
-                </>
-              ) : (
-                <>
-                  <HardDrive className="w-3 h-3 text-amber-400 flex-shrink-0" />
-                  <span className="hidden sm:inline">Local</span>
-                </>
-              )}
-            </div>
-
-            {/* Bouton recherche mobile */}
             <button
+              type="button"
               data-search-trigger="true"
               onClick={() => setIsSearchOpen(true)}
-              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                theme === 'dark'
-                  ? 'border-zinc-700/60 bg-zinc-900/60 hover:bg-zinc-850 text-zinc-300'
-                  : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
-              }`}
-              aria-label="Recherche rapide et palette de commandes"
+              aria-label="Recherche rapide"
+              className="h-8 w-8 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
             >
               <Search className="w-4 h-4" />
             </button>
 
-            {/* Bouton Paramètres (affiché sur tablettes / petits écrans sm, mais dans la barre basse sur mobile) */}
-            <Link
-              href="/settings"
-              className={`hidden sm:flex p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                pathname === '/settings'
-                  ? 'border-purple-500 bg-purple-500/20 text-purple-400'
-                  : theme === 'dark'
-                  ? 'border-zinc-700/60 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300'
-                  : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
-              }`}
-              title="Paramètres"
-              aria-label="Accéder aux paramètres"
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Changer de thème"
+              className="h-8 w-8 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
             >
-              <SettingsIcon className="w-4 h-4" />
-            </Link>
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
 
-            {/* Profil utilisateur / Connexion mobile */}
-            {user ? (
-              <Link
-                href="/settings?tab=profile"
-                className={`p-1.5 rounded-lg border transition-colors flex items-center justify-center cursor-pointer ${
-                  theme === 'dark'
-                    ? 'border-zinc-700/60 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300'
-                    : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
-                }`}
-                title={`Profil : ${user.displayName || user.email}`}
-                aria-label="Accéder au profil"
-              >
-                {user.photoURL ? (
-                  <img src={user.photoURL} alt="" className="w-4 h-4 rounded-md object-cover" />
-                ) : (
-                  <div className="w-4 h-4 rounded-md bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-bold text-[9px] flex items-center justify-center">
-                    {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsAuthModalOpen(true)}
-                className={`p-1.5 rounded-lg border transition-colors flex items-center justify-center cursor-pointer ${
-                  theme === 'dark'
-                    ? 'border-zinc-700/60 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300'
-                    : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
-                }`}
-                title="Se connecter"
-                aria-label="Profil ou connexion"
-              >
-                <UserIcon className="w-4 h-4 text-zinc-400" />
-              </button>
-            )}
+            <Link
+              href="/settings?tab=profile"
+              title={user.displayName || user.email || 'Mon compte'}
+              className="h-8 w-8 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-elevated)] flex items-center justify-center overflow-hidden"
+            >
+              {user.photoURL ? (
+                <img src={user.photoURL} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                  {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
+                </span>
+              )}
+            </Link>
           </div>
         </header>
 
         {/* Zone de contenu principale */}
-        <main className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden relative flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+        <main className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden relative flex flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))] md:pb-0">
           {children}
         </main>
 
-        {/* Barre de navigation basse pour smartphone (< md) - 5 onglets réguliers et équilibrés */}
-        <nav
-          className={`flex md:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-1 sm:px-3 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] items-center justify-around select-none
-            ${
-              theme === 'dark'
-                ? 'glass-surface border-zinc-800/90 text-zinc-400'
-                : 'glass-surface border-zinc-200 text-zinc-600'
-            } shadow-2xl`}
-        >
+        {/* Tiroir « Plus » mobile */}
+        {isMoreOpen && (
+          <div className="md:hidden fixed inset-0 z-40 bg-black/60" onClick={() => setIsMoreOpen(false)}>
+            <div
+              className="absolute bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] left-3 right-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-2"
+              style={{ boxShadow: 'var(--shadow-modal)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between px-2 py-1.5 mb-1 border-b border-[var(--border-default)]">
+                <span className="label-caps">Autres modules</span>
+                <button
+                  type="button"
+                  onClick={() => setIsMoreOpen(false)}
+                  aria-label="Fermer le menu"
+                  className="p-1 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {moreMenuItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActivePath(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-[var(--radius-md)] border text-xs font-medium transition-colors ${
+                        active
+                          ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--text-primary)] font-semibold'
+                          : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon className={`w-4 h-4 flex-shrink-0 ${active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}`} />
+                        <span className="truncate">{item.name}</span>
+                      </span>
+                      {item.meta && (
+                        <span className="font-mono text-[10px] text-[var(--text-muted)]">{item.meta}</span>
+                      )}
+                    </Link>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4 text-[var(--text-muted)]" /> : <Moon className="w-4 h-4 text-[var(--text-muted)]" />}
+                  <span>{theme === 'dark' ? 'Mode clair' : 'Mode sombre'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Barre de navigation basse mobile (< md) — 5 onglets équilibrés */}
+        <nav className="flex md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--border-default)] bg-[var(--bg-surface)] px-1 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] items-center justify-around select-none">
           {mobileNavItems.map((item) => {
             const Icon = item.icon;
-            const isActive = isMobileLinkActive(item.href);
-            const isPurple = item.accent === 'purple';
+            const isActive = isActivePath(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex-1 max-w-[72px] flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all cursor-pointer relative
-                  ${
-                    isActive
-                      ? isPurple
-                        ? theme === 'dark' ? 'text-purple-400 font-bold' : 'text-purple-600 font-bold'
-                        : theme === 'dark' ? 'text-indigo-400 font-semibold' : 'text-indigo-600 font-bold'
-                      : isPurple
-                      ? theme === 'dark' ? 'text-purple-300/70 hover:text-purple-200' : 'text-purple-700/70 hover:text-purple-900'
-                      : theme === 'dark' ? 'text-zinc-400 hover:text-zinc-200' : 'text-zinc-500 hover:text-zinc-900'
-                  }`}
+                className={`flex-1 max-w-[76px] flex flex-col items-center justify-center py-1 rounded-[var(--radius-md)] transition-colors relative ${
+                  isActive
+                    ? 'text-[var(--accent-text)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
               >
-                <div className="relative pointer-events-none">
-                  <Icon
-                    className={`w-5 h-5 ${
-                      isActive
-                        ? isPurple
-                          ? theme === 'dark' ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]' : 'text-purple-600'
-                          : theme === 'dark' ? 'text-indigo-400' : 'text-indigo-600'
-                        : isPurple
-                        ? 'text-purple-400/70'
-                        : ''
-                    } transition-colors`}
-                  />
+                <div className="relative">
+                  <Icon className="w-5 h-5" />
                   {item.badge !== null && item.badge > 0 && (
-                    <span
-                      className={`absolute -top-1 -right-2 min-w-[15px] h-3.5 px-0.5 rounded-full text-[8px] font-mono font-bold flex items-center justify-center text-white ${
-                        isPurple ? 'bg-purple-600' : 'bg-indigo-600'
-                      }`}
-                    >
+                    <span className="absolute -top-1 -right-2 min-w-[15px] h-3.5 px-1 rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--accent-fg)] font-mono text-[8px] font-bold flex items-center justify-center">
                       {item.badge > 99 ? '99+' : item.badge}
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] mt-0.5 truncate max-w-full text-center pointer-events-none tracking-tight">
-                  {item.name}
-                </span>
-                {isActive && (
-                  <span
-                    className={`w-1 h-1 rounded-full absolute bottom-0.5 pointer-events-none ${
-                      isPurple ? 'bg-purple-500 shadow-[0_0_6px_rgba(168,85,247,0.8)]' : 'bg-indigo-500'
-                    }`}
-                  />
-                )}
+                <span className="text-[10px] mt-0.5 truncate max-w-full tracking-tight">{item.name}</span>
+                {isActive && <span className="w-5 h-[2px] rounded-full bg-[var(--accent)] absolute -top-1.5" />}
               </Link>
             );
           })}
+
+          {/* 5e onglet : Plus */}
+          <button
+            type="button"
+            onClick={() => setIsMoreOpen((v) => !v)}
+            aria-label="Afficher les autres modules"
+            className={`flex-1 max-w-[76px] flex flex-col items-center justify-center py-1 rounded-[var(--radius-md)] transition-colors relative cursor-pointer ${
+              isMoreOpen || isMoreRouteActive
+                ? 'text-[var(--accent-text)] font-semibold'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <MoreHorizontal className="w-5 h-5" />
+            <span className="text-[10px] mt-0.5 tracking-tight">Plus</span>
+            {(isMoreOpen || isMoreRouteActive) && (
+              <span className="w-5 h-[2px] rounded-full bg-[var(--accent)] absolute -top-1.5" />
+            )}
+          </button>
         </nav>
       </div>
 
-      {/* Palette universelle de commandes et recherche rapide (Cmd/Ctrl + K) */}
+      {/* Palette universelle Ctrl+K */}
       <CommandPaletteModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
-      {/* Modal d'authentification (Connexion / Inscription / Google) */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        canDismiss={true}
-      />
+      {/* Modale d'authentification */}
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} canDismiss={true} />
 
-      {/* Pop-up Nouveautés de version (quand l'utilisateur est connecté) */}
+      {/* Pop-up Nouveautés de version */}
       <WhatsNewModal />
     </div>
   );

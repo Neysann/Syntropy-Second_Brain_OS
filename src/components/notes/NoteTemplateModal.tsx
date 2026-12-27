@@ -87,32 +87,32 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 animate-in fade-in duration-200">
       <div
-        className={`w-full max-w-5xl h-[92vh] sm:h-[86vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all ${
+ className={`w-full max-w-5xl h-[92vh] sm:h-[86vh] rounded-[var(--radius-md)] border shadow-2xl flex flex-col overflow-hidden transition-all ${
           theme === 'dark'
-            ? 'bg-zinc-950/95 border-zinc-800 text-zinc-100 shadow-purple-950/20'
+            ? 'bg-zinc-950/95 border-zinc-800 text-zinc-100'
             : 'bg-white border-zinc-200 text-zinc-900 shadow-xl'
         }`}
       >
         {/* En-tête de la modale */}
         <div
-          className={`flex items-center justify-between px-4 sm:px-6 py-3.5 border-b flex-shrink-0 transition-colors ${
+ className={`flex items-center justify-between px-4 sm:px-6 py-3.5 border-b flex-shrink-0 transition-colors ${
             theme === 'dark' ? 'border-zinc-800/80 bg-zinc-900/60' : 'border-zinc-200 bg-zinc-50/80'
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-purple-600/30 flex-shrink-0">
+            <div className="w-9 h-9 rounded-[var(--radius-md)] bg-[var(--accent)] flex items-center justify-center text-[var(--accent-fg)] shadow-md flex-shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                 Modèles de Notes Syntropy
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-300 font-mono font-semibold border border-purple-500/30 hidden sm:inline">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-mono font-semibold border border-[var(--accent-border)] hidden sm:inline">
                   {NOTE_TEMPLATES.length} templates
                 </span>
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 hidden xs:block">
+              <p className="text-xs text-[var(--text-muted)] hidden xs:block">
                 Choisissez une structure éprouvée pour vos cours, révisions et projets.
               </p>
             </div>
@@ -120,7 +120,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
 
           <button
             onClick={onClose}
-            className={`p-2 rounded-xl transition-colors cursor-pointer ${
+ className={`p-2 rounded-[var(--radius-md)] transition-colors cursor-pointer ${
               theme === 'dark'
                 ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200'
                 : 'hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900'
@@ -133,7 +133,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
 
         {/* Barre de Filtres & Recherche */}
         <div
-          className={`px-4 sm:px-6 py-2.5 border-b flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 flex-shrink-0 transition-colors ${
+ className={`px-4 sm:px-6 py-2.5 border-b flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 flex-shrink-0 transition-colors ${
             theme === 'dark' ? 'border-zinc-800/80 bg-zinc-900/30' : 'border-zinc-200 bg-zinc-50/40'
           }`}
         >
@@ -145,9 +145,9 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+ className={`px-2.5 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-purple-600 text-white shadow-sm shadow-purple-600/30'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
                       : theme === 'dark'
                       ? 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850'
                       : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200'
@@ -167,10 +167,10 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher un modèle..."
-              className={`w-full pl-8 pr-3 py-1.5 rounded-xl text-xs border outline-none transition-colors ${
+ className={`w-full pl-8 pr-3 py-1.5 rounded-[var(--radius-md)] text-xs border outline-none transition-colors ${
                 theme === 'dark'
-                  ? 'border-zinc-700/80 bg-zinc-900 text-zinc-200 placeholder:text-zinc-500 focus:border-purple-500'
-                  : 'border-zinc-300 bg-white text-zinc-800 placeholder:text-zinc-400 focus:border-purple-600 shadow-sm'
+                  ? 'border-zinc-700/80 bg-zinc-900 text-zinc-200 placeholder:text-zinc-500 focus:border-[var(--accent-border)]'
+                  : 'border-zinc-300 bg-white text-zinc-800 placeholder:text-zinc-400 focus:border-[var(--accent-border)] shadow-sm'
               }`}
             />
           </div>
@@ -180,7 +180,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Panneau Gauche : Cartes des Modèles */}
           <div
-            className={`w-full md:w-5/12 border-b md:border-b-0 md:border-r overflow-y-auto p-3 sm:p-4 space-y-2.5 flex-shrink-0 scrollbar-thin ${
+ className={`w-full md:w-5/12 border-b md:border-b-0 md:border-r overflow-y-auto p-3 sm:p-4 space-y-2.5 flex-shrink-0 scrollbar-thin ${
               theme === 'dark' ? 'border-zinc-800/80 bg-zinc-950/40' : 'border-zinc-200 bg-zinc-50/20'
             }`}
           >
@@ -197,11 +197,11 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                   <div
                     key={tpl.id}
                     onClick={() => setActiveTemplateId(tpl.id)}
-                    className={`p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer text-left relative group ${
+ className={`p-3 sm:p-3.5 rounded-[var(--radius-md)] border transition-all cursor-pointer text-left relative group ${
                       isSelected
                         ? theme === 'dark'
-                          ? 'border-purple-500/80 bg-purple-950/30 ring-1 ring-purple-500/50 shadow-md shadow-purple-950/30'
-                          : 'border-purple-500 bg-purple-50/80 ring-1 ring-purple-400/50 shadow-sm'
+                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent-border)] shadow-md'
+                          : 'border-[var(--accent-border)] bg-purple-50/80 ring-1 ring-[var(--accent-border)] shadow-sm'
                         : theme === 'dark'
                         ? 'border-zinc-800/80 bg-zinc-900/50 hover:bg-zinc-850/80 hover:border-zinc-700'
                         : 'border-zinc-200 bg-white hover:bg-zinc-100 hover:border-zinc-300 shadow-xs'
@@ -209,7 +209,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                   >
                     <div className="flex items-start gap-3">
                       <div
-                        className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
+ className="w-9 h-9 rounded-[var(--radius-md)] flex items-center justify-center flex-shrink-0 shadow-sm"
                         style={{
                           backgroundColor: `${tpl.color}20`,
                           color: tpl.color,
@@ -221,9 +221,9 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1.5">
                           <h3
-                            className={`text-xs sm:text-sm font-bold truncate ${
+ className={`text-xs sm:text-sm font-bold truncate ${
                               isSelected
-                                ? 'text-purple-600 dark:text-purple-300'
+                                ? 'text-[var(--accent-text)] '
                                 : theme === 'dark'
                                 ? 'text-zinc-100'
                                 : 'text-zinc-900'
@@ -232,7 +232,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                             {tpl.title}
                           </h3>
                           <span
-                            className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold font-mono flex-shrink-0"
+ className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold font-mono flex-shrink-0"
                             style={{
                               backgroundColor: `${tpl.color}15`,
                               color: tpl.color,
@@ -242,7 +242,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                           </span>
                         </div>
 
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1 leading-snug">
+                        <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-1 leading-snug">
                           {tpl.summary}
                         </p>
 
@@ -250,7 +250,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                           {tpl.defaultTags.map((tag) => (
                             <span
                               key={tag}
-                              className={`text-[9px] px-1.5 py-0.2 rounded font-medium ${
+ className={`text-[9px] px-1.5 py-0.2 rounded font-medium ${
                                 theme === 'dark'
                                   ? 'bg-zinc-800 text-zinc-400'
                                   : 'bg-zinc-100 text-zinc-600'
@@ -274,7 +274,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
               <>
                 {/* Barre supérieure de prévisualisation */}
                 <div
-                  className={`px-4 sm:px-6 py-2 border-b flex items-center justify-between flex-shrink-0 transition-colors ${
+ className={`px-4 sm:px-6 py-2 border-b flex items-center justify-between flex-shrink-0 transition-colors ${
                     theme === 'dark' ? 'border-zinc-800/80 bg-zinc-900/40' : 'border-zinc-200 bg-zinc-50'
                   }`}
                 >
@@ -283,21 +283,21 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                       <Eye className="w-3.5 h-3.5" />
                       <span>Aperçu en direct</span>
                     </span>
-                    <span className="text-xs font-semibold truncate hidden sm:inline text-purple-500">
+                    <span className="text-xs font-semibold truncate hidden sm:inline text-[var(--accent-text)]">
                       • {activeTemplate.title}
                     </span>
                   </div>
 
                   <div
-                    className={`flex items-center p-0.5 rounded-lg border text-xs ${
+ className={`flex items-center p-0.5 rounded-[var(--radius-sm)] border text-xs ${
                       theme === 'dark' ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'
                     }`}
                   >
                     <button
                       onClick={() => setPreviewTab('preview')}
-                      className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+ className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                         previewTab === 'preview'
-                          ? 'bg-purple-600 text-white shadow-xs'
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                           : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
@@ -305,9 +305,9 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                     </button>
                     <button
                       onClick={() => setPreviewTab('raw')}
-                      className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+ className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                         previewTab === 'raw'
-                          ? 'bg-purple-600 text-white shadow-xs'
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                           : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
@@ -320,7 +320,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                 <div className="flex-1 overflow-y-auto p-4 sm:p-6 scrollbar-thin">
                   {previewTab === 'preview' ? (
                     <div
-                      className={`prose prose-sm max-w-none transition-colors ${
+ className={`prose prose-sm max-w-none transition-colors ${
                         theme === 'dark' ? 'prose-invert text-zinc-200' : 'text-zinc-800'
                       }`}
                     >
@@ -328,7 +328,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                     </div>
                   ) : (
                     <pre
-                      className={`font-mono text-xs p-4 rounded-xl border whitespace-pre-wrap overflow-x-auto ${
+ className={`font-mono text-xs p-4 rounded-[var(--radius-md)] border whitespace-pre-wrap overflow-x-auto ${
                         theme === 'dark'
                           ? 'bg-zinc-950 border-zinc-800 text-zinc-300'
                           : 'bg-zinc-100 border-zinc-200 text-zinc-800'
@@ -345,18 +345,18 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
 
         {/* Pied de la modale avec actions d'insertion */}
         <div
-          className={`p-3.5 sm:px-6 border-t flex items-center justify-between gap-3 flex-wrap flex-shrink-0 transition-colors ${
+ className={`p-3.5 sm:px-6 border-t flex items-center justify-between gap-3 flex-wrap flex-shrink-0 transition-colors ${
             theme === 'dark' ? 'border-zinc-800/80 bg-zinc-900/60' : 'border-zinc-200 bg-zinc-50'
           }`}
         >
           <div className="text-xs text-zinc-500 hidden sm:block">
-            Modèle actif : <span className="font-semibold text-purple-400">{activeTemplate?.title}</span>
+            Modèle actif : <span className="font-semibold text-[var(--accent-text)]">{activeTemplate?.title}</span>
           </div>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               onClick={onClose}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+ className={`px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold border transition-all cursor-pointer ${
                 theme === 'dark'
                   ? 'border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200'
                   : 'border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-700'
@@ -377,10 +377,10 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                     onClose();
                   }
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+ className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold border transition-all cursor-pointer ${
                   theme === 'dark'
-                    ? 'border-purple-500/40 bg-purple-950/30 hover:bg-purple-900/40 text-purple-300'
-                    : 'border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-700'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                    : 'border-[var(--accent-border)] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent-text)]'
                 }`}
                 title="Remplacer le contenu de la note actuellement ouverte"
               >
@@ -394,7 +394,7 @@ export const NoteTemplateModal: React.FC<NoteTemplateModalProps> = ({
                 onSelectTemplate(activeTemplate, 'create_new');
                 onClose();
               }}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-md shadow-purple-600/30 transition-all cursor-pointer"
+ className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] shadow-md transition-all cursor-pointer"
               title="Créer une nouvelle note vierge avec la structure de ce modèle"
             >
               <Plus className="w-4 h-4" />

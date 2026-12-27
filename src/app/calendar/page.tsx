@@ -359,12 +359,12 @@ export default function CalendarPage() {
     <div className="p-3 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       {/* 1. Header & Titre */}
       <div
-        className={`flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b transition-colors ${
+ className={`flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b transition-colors ${
           theme === 'dark' ? 'border-zinc-800/80' : 'border-zinc-200'
         }`}
       >
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-500 dark:text-indigo-400 mb-1">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]  mb-1">
             <CalendarIcon className="w-3.5 h-3.5" />
             <span>Planification, Événements & Synchronisation</span>
           </div>
@@ -378,15 +378,15 @@ export default function CalendarPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Bascule Grille / Agenda */}
           <div
-            className={`flex items-center p-0.5 rounded-xl border text-xs ${
+ className={`flex items-center p-0.5 rounded-[var(--radius-md)] border text-xs ${
               theme === 'dark' ? 'border-zinc-800 bg-zinc-900' : 'border-zinc-200 bg-zinc-100'
             }`}
           >
             <button
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors ${
+ className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] font-medium transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
@@ -395,9 +395,9 @@ export default function CalendarPage() {
             </button>
             <button
               onClick={() => setViewMode('agenda')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors ${
+ className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] font-medium transition-colors ${
                 viewMode === 'agenda'
-                  ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
@@ -409,14 +409,14 @@ export default function CalendarPage() {
           {/* Synchronisation iCal / Google */}
           <button
             onClick={() => setIsSyncModalOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+ className={`flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-md)] text-xs font-semibold border transition-all ${
               theme === 'dark'
                 ? 'border-zinc-700 bg-zinc-850 hover:bg-zinc-800 text-zinc-200'
                 : 'border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700 shadow-xs'
             }`}
             title="Importer ou synchroniser avec Google Agenda et fichiers .ics"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-indigo-500" />
+            <RefreshCw className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>Synchroniser</span>
             {icalFeeds.length > 0 && (
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ml-0.5" />
@@ -426,7 +426,7 @@ export default function CalendarPage() {
           {/* Nouvel Événement */}
           <button
             onClick={() => openNewEventOnDate(selectedDateStr)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition-all"
+ className="flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-md transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>+ Événement</span>
@@ -438,13 +438,13 @@ export default function CalendarPage() {
               setProjectToEdit(null);
               setIsProjectModalOpen(true);
             }}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+ className={`flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-md)] text-xs font-semibold border transition-all ${
               theme === 'dark'
                 ? 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
                 : 'border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-700'
             }`}
           >
-            <FolderGit2 className="w-3.5 h-3.5 text-indigo-400" />
+            <FolderGit2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>Projet</span>
           </button>
 
@@ -460,7 +460,7 @@ export default function CalendarPage() {
                   await deleteAllEvents();
                 }
               }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 border border-rose-500/20 transition-all"
+ className="flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-md)] text-xs font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 border border-rose-500/20 transition-all"
               title="Supprimer tous les événements du calendrier"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -472,8 +472,8 @@ export default function CalendarPage() {
 
       {/* 2. Barre d'outils : Navigation de Mois & Filtres */}
       <div
-        className={`p-4 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
-          theme === 'dark' ? 'glass-card border-zinc-800/80' : 'glass-card border-zinc-200 shadow-xs'
+ className={`p-4 rounded-[var(--radius-md)] border flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
+          theme === 'dark' ? 'surface-card border-zinc-800/80' : 'surface-card border-zinc-200 shadow-xs'
         }`}
       >
         {/* Navigation Mois / Année */}
@@ -481,14 +481,14 @@ export default function CalendarPage() {
           <div className="flex items-center gap-1">
             <button
               onClick={goToPreviousMonth}
-              className="p-2 rounded-xl hover:bg-zinc-800/70 text-zinc-400 hover:text-zinc-200 transition-colors"
+ className="p-2 rounded-[var(--radius-md)] hover:bg-zinc-800/70 text-zinc-400 hover:text-zinc-200 transition-colors"
               title="Mois précédent"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={goToNextMonth}
-              className="p-2 rounded-xl hover:bg-zinc-800/70 text-zinc-400 hover:text-zinc-200 transition-colors"
+ className="p-2 rounded-[var(--radius-md)] hover:bg-zinc-800/70 text-zinc-400 hover:text-zinc-200 transition-colors"
               title="Mois suivant"
             >
               <ChevronRight className="w-4 h-4" />
@@ -501,7 +501,7 @@ export default function CalendarPage() {
 
           <button
             onClick={goToToday}
-            className={`text-xs px-3 py-1.5 rounded-xl border font-semibold transition-colors ${
+ className={`text-xs px-3 py-1.5 rounded-[var(--radius-md)] border font-semibold transition-colors ${
               theme === 'dark'
                 ? 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-750'
                 : 'border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
@@ -521,7 +521,7 @@ export default function CalendarPage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as any)}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-medium focus:outline-none transition-colors ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] border text-xs font-medium focus:outline-none transition-colors ${
                 theme === 'dark'
                   ? 'border-zinc-700 bg-zinc-800 text-zinc-200'
                   : 'border-zinc-300 bg-white text-zinc-800 shadow-xs'
@@ -538,7 +538,7 @@ export default function CalendarPage() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as ParaCategory | 'all')}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-medium focus:outline-none transition-colors ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] border text-xs font-medium focus:outline-none transition-colors ${
                 theme === 'dark'
                   ? 'border-zinc-700 bg-zinc-800 text-zinc-200'
                   : 'border-zinc-300 bg-white text-zinc-800 shadow-xs'
@@ -559,10 +559,10 @@ export default function CalendarPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Grille du calendrier (8 colonnes sur lg) */}
           <div
-            className={`lg:col-span-8 p-2 sm:p-4 md:p-6 rounded-2xl border transition-all ${
+ className={`lg:col-span-8 p-2 sm:p-4 md:p-6 rounded-[var(--radius-md)] border transition-all ${
               theme === 'dark'
-                ? 'glass-card border-zinc-800/80 shadow-md shadow-black/20'
-                : 'glass-card border-zinc-200 shadow-xs'
+                ? 'surface-card border-zinc-800/80 shadow-md shadow-black/20'
+                : 'surface-card border-zinc-200 shadow-xs'
             }`}
           >
             {/* Jours de la semaine */}
@@ -586,13 +586,13 @@ export default function CalendarPage() {
                     key={idx}
                     onClick={() => setSelectedDateStr(item.dateStr)}
                     onDoubleClick={() => openNewEventOnDate(item.dateStr)}
-                    className={`min-h-[74px] sm:min-h-[96px] md:min-h-[116px] p-1 sm:p-2 rounded-lg sm:rounded-xl border flex flex-col justify-between cursor-pointer transition-all relative group ${
+ className={`min-h-[74px] sm:min-h-[96px] md:min-h-[116px] p-1 sm:p-2 rounded-[var(--radius-sm)] sm:rounded-[var(--radius-md)] border flex flex-col justify-between cursor-pointer transition-all relative group ${
                       isSelected
-                        ? 'border-indigo-500 bg-indigo-600/10 ring-2 ring-indigo-500/50'
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] ring-2 ring-[var(--accent-border)]'
                         : item.isToday
                         ? theme === 'dark'
-                          ? 'border-indigo-500/60 bg-zinc-800/50'
-                          : 'border-indigo-400 bg-indigo-50/50'
+                          ? 'border-[var(--accent-border)] bg-zinc-800/50'
+                          : 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
                         : item.isCurrentMonth
                         ? theme === 'dark'
                           ? 'border-zinc-800/70 bg-zinc-950/40 hover:bg-zinc-850/60 hover:border-zinc-700'
@@ -605,11 +605,11 @@ export default function CalendarPage() {
                     {/* Numéro du jour */}
                     <div className="flex items-center justify-between text-xs">
                       <span
-                        className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center font-bold text-[10px] sm:text-[11px] ${
+ className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center font-bold text-[10px] sm:text-[11px] ${
                           item.isToday
-                            ? 'bg-indigo-600 text-white shadow-sm'
+                            ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
                             : isSelected
-                            ? 'text-indigo-400 font-bold'
+                            ? 'text-[var(--accent-text)] font-bold'
                             : 'text-inherit'
                         }`}
                       >
@@ -620,13 +620,13 @@ export default function CalendarPage() {
                       <div className="flex items-center gap-1">
                         {item.events.length > 0 && (
                           <span
-                            className="w-2 h-2 rounded-full"
+ className="w-2 h-2 rounded-full"
                             style={{ backgroundColor: item.events[0].color || '#6366f1' }}
                             title={`${item.events.length} événement(s)`}
                           />
                         )}
                         {item.projects.length > 0 && (
-                          <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-indigo-500/20 text-indigo-400 font-semibold">
+                          <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold">
                             {item.projects.length}p
                           </span>
                         )}
@@ -650,16 +650,16 @@ export default function CalendarPage() {
                               e.stopPropagation();
                               openEditEvent(ev);
                             }}
-                            className="px-1.5 py-0.5 rounded text-[10px] font-semibold truncate flex items-center gap-1 border shadow-xs hover:opacity-80 transition-opacity"
+ className="px-1.5 py-0.5 rounded text-[10px] font-semibold truncate flex items-center gap-1 border shadow-xs hover:opacity-80 transition-opacity"
                             style={{
                               backgroundColor: `${ev.color || '#6366f1'}20`,
-                              borderColor: `${ev.color || '#6366f1'}40`,
+ borderColor: `${ev.color || '#6366f1'}40`,
                               color: ev.color || '#6366f1',
                             }}
                             title={`Événement : ${time}${ev.title}`}
                           >
                             <span
-                              className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+ className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                               style={{ backgroundColor: ev.color || '#6366f1' }}
                             />
                             <span className="truncate">{time}{ev.title}</span>
@@ -675,10 +675,10 @@ export default function CalendarPage() {
                             e.stopPropagation();
                             openEditProject(p);
                           }}
-                          className="px-1.5 py-0.5 rounded text-[10px] font-semibold truncate flex items-center gap-1 border shadow-xs hover:opacity-80 transition-opacity"
+ className="px-1.5 py-0.5 rounded text-[10px] font-semibold truncate flex items-center gap-1 border shadow-xs hover:opacity-80 transition-opacity"
                           style={{
                             backgroundColor: `${p.color || '#6366f1'}20`,
-                            borderColor: `${p.color || '#6366f1'}40`,
+ borderColor: `${p.color || '#6366f1'}40`,
                             color: p.color || '#6366f1',
                           }}
                           title={`Projet : ${p.title}`}
@@ -702,17 +702,17 @@ export default function CalendarPage() {
 
           {/* Volet Détails du jour sélectionné (4 colonnes sur lg) */}
           <div
-            className={`lg:col-span-4 p-6 rounded-2xl border space-y-6 transition-all ${
+ className={`lg:col-span-4 p-6 rounded-[var(--radius-md)] border space-y-6 transition-all ${
               theme === 'dark'
-                ? 'glass-card border-zinc-800/80 shadow-md shadow-black/20'
-                : 'glass-card border-zinc-200 shadow-xs'
+                ? 'surface-card border-zinc-800/80 shadow-md shadow-black/20'
+                : 'surface-card border-zinc-200 shadow-xs'
             }`}
           >
             <div>
               {/* En-tête date */}
               <div className="flex items-center justify-between pb-3 border-b border-inherit">
                 <div>
-                  <span className="text-xs uppercase font-bold text-indigo-400 tracking-wider">
+                  <span className="text-xs uppercase font-bold text-[var(--accent-text)] tracking-wider">
                     Journée sélectionnée
                   </span>
                   <h3 className="text-lg font-bold capitalize mt-0.5">
@@ -728,7 +728,7 @@ export default function CalendarPage() {
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => openNewEventOnDate(selectedDateStr)}
-                    className="p-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-all"
+ className="p-1.5 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm transition-all"
                     title="Ajouter un événement ce jour"
                   >
                     <Plus className="w-4 h-4" />
@@ -740,12 +740,12 @@ export default function CalendarPage() {
               <div className="mt-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
-                    <CalendarCheck className="w-3.5 h-3.5 text-indigo-500" />
+                    <CalendarCheck className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                     <span>Événements ({selectedDateEvents.length})</span>
                   </h4>
                   <button
                     onClick={() => openNewEventOnDate(selectedDateStr)}
-                    className="text-[11px] font-medium text-indigo-500 hover:underline"
+ className="text-[11px] font-medium text-[var(--accent-text)] hover:underline"
                   >
                     + Ajouter
                   </button>
@@ -753,7 +753,7 @@ export default function CalendarPage() {
 
                 {selectedDateEvents.length === 0 ? (
                   <div
-                    className={`p-4 rounded-xl border text-center text-xs space-y-2 ${
+ className={`p-4 rounded-[var(--radius-md)] border text-center text-xs space-y-2 ${
                       theme === 'dark'
                         ? 'border-zinc-800/80 bg-zinc-950/40 text-zinc-500'
                         : 'border-zinc-200 bg-zinc-50 text-zinc-500'
@@ -762,7 +762,7 @@ export default function CalendarPage() {
                     <p>Aucun événement planifié pour ce jour.</p>
                     <button
                       onClick={() => openNewEventOnDate(selectedDateStr)}
-                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition-colors"
+ className="px-3 py-1 rounded-[var(--radius-sm)] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent)] transition-colors"
                     >
                       + Nouvel événement
                     </button>
@@ -783,16 +783,16 @@ export default function CalendarPage() {
                       <div
                         key={ev.id}
                         onClick={() => openEditEvent(ev)}
-                        className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:scale-[1.01] ${
+ className={`p-3.5 rounded-[var(--radius-md)] border cursor-pointer transition-all hover:scale-[1.01] ${
                           theme === 'dark'
-                            ? 'bg-zinc-950/70 border-zinc-800 hover:border-indigo-500/50'
-                            : 'bg-zinc-50 border-zinc-200 hover:border-indigo-400 shadow-xs'
+                            ? 'bg-zinc-950/70 border-zinc-800 hover:border-[var(--accent-border)]'
+                            : 'bg-zinc-50 border-zinc-200 hover:border-[var(--accent-border)] shadow-xs'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                           <div className="flex items-center gap-2 truncate">
                             <span
-                              className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+ className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                               style={{ backgroundColor: ev.color || '#6366f1' }}
                             />
                             <h5 className="font-bold text-sm truncate">{ev.title}</h5>
@@ -832,12 +832,12 @@ export default function CalendarPage() {
               <div className="mt-6 space-y-3">
                 <h4 className="text-xs font-semibold text-zinc-400 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <FolderGit2 className="w-3.5 h-3.5 text-indigo-400" />
+                    <FolderGit2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                     <span>Projets avec échéance ce jour ({selectedDateProjects.length})</span>
                   </span>
                   <button
                     onClick={() => openNewProjectOnDate(selectedDateStr)}
-                    className="text-[11px] font-medium text-indigo-500 hover:underline"
+ className="text-[11px] font-medium text-[var(--accent-text)] hover:underline"
                   >
                     + Ajouter
                   </button>
@@ -850,21 +850,21 @@ export default function CalendarPage() {
                     <div
                       key={p.id}
                       onClick={() => openEditProject(p)}
-                      className={`p-3 rounded-xl border cursor-pointer transition-all hover:scale-[1.01] ${
+ className={`p-3 rounded-[var(--radius-md)] border cursor-pointer transition-all hover:scale-[1.01] ${
                         theme === 'dark'
-                          ? 'bg-zinc-950/70 border-zinc-800 hover:border-indigo-500/50'
-                          : 'bg-zinc-50 border-zinc-200 hover:border-indigo-400 shadow-xs'
+                          ? 'bg-zinc-950/70 border-zinc-800 hover:border-[var(--accent-border)]'
+                          : 'bg-zinc-50 border-zinc-200 hover:border-[var(--accent-border)] shadow-xs'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 truncate">
                           <span
-                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+ className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                             style={{ backgroundColor: p.color || '#6366f1' }}
                           />
                           <h5 className="font-bold text-xs truncate">{p.title}</h5>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 capitalize">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] capitalize">
                           {p.category}
                         </span>
                       </div>
@@ -884,7 +884,7 @@ export default function CalendarPage() {
                     {selectedDateTasks.map((t) => (
                       <div
                         key={t.id}
-                        className={`p-2.5 rounded-xl border flex items-center justify-between text-xs ${
+ className={`p-2.5 rounded-[var(--radius-md)] border flex items-center justify-between text-xs ${
                           theme === 'dark'
                             ? 'bg-zinc-950/40 border-zinc-800/60 text-zinc-300'
                             : 'bg-zinc-50 border-zinc-200 text-zinc-700'
@@ -907,7 +907,7 @@ export default function CalendarPage() {
       {/* 4. Vue Agenda / Liste Chronologique */}
       {viewMode === 'agenda' && (
         <div
-          className={`p-6 rounded-2xl border transition-all ${
+ className={`p-6 rounded-[var(--radius-md)] border transition-all ${
             theme === 'dark'
               ? 'bg-zinc-900/60 border-zinc-800/80 shadow-md shadow-black/20'
               : 'bg-white border-zinc-200 shadow-xs'
@@ -920,7 +920,7 @@ export default function CalendarPage() {
                 Liste ordonnée de tous vos événements, dates clés et objectifs planifiés.
               </p>
             </div>
-            <span className="text-xs font-mono px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-400 font-bold">
+            <span className="text-xs font-mono px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold">
               {agendaItems.length} élément(s) planifié(s)
             </span>
           </div>
@@ -932,13 +932,13 @@ export default function CalendarPage() {
               <div className="flex justify-center gap-2 pt-2">
                 <button
                   onClick={() => openNewEventOnDate(selectedDateStr)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500"
+ className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent)]"
                 >
                   + Créer un événement
                 </button>
                 <button
                   onClick={() => setIsSyncModalOpen(true)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold border border-zinc-700 hover:bg-zinc-800 text-zinc-300"
+ className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold border border-zinc-700 hover:bg-zinc-800 text-zinc-300"
                 >
                   Importer via iCal / Google
                 </button>
@@ -960,15 +960,15 @@ export default function CalendarPage() {
                         openEditProject(item.original as Project);
                       }
                     }}
-                    className={`p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer transition-all hover:scale-[1.01] ${
+ className={`p-4 rounded-[var(--radius-md)] border flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer transition-all hover:scale-[1.01] ${
                       theme === 'dark'
-                        ? 'bg-zinc-950/60 border-zinc-800 hover:border-indigo-500/50'
-                        : 'bg-zinc-50 border-zinc-200 hover:border-indigo-400 shadow-xs'
+                        ? 'bg-zinc-950/60 border-zinc-800 hover:border-[var(--accent-border)]'
+                        : 'bg-zinc-50 border-zinc-200 hover:border-[var(--accent-border)] shadow-xs'
                     }`}
                   >
                     <div className="flex items-start md:items-center gap-3.5 truncate">
                       <span
-                        className="w-3.5 h-3.5 rounded-full flex-shrink-0 mt-1 md:mt-0"
+ className="w-3.5 h-3.5 rounded-full flex-shrink-0 mt-1 md:mt-0"
                         style={{ backgroundColor: item.color || '#6366f1' }}
                       />
                       <div className="truncate">
@@ -1003,12 +1003,12 @@ export default function CalendarPage() {
                       </div>
 
                       <span
-                        className={`text-xs font-mono px-3 py-1 rounded-xl font-bold flex-shrink-0 ${
+ className={`text-xs font-mono px-3 py-1 rounded-[var(--radius-md)] font-bold flex-shrink-0 ${
                           isLate
                             ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
                             : isToday
                             ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                            : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
+                            : 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
                         }`}
                       >
                         {isLate

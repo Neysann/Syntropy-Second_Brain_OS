@@ -187,7 +187,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
               setMoveSubmenuNoteId(null);
             }
           }}
-          className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+ className={`p-1.5 rounded-md transition-colors cursor-pointer ${
             isDark ? 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800' : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100'
           }`}
           aria-label="Actions du document"
@@ -197,7 +197,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
 
         {isOpen && (
           <div
-            className={`absolute right-0 top-full mt-1 w-52 rounded-lg border shadow-xl p-1 z-50 ${
+ className={`absolute right-0 top-full mt-1 w-52 rounded-[var(--radius-sm)] border shadow-xl p-1 z-50 ${
               isDark ? 'bg-zinc-900 border-zinc-700 text-zinc-200' : 'bg-white border-zinc-200 text-zinc-800'
             }`}
           >
@@ -209,7 +209,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     setOpenNoteMenuId(null);
                     onTogglePinNote(note);
                   }}
-                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -219,7 +219,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMoveSubmenuNoteId(note.id)}
-                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -233,7 +233,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     setOpenNoteMenuId(null);
                     onDeleteNote(note.id);
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-500 hover:bg-red-500/10 cursor-pointer"
+ className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-500 hover:bg-red-500/10 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Supprimer</span>
@@ -244,7 +244,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setMoveSubmenuNoteId(null)}
-                  className={`w-full flex items-center gap-1 px-2 py-1.5 rounded-md text-[11px] font-semibold mb-1 cursor-pointer opacity-70 ${
+ className={`w-full flex items-center gap-1 px-2 py-1.5 rounded-md text-[11px] font-semibold mb-1 cursor-pointer opacity-70 ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -257,7 +257,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     setOpenNoteMenuId(null);
                     onMoveNoteToFolder(note.id, undefined);
                   }}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -274,7 +274,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                         setOpenNoteMenuId(null);
                         onMoveNoteToFolder(note.id, f.id);
                       }}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
                         isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                       }`}
                       style={{ paddingLeft: `${10 + f.level * 12}px` }}
@@ -308,7 +308,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
 
   return (
     <div
-      className={`relative flex flex-col h-full w-full overflow-hidden ${
+ className={`relative flex flex-col h-full w-full overflow-hidden ${
         isDark ? 'bg-[#0e0e11] text-zinc-100' : 'bg-[#f8f9fa] text-zinc-900'
       }`}
       onDragOver={(e) => {
@@ -333,7 +333,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
       {/* Overlay import fichier */}
       {isDraggingExternalFile && (
         <div
-          className={`absolute inset-0 z-50 flex flex-col items-center justify-center border-2 border-dashed backdrop-blur-xs ${
+ className={`absolute inset-0 z-50 flex flex-col items-center justify-center border-2 border-dashed backdrop-blur-xs ${
             isDark ? 'bg-zinc-950/85 border-zinc-500' : 'bg-white/90 border-zinc-400'
           }`}
         >
@@ -344,7 +344,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
 
       {/* En-tête minimaliste style Google Docs */}
       <header
-        className={`flex-shrink-0 border-b px-4 sm:px-8 h-16 flex items-center justify-between gap-4 ${
+ className={`flex-shrink-0 border-b px-4 sm:px-8 h-16 flex items-center justify-between gap-4 ${
           isDark ? 'bg-[#121216] border-zinc-800/80' : 'bg-white border-zinc-200'
         }`}
       >
@@ -357,7 +357,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
 
         {/* Barre de recherche centrale sobre */}
         <div
-          className={`flex-1 max-w-md flex items-center gap-2 px-3.5 py-2 rounded-full text-sm transition-colors ${
+ className={`flex-1 max-w-md flex items-center gap-2 px-3.5 py-2 rounded-full text-sm transition-colors ${
             isDark
               ? 'bg-zinc-900 text-zinc-100 focus-within:ring-1 focus-within:ring-zinc-600'
               : 'bg-[#f1f3f4] text-zinc-900 focus-within:bg-white focus-within:ring-1 focus-within:ring-zinc-300'
@@ -369,13 +369,13 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Rechercher dans vos notes"
-            className="w-full bg-transparent outline-none text-xs sm:text-sm placeholder:opacity-55"
+ className="w-full bg-transparent outline-none text-xs sm:text-sm placeholder:opacity-55"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="opacity-50 hover:opacity-100 cursor-pointer"
+ className="opacity-50 hover:opacity-100 cursor-pointer"
               aria-label="Effacer"
             >
               <X className="w-3.5 h-3.5" />
@@ -388,7 +388,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenCreateFolder(currentFolderId)}
-            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+ className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-sm)] text-xs font-medium border transition-colors cursor-pointer ${
               isDark
                 ? 'border-zinc-800 text-zinc-300 hover:bg-zinc-800'
                 : 'border-zinc-200 text-zinc-700 hover:bg-zinc-100'
@@ -403,7 +403,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
             <button
               type="button"
               onClick={onQuickCreateTextNote}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-l-lg text-xs font-semibold text-white cursor-pointer transition-opacity hover:opacity-92"
+ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-l-lg text-xs font-semibold text-white cursor-pointer transition-opacity hover:opacity-92"
               style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
             >
               <Plus className="w-4 h-4" />
@@ -412,7 +412,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
             <button
               type="button"
               onClick={() => setCreateMenuOpen((o) => !o)}
-              className="px-2 py-2 rounded-r-lg border-l border-white/20 text-white cursor-pointer transition-opacity hover:opacity-92"
+ className="px-2 py-2 rounded-r-lg border-l border-white/20 text-white cursor-pointer transition-opacity hover:opacity-92"
               style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
               aria-label="Autres options de création"
             >
@@ -421,7 +421,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
 
             {createMenuOpen && (
               <div
-                className={`absolute right-0 top-full mt-1.5 w-52 rounded-lg border shadow-xl p-1 z-50 ${
+ className={`absolute right-0 top-full mt-1.5 w-52 rounded-[var(--radius-sm)] border shadow-xl p-1 z-50 ${
                   isDark ? 'bg-zinc-900 border-zinc-700 text-zinc-200' : 'bg-white border-zinc-200 text-zinc-800'
                 }`}
               >
@@ -431,7 +431,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     setCreateMenuOpen(false);
                     onQuickCreateTextNote();
                   }}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -444,7 +444,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     setCreateMenuOpen(false);
                     onOpenTemplates();
                   }}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -457,7 +457,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     setCreateMenuOpen(false);
                     onImportMarkdownClick();
                   }}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -471,7 +471,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     setCreateMenuOpen(false);
                     onOpenCreateNote();
                   }}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs cursor-pointer ${
                     isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                   }`}
                 >
@@ -501,7 +501,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                 }}
                 onDragLeave={() => setDragOverTargetId(null)}
                 onDrop={(e) => handleDropOnFolder(e, undefined)}
-                className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+ className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
                   dragOverTargetId === '__root__'
                     ? 'bg-[var(--accent-subtle,rgba(99,102,241,0.16))]'
                     : isDark
@@ -527,7 +527,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                       }}
                       onDragLeave={() => setDragOverTargetId(null)}
                       onDrop={(e) => handleDropOnFolder(e, f.id)}
-                      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md cursor-pointer transition-colors truncate max-w-[200px] ${
+ className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md cursor-pointer transition-colors truncate max-w-[200px] ${
                         dragOverTargetId === f.id
                           ? 'bg-[var(--accent-subtle,rgba(99,102,241,0.16))]'
                           : isLast
@@ -562,7 +562,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     {currentFolderId ? 'Sous-dossiers' : 'Dossiers'}
                   </h2>
                   <span
-                    className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
+ className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
                       isDark ? 'bg-zinc-800/80 text-zinc-400' : 'bg-zinc-200/70 text-zinc-600'
                     }`}
                   >
@@ -572,7 +572,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenCreateFolder(currentFolderId)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+ className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] text-xs font-medium transition-colors cursor-pointer ${
                     isDark
                       ? 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
                       : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
@@ -613,7 +613,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                       }}
                       onDragLeave={() => setDragOverTargetId(null)}
                       onDrop={(e) => handleDropOnFolder(e, folder.id)}
-                      className={`group flex items-center justify-between gap-3 p-4 rounded-xl border transition-all cursor-pointer select-none ${
+ className={`group flex items-center justify-between gap-3 p-4 rounded-[var(--radius-md)] border transition-all cursor-pointer select-none ${
                         isOver
                           ? 'scale-[1.01] border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.1))]'
                           : isDark
@@ -623,10 +623,10 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 border transition-transform group-hover:scale-105"
+ className="w-12 h-12 rounded-[var(--radius-md)] flex items-center justify-center flex-shrink-0 border transition-transform group-hover:scale-105"
                           style={{
                             backgroundColor: `${folderColor}1a`,
-                            borderColor: `${folderColor}38`,
+ borderColor: `${folderColor}38`,
                             color: folderColor,
                           }}
                         >
@@ -661,7 +661,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                             setOpenNoteMenuId(null);
                             setOpenFolderMenuId(openFolderMenuId === folder.id ? null : folder.id);
                           }}
-                          className={`p-1 rounded-md transition-colors cursor-pointer ${
+ className={`p-1 rounded-md transition-colors cursor-pointer ${
                             isDark ? 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-700/60' : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/70'
                           }`}
                           aria-label={`Actions pour ${folder.name}`}
@@ -670,7 +670,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                         </button>
                         {openFolderMenuId === folder.id && (
                           <div
-                            className={`absolute right-0 top-full mt-1 w-44 rounded-lg border shadow-xl p-1 z-50 ${
+ className={`absolute right-0 top-full mt-1 w-44 rounded-[var(--radius-sm)] border shadow-xl p-1 z-50 ${
                               isDark ? 'bg-zinc-900 border-zinc-700 text-zinc-200' : 'bg-white border-zinc-200 text-zinc-800'
                             }`}
                           >
@@ -680,7 +680,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                                 setOpenFolderMenuId(null);
                                 onOpenCreateFolder(folder.id);
                               }}
-                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
                                 isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                               }`}
                             >
@@ -693,7 +693,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                                 setOpenFolderMenuId(null);
                                 onEditFolder(folder);
                               }}
-                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+ className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
                                 isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                               }`}
                             >
@@ -707,7 +707,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                                 setOpenFolderMenuId(null);
                                 onDeleteFolder(folder);
                               }}
-                              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-500 hover:bg-red-500/10 cursor-pointer"
+ className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-500 hover:bg-red-500/10 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               <span>Supprimer</span>
@@ -725,7 +725,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
           {/* Barre onglets + tri + bascule Liste / Miniatures A4 */}
           <section className="space-y-3">
             <div
-              className={`flex items-center justify-between gap-3 border-b ${
+ className={`flex items-center justify-between gap-3 border-b ${
                 isDark ? 'border-zinc-800/80' : 'border-zinc-200'
               }`}
             >
@@ -737,7 +737,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setSmartFilter(tab.id)}
-                      className={`pb-2.5 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer ${
+ className={`pb-2.5 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer ${
                         active
                           ? 'border-[var(--accent-primary,#6366f1)]'
                           : isDark
@@ -757,7 +757,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as NoteSortOption)}
-                    className="bg-transparent outline-none cursor-pointer text-xs"
+ className="bg-transparent outline-none cursor-pointer text-xs"
                     aria-label="Trier"
                   >
                     <option value="pinned_first" className={isDark ? 'bg-zinc-900' : 'bg-white'}>Épinglés</option>
@@ -771,7 +771,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setViewMode('list')}
-                    className={`p-1.5 rounded-md cursor-pointer transition-colors ${
+ className={`p-1.5 rounded-md cursor-pointer transition-colors ${
                       viewMode === 'list'
                         ? isDark
                           ? 'bg-zinc-800 text-white'
@@ -785,7 +785,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setViewMode('grid')}
-                    className={`p-1.5 rounded-md cursor-pointer transition-colors ${
+ className={`p-1.5 rounded-md cursor-pointer transition-colors ${
                       viewMode === 'grid'
                         ? isDark
                           ? 'bg-zinc-800 text-white'
@@ -810,7 +810,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                   <button
                     type="button"
                     onClick={onQuickCreateTextNote}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-sm)] text-xs font-semibold text-white cursor-pointer"
                     style={{ backgroundColor: 'var(--accent-primary, #4f46e5)' }}
                   >
                     <Plus className="w-4 h-4" />
@@ -821,14 +821,14 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
             ) : viewMode === 'list' ? (
               /* Liste tabulaire sobre style Google Drive */
               <div
-                className={`rounded-xl border divide-y overflow-visible ${
+ className={`rounded-[var(--radius-md)] border divide-y overflow-visible ${
                   isDark
                     ? 'bg-[#15151a] border-zinc-800/80 divide-zinc-800/70'
                     : 'bg-white border-zinc-200 divide-zinc-100'
                 }`}
               >
                 <div
-                  className={`hidden sm:grid grid-cols-[1fr_160px_120px_36px] gap-4 px-4 py-2 text-[11px] font-medium ${
+ className={`hidden sm:grid grid-cols-[1fr_160px_120px_36px] gap-4 px-4 py-2 text-[11px] font-medium ${
                     isDark ? 'text-zinc-500' : 'text-zinc-400'
                   }`}
                 >
@@ -850,7 +850,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                         e.dataTransfer.effectAllowed = 'move';
                       }}
                       onClick={() => onOpenNote(note.id)}
-                      className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_160px_120px_36px] items-center gap-3 sm:gap-4 px-4 py-3 cursor-pointer transition-colors ${
+ className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_160px_120px_36px] items-center gap-3 sm:gap-4 px-4 py-3 cursor-pointer transition-colors ${
                         isDark ? 'hover:bg-zinc-800/45' : 'hover:bg-zinc-50'
                       }`}
                     >
@@ -859,7 +859,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                           <PenTool className="w-4 h-4 opacity-60 flex-shrink-0" />
                         ) : (
                           <FileText
-                            className="w-4 h-4 flex-shrink-0"
+ className="w-4 h-4 flex-shrink-0"
                             style={{ color: isDark ? '#93c5fd' : '#2563eb' }}
                           />
                         )}
@@ -878,7 +878,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                               <span>{getFolderEmoji(noteFolder.icon)}</span>
                             ) : (
                               <Folder
-                                className="w-3.5 h-3.5 flex-shrink-0"
+ className="w-3.5 h-3.5 flex-shrink-0"
                                 style={{ color: noteFolder.color || '#6366f1' }}
                               />
                             )}
@@ -914,7 +914,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                         e.dataTransfer.effectAllowed = 'move';
                       }}
                       onClick={() => onOpenNote(note.id)}
-                      className={`group rounded-lg border overflow-hidden cursor-pointer transition-all ${
+ className={`group rounded-[var(--radius-sm)] border overflow-hidden cursor-pointer transition-all ${
                         isDark
                           ? 'bg-[#15151a] border-zinc-800 hover:border-zinc-600'
                           : 'bg-white border-zinc-200 hover:border-zinc-400'
@@ -922,7 +922,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                     >
                       {/* Miniature feuille A4 */}
                       <div
-                        className={`h-40 p-4 border-b overflow-hidden ${
+ className={`h-40 p-4 border-b overflow-hidden ${
                           isDark ? 'bg-[#18181d] border-zinc-800 text-zinc-400' : 'bg-white border-zinc-100 text-zinc-500'
                         }`}
                       >

@@ -3,765 +3,325 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ========================================================================== */
-/* NOTHING OS OFFICIAL TYPOGRAPHY & DESIGN SYSTEM (V2.6.17)                  */
+/* SYNTROPY OS — DESIGN SYSTEM "PROFESSIONAL" (Poppins + IBM Plex Mono)       */
+/* Mode sombre par défaut + mode clair • Accent sémantique Indigo #726EFF     */
 /* ========================================================================== */
-@font-face {
-  font-family: 'NDot57';
-  src: url('/fonts/Ndot57-Regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 
-@font-face {
-  font-family: 'NType82';
-  src: url('/fonts/NType82-Regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+@theme inline {
+  --font-sans: var(--font-poppins), "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-@font-face {
-  font-family: 'NType82-Headline';
-  src: url('/fonts/NType82-Headline.otf') format('opentype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--bg-subtle);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
 
-/* Classes typographiques Nothing OS */
-.font-ndot {
-  font-family: 'NDot57', monospace !important;
-  letter-spacing: 0.05em;
-}
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
 
-.font-ntype {
-  font-family: 'NType82', -apple-system, BlinkMacSystemFont, "Inter", sans-serif !important;
-}
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-text: var(--accent-text);
 
-.font-ntype-headline {
-  font-family: 'NType82-Headline', 'NType82', sans-serif !important;
-}
+  --color-success: var(--color-status-success);
+  --color-warning: var(--color-status-warning);
+  --color-danger: var(--color-status-danger);
 
-.nothing-red-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background-color: #D71920;
-  box-shadow: 0 0 10px rgba(215, 25, 32, 0.75);
-  display: inline-block;
-  animation: nothingPulse 2.5s infinite ease-in-out;
-}
-
-@keyframes nothingPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.9); }
+  --radius-sm: 4px;
+  --radius-md: 8px;
 }
 
 @layer base {
-  :root {
-    --bg-main: #fcfcfd;
-    --card-main: #ffffff;
-    --border-main: #e4e4e7;
-    --text-primary: #18181b;
-    --text-secondary: #71717a;
-    --accent: #6366f1;
+  /* ---- Thème Clair ---- */
+  :root,
+  html.light,
+  [data-theme="light"] {
+    color-scheme: light;
 
-    /* Liquid Glass / Surface Translucency Tokens (V2.6) */
-    --glass-transparency: 35%;
-    --glass-blur: 16px;
-    --glass-blur-raw: 16;
-    --glass-surface-bg: rgba(255, 255, 255, 0.65);
-    --glass-card-bg: rgba(255, 255, 255, 0.75);
-    --glass-border: rgba(0, 0, 0, 0.08);
-    --glass-accent-border: rgba(139, 92, 246, 0.18);
-    --accent-rgb: 139, 92, 246;
+    --bg-canvas: #f7f8fa;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f1f3f7;
+    --bg-subtle: #e8ecf2;
+
+    --border-default: #e2e5ec;
+    --border-strong: #cbd2df;
+
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+
+    --color-status-success: #16a34a;
+    --color-status-warning: #d97706;
+    --color-status-danger: #dc2626;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+    --shadow-md: 0 6px 20px rgba(17, 24, 39, 0.08);
+    --shadow-modal: 0 20px 50px rgba(17, 24, 39, 0.16);
+
+    /* Compatibilité héritée pour composants non encore migrés */
+    --bg-main: var(--bg-canvas);
+    --card-main: var(--bg-surface);
+    --border-main: var(--border-default);
+    --accent-primary: var(--accent);
+    --accent-subtle: var(--accent-soft);
+    --accent-glow: transparent;
   }
 
-  html.dark, :root[data-color-mode="dark"] {
-    --bg-main: #09090b; /* zinc-950 */
-    --card-main: #18181b; /* zinc-900 */
-    --border-main: #27272a; /* zinc-800 */
-    --text-primary: #f4f4f5; /* zinc-100 */
-    --text-secondary: #a1a1aa; /* zinc-400 */
-    --accent: #6366f1;
+  /* ---- Thème Sombre (par défaut) ---- */
+  html.dark,
+  [data-theme="dark"],
+  :root[data-color-mode="dark"] {
+    color-scheme: dark;
 
-    /* Liquid Glass / Surface Translucency Tokens Dark (V2.6) */
-    --glass-surface-bg: rgba(18, 18, 24, 0.65);
-    --glass-card-bg: rgba(24, 24, 27, 0.75);
-    --glass-border: rgba(255, 255, 255, 0.09);
-    --glass-accent-border: rgba(139, 92, 246, 0.22);
+    --bg-canvas: #0b0c10;
+    --bg-surface: #12141a;
+    --bg-elevated: #1a1d26;
+    --bg-subtle: #222633;
+
+    --border-default: #262a36;
+    --border-strong: #353b4b;
+
+    --text-primary: #f4f5f8;
+    --text-secondary: #a2a8b8;
+    --text-muted: #6b7280;
+
+    --color-status-success: #16a34a;
+    --color-status-warning: #d97706;
+    --color-status-danger: #dc2626;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+
+    /* Compatibilité héritée */
+    --bg-main: var(--bg-canvas);
+    --card-main: var(--bg-surface);
+    --border-main: var(--border-default);
+    --accent-primary: var(--accent);
+    --accent-subtle: var(--accent-soft);
+    --accent-glow: transparent;
   }
 
-  /* Mode Noir Pur OLED (#000000) */
-  html.dark[data-dark-bg="oled"],
-  html.dark.oled,
-  body.dark[data-dark-bg="oled"],
-  body.dark.oled {
-    --bg-main: #000000;
-    --card-main: #09090b;
-    --border-main: #18181b;
+  /* ======================================================================== */
+  /* PALETTES D'ACCENT SÉMANTIQUES (zéro écrasement de Tailwind)              */
+  /* ======================================================================== */
 
-    /* Tokens Tailwind v4 pour fond OLED et cartes contrastées */
-    --color-zinc-950: #000000;
-    --color-zinc-900: #09090b;
-    --color-zinc-850: #121215;
-    --color-zinc-800: #18181b;
-
-    /* Désactivation néon & lueur pour le mode Sombre Absolu */
-    --accent-glow: transparent !important;
-    --accent-subtle: rgba(255, 255, 255, 0.04) !important;
-
-    /* Tokens Boutons Sombre Absolu : Teinté selon l'accent, mat et épuré */
-    --oled-btn-bg: color-mix(in srgb, var(--accent-primary, #8b5cf6) 14%, #121217);
-    --oled-btn-bg-hover: color-mix(in srgb, var(--accent-primary, #8b5cf6) 22%, #181820);
-    --oled-btn-border: color-mix(in srgb, var(--accent-primary, #8b5cf6) 30%, rgba(255, 255, 255, 0.12));
-    --oled-btn-border-hover: color-mix(in srgb, var(--accent-primary, #8b5cf6) 50%, rgba(255, 255, 255, 0.22));
-    --oled-btn-text: #f4f4f5;
-
-    --oled-btn-subtle-bg: color-mix(in srgb, var(--accent-primary, #8b5cf6) 8%, #09090c);
-    --oled-btn-subtle-border: color-mix(in srgb, var(--accent-primary, #8b5cf6) 18%, #1c1c22);
+  /* 1. Indigo (Défaut — #726EFF) */
+  :root,
+  [data-accent="indigo"] {
+    --accent: #726eff;
+    --accent-hover: #5e5af0;
+    --accent-fg: #ffffff;
+    --accent-rgb: 114, 110, 255;
+    --accent-soft: rgba(114, 110, 255, 0.14);
+    --accent-border: rgba(114, 110, 255, 0.38);
+    --accent-text: #8c89ff;
+  }
+  html.light[data-accent="indigo"],
+  html.light [data-accent="indigo"] {
+    --accent-soft: rgba(114, 110, 255, 0.10);
+    --accent-border: rgba(114, 110, 255, 0.35);
+    --accent-text: #5551e5;
   }
 
-  /* Palettes d'accentuation CSS Variables & Tailwind Tokens */
-  :root, [data-accent="purple"] {
-    --color-purple-50: #faf5ff;
-    --color-purple-100: #f3e8ff;
-    --color-purple-200: #e9d5ff;
-    --color-purple-300: #d8b4fe;
-    --color-purple-400: #c084fc;
-    --color-purple-500: #a855f7;
-    --color-purple-600: #8b5cf6;
-    --color-purple-700: #7c3aed;
-    --color-purple-800: #6d28d9;
-    --color-purple-900: #581c87;
-    --color-purple-950: #3b0764;
-
-    --color-indigo-50: #faf5ff;
-    --color-indigo-100: #f3e8ff;
-    --color-indigo-200: #e9d5ff;
-    --color-indigo-300: #d8b4fe;
-    --color-indigo-400: #c084fc;
-    --color-indigo-500: #a855f7;
-    --color-indigo-600: #8b5cf6;
-    --color-indigo-700: #7c3aed;
-    --color-indigo-800: #6d28d9;
-    --color-indigo-900: #581c87;
-    --color-indigo-950: #3b0764;
-
-    --accent-primary: #8b5cf6;
-    --accent-hover: #7c3aed;
-    --accent-glow: rgba(139, 92, 246, 0.35);
-    --accent-subtle: rgba(139, 92, 246, 0.12);
-    --accent-text: #a78bfa;
+  /* 2. Bleu Acier */
+  [data-accent="blue"] {
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-fg: #ffffff;
+    --accent-rgb: 37, 99, 235;
+    --accent-soft: rgba(37, 99, 235, 0.14);
+    --accent-border: rgba(37, 99, 235, 0.40);
+    --accent-text: #60a5fa;
+  }
+  html.light[data-accent="blue"],
+  html.light [data-accent="blue"] {
+    --accent-soft: rgba(37, 99, 235, 0.09);
+    --accent-border: rgba(37, 99, 235, 0.35);
+    --accent-text: #1d4ed8;
   }
 
-  /* Palette AETHER (Dégradé Bleu Violacé : Bleu électrique #3b82f6 -> Indigo #6366f1 -> Violet néon #8b5cf6) */
-  [data-accent="aether"] {
-    --color-purple-50: #eff6ff;
-    --color-purple-100: #dbeafe;
-    --color-purple-200: #bfdbfe;
-    --color-purple-300: #93c5fd;
-    --color-purple-400: #60a5fa;
-    --color-purple-500: #3b82f6;
-    --color-purple-600: #2563eb;
-    --color-purple-700: #1d4ed8;
-    --color-purple-800: #1e40af;
-    --color-purple-900: #1e3a8a;
-    --color-purple-950: #172554;
-
-    --color-indigo-50: #f5f3ff;
-    --color-indigo-100: #ede9fe;
-    --color-indigo-200: #ddd6fe;
-    --color-indigo-300: #c4b5fd;
-    --color-indigo-400: #a78bfa;
-    --color-indigo-500: #8b5cf6;
-    --color-indigo-600: #7c3aed;
-    --color-indigo-700: #6d28d9;
-    --color-indigo-800: #5b21b6;
-    --color-indigo-900: #4c1d95;
-    --color-indigo-950: #2e1065;
-
-    --accent-primary: #6366f1;
-    --accent-hover: #4f46e5;
-    --accent-glow: rgba(99, 102, 241, 0.45);
-    --accent-subtle: rgba(99, 102, 241, 0.15);
-    --accent-text: #818cf8;
-    --accent-aether-gradient: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
-  }
-
-  [data-accent="cyan"] {
-    --color-purple-50: #ecfeff;
-    --color-purple-100: #cffafe;
-    --color-purple-200: #a5f3fc;
-    --color-purple-300: #67e8f9;
-    --color-purple-400: #22d3ee;
-    --color-purple-500: #06b6d4;
-    --color-purple-600: #0891b2;
-    --color-purple-700: #0e7490;
-    --color-purple-800: #155e75;
-    --color-purple-900: #164e63;
-    --color-purple-950: #083344;
-
-    --color-indigo-50: #ecfeff;
-    --color-indigo-100: #cffafe;
-    --color-indigo-200: #a5f3fc;
-    --color-indigo-300: #67e8f9;
-    --color-indigo-400: #22d3ee;
-    --color-indigo-500: #06b6d4;
-    --color-indigo-600: #0891b2;
-    --color-indigo-700: #0e7490;
-    --color-indigo-800: #155e75;
-    --color-indigo-900: #164e63;
-    --color-indigo-950: #083344;
-
-    --accent-primary: #06b6d4;
-    --accent-hover: #0891b2;
-    --accent-glow: rgba(6, 182, 212, 0.35);
-    --accent-subtle: rgba(6, 182, 212, 0.12);
-    --accent-text: #22d3ee;
-  }
-
+  /* 3. Émeraude */
   [data-accent="emerald"] {
-    --color-purple-50: #ecfdf5;
-    --color-purple-100: #d1fae5;
-    --color-purple-200: #a7f3d0;
-    --color-purple-300: #6ee7b7;
-    --color-purple-400: #34d399;
-    --color-purple-500: #10b981;
-    --color-purple-600: #059669;
-    --color-purple-700: #047857;
-    --color-purple-800: #065f46;
-    --color-purple-900: #064e3b;
-    --color-purple-950: #022c22;
-
-    --color-indigo-50: #ecfdf5;
-    --color-indigo-100: #d1fae5;
-    --color-indigo-200: #a7f3d0;
-    --color-indigo-300: #6ee7b7;
-    --color-indigo-400: #34d399;
-    --color-indigo-500: #10b981;
-    --color-indigo-600: #059669;
-    --color-indigo-700: #047857;
-    --color-indigo-800: #065f46;
-    --color-indigo-900: #064e3b;
-    --color-indigo-950: #022c22;
-
-    --accent-primary: #10b981;
+    --accent: #10b981;
     --accent-hover: #059669;
-    --accent-glow: rgba(16, 185, 129, 0.35);
-    --accent-subtle: rgba(16, 185, 129, 0.12);
+    --accent-fg: #052e16;
+    --accent-rgb: 16, 185, 129;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --accent-border: rgba(16, 185, 129, 0.38);
     --accent-text: #34d399;
   }
+  html.light[data-accent="emerald"],
+  html.light [data-accent="emerald"] {
+    --accent-soft: rgba(16, 185, 129, 0.10);
+    --accent-border: rgba(16, 185, 129, 0.36);
+    --accent-text: #047857;
+  }
 
+  /* 4. Framboise */
+  [data-accent="rose"] {
+    --accent: #e11d48;
+    --accent-hover: #be123c;
+    --accent-fg: #ffffff;
+    --accent-rgb: 225, 29, 72;
+    --accent-soft: rgba(225, 29, 72, 0.14);
+    --accent-border: rgba(225, 29, 72, 0.40);
+    --accent-text: #fb7185;
+  }
+  html.light[data-accent="rose"],
+  html.light [data-accent="rose"] {
+    --accent-soft: rgba(225, 29, 72, 0.09);
+    --accent-border: rgba(225, 29, 72, 0.32);
+    --accent-text: #be123c;
+  }
+
+  /* 5. Ambre */
   [data-accent="amber"] {
-    --color-purple-50: #fffbeb;
-    --color-purple-100: #fef3c7;
-    --color-purple-200: #fde68a;
-    --color-purple-300: #fcd34d;
-    --color-purple-400: #fbbf24;
-    --color-purple-500: #f59e0b;
-    --color-purple-600: #d97706;
-    --color-purple-700: #b45309;
-    --color-purple-800: #92400e;
-    --color-purple-900: #78350f;
-    --color-purple-950: #451a03;
-
-    --color-indigo-50: #fffbeb;
-    --color-indigo-100: #fef3c7;
-    --color-indigo-200: #fde68a;
-    --color-indigo-300: #fcd34d;
-    --color-indigo-400: #fbbf24;
-    --color-indigo-500: #f59e0b;
-    --color-indigo-600: #d97706;
-    --color-indigo-700: #b45309;
-    --color-indigo-800: #92400e;
-    --color-indigo-900: #78350f;
-    --color-indigo-950: #451a03;
-
-    --accent-primary: #f59e0b;
-    --accent-hover: #d97706;
-    --accent-glow: rgba(245, 158, 11, 0.35);
-    --accent-subtle: rgba(245, 158, 11, 0.12);
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --accent-fg: #ffffff;
+    --accent-rgb: 217, 119, 6;
+    --accent-soft: rgba(217, 119, 6, 0.15);
+    --accent-border: rgba(217, 119, 6, 0.42);
     --accent-text: #fbbf24;
   }
-
-  /* Palette ROUGE RUBIS VELOURS (Élégant, feutré, chaleureux et non agressif) */
-  [data-accent="red"],
-  [data-accent="rose"] {
-    --color-purple-50: #fef2f2;
-    --color-purple-100: #fee2e2;
-    --color-purple-200: #fecaca;
-    --color-purple-300: #fca5a5;
-    --color-purple-400: #f87171;
-    --color-purple-500: #e03148;
-    --color-purple-600: #c92a3f;
-    --color-purple-700: #b02135;
-    --color-purple-800: #931b2c;
-    --color-purple-900: #781724;
-    --color-purple-950: #460912;
-
-    --color-indigo-50: #fef2f2;
-    --color-indigo-100: #fee2e2;
-    --color-indigo-200: #fecaca;
-    --color-indigo-300: #fca5a5;
-    --color-indigo-400: #f87171;
-    --color-indigo-500: #e03148;
-    --color-indigo-600: #c92a3f;
-    --color-indigo-700: #b02135;
-    --color-indigo-800: #931b2c;
-    --color-indigo-900: #781724;
-    --color-indigo-950: #460912;
-
-    --accent-primary: #e03148;
-    --accent-hover: #c92a3f;
-    --accent-glow: rgba(224, 49, 72, 0.32);
-    --accent-subtle: rgba(224, 49, 72, 0.12);
-    --accent-text: #f87171;
+  html.light[data-accent="amber"],
+  html.light [data-accent="amber"] {
+    --accent-soft: rgba(217, 119, 6, 0.10);
+    --accent-border: rgba(217, 119, 6, 0.35);
+    --accent-text: #b45309;
   }
 
-  /* Palette HARMONIE MIX (Multichrome : Répartition équilibrée de tous les accents) */
-  [data-accent="mix"] {
-    --color-purple-50: #faf5ff;
-    --color-purple-100: #f3e8ff;
-    --color-purple-200: #e9d5ff;
-    --color-purple-300: #d8b4fe;
-    --color-purple-400: #c084fc;
-    --color-purple-500: #a855f7;
-    --color-purple-600: #8b5cf6;
-    --color-purple-700: #7c3aed;
-    --color-purple-800: #6d28d9;
-    --color-purple-900: #581c87;
-    --color-purple-950: #3b0764;
-
-    --color-indigo-50: #f0fdfa;
-    --color-indigo-100: #ccfbf1;
-    --color-indigo-200: #99f6e4;
-    --color-indigo-300: #67e8f9;
-    --color-indigo-400: #38bdf8;
-    --color-indigo-500: #06b6d4;
-    --color-indigo-600: #0284c7;
-    --color-indigo-700: #0369a1;
-    --color-indigo-800: #075985;
-    --color-indigo-900: #0c4a6e;
-    --color-indigo-950: #082f49;
-
-    --accent-primary: #8b5cf6;
-    --accent-hover: #7c3aed;
-    --accent-glow: rgba(139, 92, 246, 0.35);
-    --accent-subtle: rgba(139, 92, 246, 0.12);
-    --accent-text: #a78bfa;
-    --accent-mix-gradient: linear-gradient(135deg, #8b5cf6 0%, #6366f1 45%, #06b6d4 100%);
+  /* 6. Monochrome */
+  html.dark[data-accent="mono"],
+  html.dark [data-accent="mono"] {
+    --accent: #f4f5f8;
+    --accent-hover: #d8dce6;
+    --accent-fg: #0b0c10;
+    --accent-rgb: 244, 245, 248;
+    --accent-soft: rgba(244, 245, 248, 0.10);
+    --accent-border: rgba(244, 245, 248, 0.30);
+    --accent-text: #f4f5f8;
+  }
+  html.light[data-accent="mono"],
+  html.light [data-accent="mono"] {
+    --accent: #111827;
+    --accent-hover: #1f2937;
+    --accent-fg: #ffffff;
+    --accent-rgb: 17, 24, 39;
+    --accent-soft: rgba(17, 24, 39, 0.08);
+    --accent-border: rgba(17, 24, 39, 0.28);
+    --accent-text: #111827;
   }
 
-  /* Palette CYBERPUNK 2077 HUD (Bi-ton Officiel : Jaune néon #FCEE0A & Bleu électrique #00F0FF) */
-  [data-accent="cyberpunk"],
-  html.cyberpunk-mode,
-  body.cyberpunk-mode,
-  [data-ui-style="cyberpunk"] {
-    --color-purple-50: #fffbeb;
-    --color-purple-100: #fef3c7;
-    --color-purple-200: #fde68a;
-    --color-purple-300: #fcd34d;
-    --color-purple-400: #FCEE0A;
-    --color-purple-500: #FCEE0A;
-    --color-purple-600: #FCEE0A;
-    --color-purple-700: #e5d700;
-    --color-purple-800: #ca8a04;
-    --color-purple-900: #a16207;
-    --color-purple-950: #422006;
-
-    --color-indigo-50: #ecfeff;
-    --color-indigo-100: #cffafe;
-    --color-indigo-200: #a5f3fc;
-    --color-indigo-300: #67e8f9;
-    --color-indigo-400: #00F0FF;
-    --color-indigo-500: #00F0FF;
-    --color-indigo-600: #00F0FF;
-    --color-indigo-700: #0891b2;
-    --color-indigo-800: #0e7490;
-    --color-indigo-900: #155e75;
-    --color-indigo-950: #083344;
-
-    --accent-primary: #FCEE0A;
-    --accent-secondary: #00F0FF;
-    --accent-hover: #ffffff;
-    --accent-glow: rgba(252, 238, 10, 0.5);
-    --accent-subtle: rgba(252, 238, 10, 0.12);
-    --accent-text: #FCEE0A;
-    --accent-cyber-gradient: linear-gradient(135deg, #FCEE0A 0%, #00F0FF 100%);
+  /* ---- Typographie globale ---- */
+  html,
+  body {
+    font-family: var(--font-poppins), "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
-  html.dark[data-accent="monochrome"],
-  body.dark[data-accent="monochrome"],
-  [data-accent="monochrome"] {
-    --color-purple-50: #18181b;
-    --color-purple-100: #27272a;
-    --color-purple-200: #3f3f46;
-    --color-purple-300: #e4e4e7;
-    --color-purple-400: #f4f4f5;
-    --color-purple-500: #ffffff;
-    --color-purple-600: #ffffff;
-    --color-purple-700: #f4f4f5;
-    --color-purple-800: #e4e4e7;
-    --color-purple-900: #27272a;
-    --color-purple-950: #18181b;
-
-    --color-indigo-50: #18181b;
-    --color-indigo-100: #27272a;
-    --color-indigo-200: #3f3f46;
-    --color-indigo-300: #e4e4e7;
-    --color-indigo-400: #f4f4f5;
-    --color-indigo-500: #ffffff;
-    --color-indigo-600: #ffffff;
-    --color-indigo-700: #f4f4f5;
-    --color-indigo-800: #e4e4e7;
-    --color-indigo-900: #27272a;
-    --color-indigo-950: #18181b;
-
-    --accent-primary: #ffffff;
-    --accent-hover: #f4f4f5;
-    --accent-glow: rgba(255, 255, 255, 0.4);
-    --accent-subtle: rgba(255, 255, 255, 0.15);
-    --accent-text: #ffffff;
+  html[data-font="serif"] body {
+    font-family: "Georgia", "Merriweather", "Lora", "Cambria", serif;
   }
 
-  html.light[data-accent="monochrome"],
-  body.light[data-accent="monochrome"] {
-    --color-purple-50: #fafafa;
-    --color-purple-100: #f4f4f5;
-    --color-purple-200: #e4e4e7;
-    --color-purple-300: #d4d4d8;
-    --color-purple-400: #71717a;
-    --color-purple-500: #18181b;
-    --color-purple-600: #09090b;
-    --color-purple-700: #000000;
-    --color-purple-800: #09090b;
-    --color-purple-900: #18181b;
-    --color-purple-950: #27272a;
-
-    --color-indigo-50: #fafafa;
-    --color-indigo-100: #f4f4f5;
-    --color-indigo-200: #e4e4e7;
-    --color-indigo-300: #d4d4d8;
-    --color-indigo-400: #71717a;
-    --color-indigo-500: #18181b;
-    --color-indigo-600: #09090b;
-    --color-indigo-700: #000000;
-    --color-indigo-800: #09090b;
-    --color-indigo-900: #18181b;
-    --color-indigo-950: #27272a;
-
-    --accent-primary: #18181b;
-    --accent-hover: #09090b;
-    --accent-glow: rgba(0, 0, 0, 0.25);
-    --accent-subtle: rgba(0, 0, 0, 0.08);
-    --accent-text: #18181b;
+  html[data-font="mono"] body {
+    font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace;
   }
 
-
-  /* Polices typographiques */
-  html[data-font="serif"], body[data-font="serif"] {
-    font-family: "Georgia", "Merriweather", "Lora", "Cambria", serif !important;
-  }
-
-  html[data-font="mono"], body[data-font="mono"] {
-    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Menlo, monospace !important;
-  }
-
-  html[data-font="sans"], body[data-font="sans"] {
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  /* ---- Densité ---- */
+  html[data-density="compact"] {
+    font-size: 14.5px;
   }
 
   body {
-    background-color: var(--bg-main);
+    background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overflow-x: hidden;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  /* États focus-visible accessibles (WCAG 2.2 AA) */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
   }
 }
 
 /* ========================================================================== */
-/* DIRECTION ARTISTIQUE NOTHING OS OFFICIELLE (V3.0 MATRIX & GLYPH SYSTEM)    */
+/* SURFACES & UTILITAIRES PROFESSIONAL                                        */
 /* ========================================================================== */
-[data-ui-style="nothing"] {
-  --color-nothing-red: #D71920;
-  --nothing-red: #D71920;
-  --nothing-red-glow: rgba(215, 25, 32, 0.6);
-  --nothing-white-glow: rgba(255, 255, 255, 0.7);
-  --nothing-glyph-led: #ffffff;
-  --nothing-bg-oled: #000000;
-  --nothing-surface-oled: #0b0b0d;
-  --nothing-border-subtle: rgba(255, 255, 255, 0.12);
-  --nothing-border-active: rgba(255, 255, 255, 0.35);
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
-/* 1. Mode Noir Pur OLED Nothing OS (#000000) */
-[data-ui-style="nothing"],
-[data-ui-style="nothing"].dark,
-body[data-ui-style="nothing"],
-body[data-ui-style="nothing"].dark,
-.nothing-os-mode,
-.nothing-os-mode.dark,
-.nothing-os-mode body {
-  --bg-main: #000000 !important;
-  --card-main: #0a0a0c !important;
-  --border-main: rgba(255, 255, 255, 0.14) !important;
-  --text-primary: #ffffff !important;
-  --text-secondary: #a1a1aa !important;
-  --accent: #D71920 !important;
-  --accent-primary: #D71920 !important;
-  --accent-hover: #b01319 !important;
-
-  /* Surfaces & Cartes Nothing OS sans dégradé coloré */
-  --glass-surface-bg: rgba(10, 10, 12, 0.95) !important;
-  --glass-card-bg: rgba(14, 14, 18, 0.98) !important;
-  --glass-border: rgba(255, 255, 255, 0.14) !important;
-  --glass-accent-border: rgba(215, 25, 32, 0.5) !important;
-
-  /* Remplacement des nuances zinc par le noir absolu Nothing */
-  --color-zinc-950: #000000 !important;
-  --color-zinc-900: #0a0a0c !important;
-  --color-zinc-850: #121215 !important;
-  --color-zinc-800: #1a1a20 !important;
-
-  background-color: #000000 !important;
-  color: #ffffff !important;
+.surface-panel {
+  background-color: var(--bg-surface);
+  border-color: var(--border-default);
 }
 
-/* Fond matriciel de points Nothing OS */
-.nothing-grid-bg,
-[data-ui-style="nothing"] .nothing-grid-bg,
-[data-ui-style="nothing"] .nothing-dot-grid,
-.nothing-os-mode .nothing-grid-bg {
-  background-color: #000000 !important;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.25px, transparent 1.25px) !important;
-  background-size: 24px 24px !important;
-  background-position: 0 0 !important;
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
 }
 
-/* 2. Typographie officielle Nothing */
-[data-ui-style="nothing"],
-[data-ui-style="nothing"] body,
-[data-ui-style="nothing"] input,
-[data-ui-style="nothing"] textarea,
-[data-ui-style="nothing"] select,
-[data-ui-style="nothing"] button {
-  font-family: 'NType82', -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
-}
-
-[data-ui-style="nothing"] .font-ndot,
-[data-ui-style="nothing"] .nothing-ndot,
-[data-ui-style="nothing"] .nothing-digit {
-  font-family: 'NDot57', monospace !important;
-  letter-spacing: 0.06em !important;
-}
-
-/* 3. Glyphs, Bandes LED & Éléments Hardware */
-.glyph-led-strip {
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.45));
-}
-
-.glyph-pulse {
-  animation: glyphPulse 3.5s infinite ease-in-out;
-}
-
-@keyframes glyphPulse {
-  0%, 100% { opacity: 0.95; filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.45)); }
-  50% { opacity: 0.55; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.25)); }
-}
-
-.nothing-red-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background-color: #D71920;
-  box-shadow: 0 0 10px rgba(215, 25, 32, 0.85);
-  display: inline-block;
-  animation: nothingPulse 2.5s infinite ease-in-out;
-}
-
-@keyframes nothingPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.85); }
-}
-
-/* 4. Squircles & Boîtiers d'Appareil Nothing */
-[data-ui-style="nothing"] .rounded-3xl {
-  border-radius: 28px !important;
-}
-[data-ui-style="nothing"] .rounded-2xl {
-  border-radius: 22px !important;
-}
-[data-ui-style="nothing"] .rounded-xl {
-  border-radius: 16px !important;
-}
-[data-ui-style="nothing"] .rounded-lg {
-  border-radius: 12px !important;
-}
-
-/* 5. Cartes Nothing OS (Noir profond, bordure fine blanche, zéro dégradé flou) */
-[data-ui-style="nothing"] .glass-card,
-[data-ui-style="nothing"] .glass-surface {
-  background-color: #0c0c0e !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-[data-ui-style="nothing"] .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.26) !important;
-}
-
-/* 6. Boutons & Pilules Monochromes & Rouge Nothing */
-[data-ui-style="nothing"] ::selection {
-  background-color: #D71920 !important;
-  color: #ffffff !important;
-}
-
-[data-ui-style="nothing"] .nothing-pill,
-[data-ui-style="nothing"] .nothing-pill-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  background-color: #121216 !important;
-  font-family: 'NDot57', monospace !important;
-  font-size: 0.75rem !important;
-  letter-spacing: 0.05em !important;
-  text-transform: uppercase !important;
-  color: #ffffff !important;
-}
-
-/* 7. Neutralisation complète des couleurs Violettes/Indigos Syntropy */
-[data-ui-style="nothing"] [class*="text-purple-"],
-[data-ui-style="nothing"] [class*="text-indigo-"] {
-  color: #a1a1aa !important;
-}
-
-[data-ui-style="nothing"] [class*="text-purple-300"],
-[data-ui-style="nothing"] [class*="text-indigo-300"],
-[data-ui-style="nothing"] [class*="text-purple-200"],
-[data-ui-style="nothing"] [class*="text-indigo-200"],
-[data-ui-style="nothing"] [class*="text-purple-100"],
-[data-ui-style="nothing"] [class*="text-indigo-100"] {
-  color: #ffffff !important;
-}
-
-[data-ui-style="nothing"] [class*="border-purple-"],
-[data-ui-style="nothing"] [class*="border-indigo-"] {
-  border-color: rgba(255, 255, 255, 0.16) !important;
-}
-
-[data-ui-style="nothing"] [class*="ring-purple-"],
-[data-ui-style="nothing"] [class*="ring-indigo-"] {
-  --tw-ring-color: rgba(255, 255, 255, 0.2) !important;
-}
-
-[data-ui-style="nothing"] [class*="from-purple-"],
-[data-ui-style="nothing"] [class*="via-purple-"],
-[data-ui-style="nothing"] [class*="to-indigo-"],
-[data-ui-style="nothing"] [class*="from-indigo-"] {
-  background-image: none !important;
-}
-
-/* Boutons principaux : Bouton Blanc Pur sur Noir OLED */
-[data-ui-style="nothing"] button[class*="bg-purple-600"],
-[data-ui-style="nothing"] button[class*="bg-indigo-600"],
-[data-ui-style="nothing"] a[class*="bg-purple-600"],
-[data-ui-style="nothing"] a[class*="bg-indigo-600"] {
-  background: #ffffff !important;
-  color: #000000 !important;
-  border: 1px solid #ffffff !important;
-  border-radius: 9999px !important;
-  font-weight: 700 !important;
-  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.15) !important;
-}
-
-[data-ui-style="nothing"] button[class*="bg-purple-600"]:hover,
-[data-ui-style="nothing"] button[class*="bg-indigo-600"]:hover,
-[data-ui-style="nothing"] a[class*="bg-purple-600"]:hover,
-[data-ui-style="nothing"] a[class*="bg-indigo-600"]:hover {
-  background: #e4e4e7 !important;
-  transform: translateY(-1px) !important;
-}
-
-/* Badges violets transformés en monochrome Nothing */
-[data-ui-style="nothing"] [class*="bg-purple-500/"],
-[data-ui-style="nothing"] [class*="bg-indigo-500/"],
-[data-ui-style="nothing"] [class*="bg-purple-950/"],
-[data-ui-style="nothing"] [class*="bg-indigo-950/"] {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
-  color: #ffffff !important;
-}
-
-/* 8. Champs de saisie & Formulaires Nothing OS */
-[data-ui-style="nothing"] input:not([type="checkbox"]):not([type="radio"]),
-[data-ui-style="nothing"] textarea,
-[data-ui-style="nothing"] select {
-  background-color: #08080a !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  color: #ffffff !important;
-  border-radius: 14px !important;
-  font-family: 'NType82', sans-serif !important;
-}
-
-[data-ui-style="nothing"] input:not([type="checkbox"]):not([type="radio"]):focus,
-[data-ui-style="nothing"] textarea:focus,
-[data-ui-style="nothing"] select:focus {
-  border-color: #D71920 !important;
-  box-shadow: 0 0 0 1px #D71920 !important;
-  outline: none !important;
-}
-
-[data-ui-style="nothing"] input[type="checkbox"] {
-  accent-color: #D71920 !important;
-  border-radius: 4px !important;
-  cursor: pointer !important;
-}
-
-/* 9. Ligne défilante & détails techniques hardware Nothing */
-.nothing-tech-label {
-  font-family: 'NDot57', monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
+.label-caps {
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #71717a;
+  color: var(--text-muted);
 }
 
-.nothing-glyph-frame {
-  position: relative;
-  border-radius: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #09090b;
+.kbd-chip {
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
 }
 
-.nothing-glyph-frame::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 20px;
-  width: 30px;
-  height: 2px;
-  background: #ffffff;
-  box-shadow: 0 0 8px #ffffff;
-  border-radius: 9999px;
-}
+/* ========================================================================== */
+/* SCROLLBARS DISCRÈTES                                                       */
+/* ========================================================================== */
 
-/* Scrollbars 100% transparentes et invisibles (avec défilement fluide préservé) */
 * {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 
+*:hover {
+  scrollbar-color: rgba(120, 128, 148, 0.28) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   background: transparent;
 }
 
@@ -772,12 +332,10 @@ body[data-ui-style="nothing"].dark,
 ::-webkit-scrollbar-thumb {
   background: transparent;
   border-radius: 9999px;
-  transition: background-color 0.2s ease;
 }
 
-/* Apparition ultra-subtile uniquement au survol direct */
 *:hover::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.15);
+  background: rgba(120, 128, 148, 0.28);
 }
 
 ::-webkit-scrollbar-corner {
@@ -792,1973 +350,9 @@ body[data-ui-style="nothing"].dark,
   scrollbar-width: none;
 }
 
-/* Customisation de l'éditeur Markdown @uiw/react-md-editor */
-.w-md-editor {
-  background-color: transparent !important;
-  color: inherit !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.w-md-editor-toolbar {
-  background-color: rgba(24, 24, 27, 0.7) !important;
-  border-bottom: 1px solid rgba(39, 39, 42, 0.8) !important;
-  padding: 6px 12px !important;
-}
-
-html.light .w-md-editor-toolbar {
-  background-color: rgba(244, 244, 245, 0.9) !important;
-  border-bottom: 1px solid rgba(228, 228, 231, 0.8) !important;
-}
-
-.w-md-editor-content {
-  background-color: transparent !important;
-}
-
-.w-md-editor-text-pre,
-.w-md-editor-text-input {
-  font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace !important;
-  font-size: 14px !important;
-  line-height: 1.6 !important;
-}
-
-.wmde-markdown {
-  background-color: transparent !important;
-  color: inherit !important;
-  font-family: inherit !important;
-}
-
-.wmde-markdown h1,
-.wmde-markdown h2,
-.wmde-markdown h3 {
-  border-bottom-color: rgba(39, 39, 42, 0.6) !important;
-}
-
-.wmde-markdown code {
-  background-color: var(--accent-subtle) !important;
-  color: var(--accent-text) !important;
-  border-radius: 4px;
-  padding: 2px 6px;
-}
-
-.wmde-markdown pre {
-  background-color: rgba(15, 15, 18, 0.9) !important;
-  border: 1px solid rgba(39, 39, 42, 0.8) !important;
-  border-radius: 8px;
-}
-
-/* ==========================================================================
-   DYNAMISME DES COULEURS D'ACCENTUATION (Syntropy Neon Accents)
-   S'applique sur tous les boutons, liens actifs, bordures, badges et ombres
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   0. AETHER (Dégradé Bleu Violacé : Bleu #3b82f6 -> Indigo #6366f1 -> Violet #8b5cf6)
-   -------------------------------------------------------------------------- */
-[data-accent="aether"] .bg-purple-600,
-[data-accent="aether"] .bg-indigo-600,
-[data-accent="aether"] .bg-purple-500,
-[data-accent="aether"] .bg-indigo-500 {
-  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 20px -2px rgba(59, 130, 246, 0.40), 0 0 15px rgba(139, 92, 246, 0.30) !important;
-}
-
-[data-accent="aether"] .hover\:bg-purple-500:hover,
-[data-accent="aether"] .hover\:bg-indigo-500:hover,
-[data-accent="aether"] .hover\:bg-purple-600:hover,
-[data-accent="aether"] .hover\:bg-indigo-600:hover {
-  background: linear-gradient(135deg, #60a5fa 0%, #818cf8 50%, #a78bfa 100%) !important;
-  box-shadow: 0 6px 25px rgba(59, 130, 246, 0.50), 0 0 20px rgba(139, 92, 246, 0.40) !important;
-}
-
-[data-accent="aether"] .bg-indigo-700,
-[data-accent="aether"] .bg-purple-700 {
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%) !important;
-  color: #ffffff !important;
-}
-
-[data-accent="aether"] .text-purple-400,
-[data-accent="aether"] .text-indigo-400,
-[data-accent="aether"] .text-purple-500,
-[data-accent="aether"] .text-indigo-500,
-[data-accent="aether"] .text-purple-300,
-[data-accent="aether"] .text-indigo-300,
-[data-accent="aether"] .hover\:text-indigo-400:hover,
-[data-accent="aether"] .hover\:text-purple-400:hover,
-[data-accent="aether"] .hover\:text-indigo-300:hover,
-[data-accent="aether"] .hover\:text-purple-300:hover,
-[data-accent="aether"] .group:hover .group-hover\:text-purple-400,
-[data-accent="aether"] .group:hover .group-hover\:text-indigo-400 {
-  color: #818cf8 !important;
-}
-
-html.dark[data-accent="aether"] .text-purple-600,
-html.dark[data-accent="aether"] .text-indigo-600,
-html.dark[data-accent="aether"] .text-purple-700,
-html.dark[data-accent="aether"] .text-indigo-700,
-html.dark[data-accent="aether"] .dark\:text-purple-400,
-html.dark[data-accent="aether"] .dark\:text-indigo-400 {
-  color: #818cf8 !important;
-}
-
-html.light[data-accent="aether"] .text-purple-600,
-html.light[data-accent="aether"] .text-indigo-600,
-html.light[data-accent="aether"] .text-purple-700,
-html.light[data-accent="aether"] .text-indigo-700,
-html.light[data-accent="aether"] .hover\:text-purple-600:hover,
-html.light[data-accent="aether"] .hover\:text-indigo-600:hover {
-  color: #4f46e5 !important;
-}
-
-[data-accent="aether"] .bg-purple-50,
-[data-accent="aether"] .bg-indigo-50,
-[data-accent="aether"] .bg-purple-100,
-[data-accent="aether"] .bg-indigo-100 {
-  background-color: #eef2ff !important;
-}
-
-[data-accent="aether"] .border-purple-200,
-[data-accent="aether"] .border-indigo-200 {
-  border-color: #c7d2fe !important;
-}
-
-[data-accent="aether"] .border-purple-500,
-[data-accent="aether"] .border-indigo-500,
-[data-accent="aether"] .border-purple-600,
-[data-accent="aether"] .border-indigo-600,
-[data-accent="aether"] .border-purple-400,
-[data-accent="aether"] .border-indigo-400,
-[data-accent="aether"] .hover\:border-indigo-400:hover,
-[data-accent="aether"] .hover\:border-purple-400:hover {
-  border-color: #6366f1 !important;
-}
-
-[data-accent="aether"] .border-purple-500\/80 {
-  border-color: rgba(99, 102, 241, 0.8) !important;
-}
-
-[data-accent="aether"] .border-purple-500\/60,
-[data-accent="aether"] .border-indigo-500\/60 {
-  border-color: rgba(99, 102, 241, 0.6) !important;
-}
-
-[data-accent="aether"] .border-purple-500\/40,
-[data-accent="aether"] .border-indigo-500\/40,
-[data-accent="aether"] .border-purple-500\/30,
-[data-accent="aether"] .border-indigo-500\/30,
-[data-accent="aether"] .border-purple-500\/20,
-[data-accent="aether"] .border-indigo-500\/20,
-[data-accent="aether"] .border-purple-800\/40,
-[data-accent="aether"] .border-indigo-800\/40 {
-  border-color: rgba(99, 102, 241, 0.35) !important;
-}
-
-[data-accent="aether"] .ring-purple-500\/30,
-[data-accent="aether"] .ring-purple-500\/40,
-[data-accent="aether"] .ring-purple-500\/50,
-[data-accent="aether"] .ring-indigo-400\/50,
-[data-accent="aether"] .ring-indigo-500\/50,
-[data-accent="aether"] .ring-purple-500,
-[data-accent="aether"] .ring-indigo-500 {
-  --tw-ring-color: rgba(99, 102, 241, 0.5) !important;
-}
-
-[data-accent="aether"] .bg-purple-500\/10,
-[data-accent="aether"] .bg-purple-500\/15,
-[data-accent="aether"] .bg-indigo-500\/10,
-[data-accent="aether"] .bg-indigo-500\/15,
-[data-accent="aether"] .bg-purple-600\/10,
-[data-accent="aether"] .bg-indigo-600\/10,
-[data-accent="aether"] .hover\:bg-indigo-500\/10:hover,
-[data-accent="aether"] .hover\:bg-purple-500\/10:hover {
-  background-color: rgba(99, 102, 241, 0.12) !important;
-}
-
-[data-accent="aether"] .bg-purple-500\/20,
-[data-accent="aether"] .bg-indigo-500\/20,
-[data-accent="aether"] .bg-purple-600\/20,
-[data-accent="aether"] .bg-indigo-600\/20,
-[data-accent="aether"] .hover\:bg-indigo-600\/20:hover,
-[data-accent="aether"] .hover\:bg-purple-600\/20:hover {
-  background-color: rgba(99, 102, 241, 0.2) !important;
-}
-
-[data-accent="aether"] .bg-purple-950\/20,
-[data-accent="aether"] .bg-indigo-950\/20,
-[data-accent="aether"] .bg-purple-950\/30,
-[data-accent="aether"] .bg-indigo-950\/30,
-[data-accent="aether"] .hover\:bg-purple-950\/60:hover,
-[data-accent="aether"] .hover\:bg-indigo-950\/60:hover {
-  background-color: rgba(99, 102, 241, 0.15) !important;
-}
-
-[data-accent="aether"] .shadow-purple-600\/30,
-[data-accent="aether"] .shadow-indigo-600\/30,
-[data-accent="aether"] .shadow-purple-600\/20,
-[data-accent="aether"] .shadow-indigo-600\/20 {
-  box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.35), 0 8px 12px -4px rgba(139, 92, 246, 0.4) !important;
-}
-
-[data-accent="aether"] ::selection {
-  background-color: rgba(99, 102, 241, 0.4) !important;
-  color: #ffffff !important;
-}
-
-/* --------------------------------------------------------------------------
-   1. CYAN ÉLECTRIQUE (#06b6d4)
-   -------------------------------------------------------------------------- */
-[data-accent="cyan"] .bg-purple-600,
-[data-accent="cyan"] .bg-indigo-600,
-[data-accent="cyan"] .bg-purple-500,
-[data-accent="cyan"] .bg-indigo-500 {
-  background-color: #06b6d4 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="cyan"] .hover\:bg-purple-500:hover,
-[data-accent="cyan"] .hover\:bg-indigo-500:hover,
-[data-accent="cyan"] .hover\:bg-purple-600:hover,
-[data-accent="cyan"] .hover\:bg-indigo-600:hover {
-  background-color: #0891b2 !important;
-}
-
-[data-accent="cyan"] .bg-indigo-700,
-[data-accent="cyan"] .bg-purple-700 {
-  background-color: #0891b2 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="cyan"] .text-purple-400,
-[data-accent="cyan"] .text-indigo-400,
-[data-accent="cyan"] .text-purple-500,
-[data-accent="cyan"] .text-indigo-500,
-[data-accent="cyan"] .text-purple-300,
-[data-accent="cyan"] .text-indigo-300,
-[data-accent="cyan"] .hover\:text-indigo-400:hover,
-[data-accent="cyan"] .hover\:text-purple-400:hover,
-[data-accent="cyan"] .hover\:text-indigo-300:hover,
-[data-accent="cyan"] .hover\:text-purple-300:hover,
-[data-accent="cyan"] .group:hover .group-hover\:text-purple-400,
-[data-accent="cyan"] .group:hover .group-hover\:text-indigo-400 {
-  color: #22d3ee !important;
-}
-
-html.dark[data-accent="cyan"] .text-purple-600,
-html.dark[data-accent="cyan"] .text-indigo-600,
-html.dark[data-accent="cyan"] .text-purple-700,
-html.dark[data-accent="cyan"] .text-indigo-700,
-html.dark[data-accent="cyan"] .dark\:text-purple-400,
-html.dark[data-accent="cyan"] .dark\:text-indigo-400 {
-  color: #22d3ee !important;
-}
-
-html.light[data-accent="cyan"] .text-purple-600,
-html.light[data-accent="cyan"] .text-indigo-600,
-html.light[data-accent="cyan"] .text-purple-700,
-html.light[data-accent="cyan"] .text-indigo-700,
-html.light[data-accent="cyan"] .hover\:text-purple-600:hover,
-html.light[data-accent="cyan"] .hover\:text-indigo-600:hover {
-  color: #0891b2 !important;
-}
-
-[data-accent="cyan"] .bg-purple-50,
-[data-accent="cyan"] .bg-indigo-50,
-[data-accent="cyan"] .bg-purple-100,
-[data-accent="cyan"] .bg-indigo-100 {
-  background-color: #ecfeff !important;
-}
-
-[data-accent="cyan"] .border-purple-200,
-[data-accent="cyan"] .border-indigo-200 {
-  border-color: #a5f3fc !important;
-}
-
-[data-accent="cyan"] .border-purple-500,
-[data-accent="cyan"] .border-indigo-500,
-[data-accent="cyan"] .border-purple-600,
-[data-accent="cyan"] .border-indigo-600,
-[data-accent="cyan"] .border-purple-400,
-[data-accent="cyan"] .border-indigo-400,
-[data-accent="cyan"] .hover\:border-indigo-400:hover,
-[data-accent="cyan"] .hover\:border-purple-400:hover {
-  border-color: #06b6d4 !important;
-}
-
-[data-accent="cyan"] .border-purple-500\/80 {
-  border-color: rgba(6, 182, 212, 0.8) !important;
-}
-
-[data-accent="cyan"] .border-purple-500\/60,
-[data-accent="cyan"] .border-indigo-500\/60 {
-  border-color: rgba(6, 182, 212, 0.6) !important;
-}
-
-[data-accent="cyan"] .border-purple-500\/40,
-[data-accent="cyan"] .border-indigo-500\/40,
-[data-accent="cyan"] .border-purple-500\/30,
-[data-accent="cyan"] .border-indigo-500\/30,
-[data-accent="cyan"] .border-purple-500\/20,
-[data-accent="cyan"] .border-indigo-500\/20,
-[data-accent="cyan"] .border-purple-800\/40,
-[data-accent="cyan"] .border-indigo-800\/40 {
-  border-color: rgba(6, 182, 212, 0.35) !important;
-}
-
-[data-accent="cyan"] .ring-purple-500\/30,
-[data-accent="cyan"] .ring-purple-500\/40,
-[data-accent="cyan"] .ring-purple-500\/50,
-[data-accent="cyan"] .ring-indigo-400\/50,
-[data-accent="cyan"] .ring-indigo-500\/50,
-[data-accent="cyan"] .ring-purple-500,
-[data-accent="cyan"] .ring-indigo-500 {
-  --tw-ring-color: rgba(6, 182, 212, 0.45) !important;
-}
-
-[data-accent="cyan"] .bg-purple-500\/10,
-[data-accent="cyan"] .bg-purple-500\/15,
-[data-accent="cyan"] .bg-indigo-500\/10,
-[data-accent="cyan"] .bg-indigo-500\/15,
-[data-accent="cyan"] .bg-purple-600\/10,
-[data-accent="cyan"] .bg-indigo-600\/10,
-[data-accent="cyan"] .hover\:bg-indigo-500\/10:hover,
-[data-accent="cyan"] .hover\:bg-purple-500\/10:hover {
-  background-color: rgba(6, 182, 212, 0.12) !important;
-}
-
-[data-accent="cyan"] .bg-purple-500\/20,
-[data-accent="cyan"] .bg-indigo-500\/20,
-[data-accent="cyan"] .bg-purple-600\/20,
-[data-accent="cyan"] .bg-indigo-600\/20,
-[data-accent="cyan"] .hover\:bg-indigo-600\/20:hover,
-[data-accent="cyan"] .hover\:bg-purple-600\/20:hover {
-  background-color: rgba(6, 182, 212, 0.2) !important;
-}
-
-[data-accent="cyan"] .bg-purple-950\/20,
-[data-accent="cyan"] .bg-indigo-950\/20,
-[data-accent="cyan"] .bg-purple-950\/30,
-[data-accent="cyan"] .bg-indigo-950\/30,
-[data-accent="cyan"] .hover\:bg-purple-950\/60:hover,
-[data-accent="cyan"] .hover\:bg-indigo-950\/60:hover {
-  background-color: rgba(6, 182, 212, 0.16) !important;
-}
-
-[data-accent="cyan"] .shadow-purple-600\/30,
-[data-accent="cyan"] .shadow-indigo-600\/30,
-[data-accent="cyan"] .shadow-purple-600\/20,
-[data-accent="cyan"] .shadow-indigo-600\/20 {
-  box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.35), 0 8px 10px -6px rgba(6, 182, 212, 0.2) !important;
-}
-
-[data-accent="cyan"] ::selection {
-  background-color: rgba(6, 182, 212, 0.35) !important;
-  color: #ecfeff !important;
-}
-
-/* --------------------------------------------------------------------------
-   2. VERT ÉMERAUDE (#10b981)
-   -------------------------------------------------------------------------- */
-[data-accent="emerald"] .bg-purple-600,
-[data-accent="emerald"] .bg-indigo-600,
-[data-accent="emerald"] .bg-purple-500,
-[data-accent="emerald"] .bg-indigo-500 {
-  background-color: #10b981 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="emerald"] .hover\:bg-purple-500:hover,
-[data-accent="emerald"] .hover\:bg-indigo-500:hover,
-[data-accent="emerald"] .hover\:bg-purple-600:hover,
-[data-accent="emerald"] .hover\:bg-indigo-600:hover {
-  background-color: #059669 !important;
-}
-
-[data-accent="emerald"] .bg-indigo-700,
-[data-accent="emerald"] .bg-purple-700 {
-  background-color: #059669 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="emerald"] .text-purple-400,
-[data-accent="emerald"] .text-indigo-400,
-[data-accent="emerald"] .text-purple-500,
-[data-accent="emerald"] .text-indigo-500,
-[data-accent="emerald"] .text-purple-300,
-[data-accent="emerald"] .text-indigo-300,
-[data-accent="emerald"] .hover\:text-indigo-400:hover,
-[data-accent="emerald"] .hover\:text-purple-400:hover,
-[data-accent="emerald"] .hover\:text-indigo-300:hover,
-[data-accent="emerald"] .hover\:text-purple-300:hover,
-[data-accent="emerald"] .group:hover .group-hover\:text-purple-400,
-[data-accent="emerald"] .group:hover .group-hover\:text-indigo-400 {
-  color: #34d399 !important;
-}
-
-html.dark[data-accent="emerald"] .text-purple-600,
-html.dark[data-accent="emerald"] .text-indigo-600,
-html.dark[data-accent="emerald"] .text-purple-700,
-html.dark[data-accent="emerald"] .text-indigo-700,
-html.dark[data-accent="emerald"] .dark\:text-purple-400,
-html.dark[data-accent="emerald"] .dark\:text-indigo-400 {
-  color: #34d399 !important;
-}
-
-html.light[data-accent="emerald"] .text-purple-600,
-html.light[data-accent="emerald"] .text-indigo-600,
-html.light[data-accent="emerald"] .text-purple-700,
-html.light[data-accent="emerald"] .text-indigo-700,
-html.light[data-accent="emerald"] .hover\:text-purple-600:hover,
-html.light[data-accent="emerald"] .hover\:text-indigo-600:hover {
-  color: #059669 !important;
-}
-
-[data-accent="emerald"] .bg-purple-50,
-[data-accent="emerald"] .bg-indigo-50,
-[data-accent="emerald"] .bg-purple-100,
-[data-accent="emerald"] .bg-indigo-100 {
-  background-color: #ecfdf5 !important;
-}
-
-[data-accent="emerald"] .border-purple-200,
-[data-accent="emerald"] .border-indigo-200 {
-  border-color: #a7f3d0 !important;
-}
-
-[data-accent="emerald"] .border-purple-500,
-[data-accent="emerald"] .border-indigo-500,
-[data-accent="emerald"] .border-purple-600,
-[data-accent="emerald"] .border-indigo-600,
-[data-accent="emerald"] .border-purple-400,
-[data-accent="emerald"] .border-indigo-400,
-[data-accent="emerald"] .hover\:border-indigo-400:hover,
-[data-accent="emerald"] .hover\:border-purple-400:hover {
-  border-color: #10b981 !important;
-}
-
-[data-accent="emerald"] .border-purple-500\/80 {
-  border-color: rgba(16, 185, 129, 0.8) !important;
-}
-
-[data-accent="emerald"] .border-purple-500\/60,
-[data-accent="emerald"] .border-indigo-500\/60 {
-  border-color: rgba(16, 185, 129, 0.6) !important;
-}
-
-[data-accent="emerald"] .border-purple-500\/40,
-[data-accent="emerald"] .border-indigo-500\/40,
-[data-accent="emerald"] .border-purple-500\/30,
-[data-accent="emerald"] .border-indigo-500\/30,
-[data-accent="emerald"] .border-purple-500\/20,
-[data-accent="emerald"] .border-indigo-500\/20,
-[data-accent="emerald"] .border-purple-800\/40,
-[data-accent="emerald"] .border-indigo-800\/40 {
-  border-color: rgba(16, 185, 129, 0.35) !important;
-}
-
-[data-accent="emerald"] .ring-purple-500\/30,
-[data-accent="emerald"] .ring-purple-500\/40,
-[data-accent="emerald"] .ring-purple-500\/50,
-[data-accent="emerald"] .ring-indigo-400\/50,
-[data-accent="emerald"] .ring-indigo-500\/50,
-[data-accent="emerald"] .ring-purple-500,
-[data-accent="emerald"] .ring-indigo-500 {
-  --tw-ring-color: rgba(16, 185, 129, 0.45) !important;
-}
-
-[data-accent="emerald"] .bg-purple-500\/10,
-[data-accent="emerald"] .bg-purple-500\/15,
-[data-accent="emerald"] .bg-indigo-500\/10,
-[data-accent="emerald"] .bg-indigo-500\/15,
-[data-accent="emerald"] .bg-purple-600\/10,
-[data-accent="emerald"] .bg-indigo-600\/10,
-[data-accent="emerald"] .hover\:bg-indigo-500\/10:hover,
-[data-accent="emerald"] .hover\:bg-purple-500\/10:hover {
-  background-color: rgba(16, 185, 129, 0.12) !important;
-}
-
-[data-accent="emerald"] .bg-purple-500\/20,
-[data-accent="emerald"] .bg-indigo-500\/20,
-[data-accent="emerald"] .bg-purple-600\/20,
-[data-accent="emerald"] .bg-indigo-600\/20,
-[data-accent="emerald"] .hover\:bg-indigo-600\/20:hover,
-[data-accent="emerald"] .hover\:bg-purple-600\/20:hover {
-  background-color: rgba(16, 185, 129, 0.2) !important;
-}
-
-[data-accent="emerald"] .bg-purple-950\/20,
-[data-accent="emerald"] .bg-indigo-950\/20,
-[data-accent="emerald"] .bg-purple-950\/30,
-[data-accent="emerald"] .bg-indigo-950\/30,
-[data-accent="emerald"] .hover\:bg-purple-950\/60:hover,
-[data-accent="emerald"] .hover\:bg-indigo-950\/60:hover {
-  background-color: rgba(16, 185, 129, 0.16) !important;
-}
-
-[data-accent="emerald"] .shadow-purple-600\/30,
-[data-accent="emerald"] .shadow-indigo-600\/30,
-[data-accent="emerald"] .shadow-purple-600\/20,
-[data-accent="emerald"] .shadow-indigo-600\/20 {
-  box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.35), 0 8px 10px -6px rgba(16, 185, 129, 0.2) !important;
-}
-
-[data-accent="emerald"] ::selection {
-  background-color: rgba(16, 185, 129, 0.35) !important;
-  color: #ecfdf5 !important;
-}
-
-/* --------------------------------------------------------------------------
-   3. ORANGE AMBRE (#f59e0b)
-   -------------------------------------------------------------------------- */
-[data-accent="amber"] .bg-purple-600,
-[data-accent="amber"] .bg-indigo-600,
-[data-accent="amber"] .bg-purple-500,
-[data-accent="amber"] .bg-indigo-500 {
-  background-color: #f59e0b !important;
-  color: #000000 !important;
-}
-
-[data-accent="amber"] .bg-purple-600 *,
-[data-accent="amber"] .bg-indigo-600 * {
-  color: #000000 !important;
-}
-
-[data-accent="amber"] .hover\:bg-purple-500:hover,
-[data-accent="amber"] .hover\:bg-indigo-500:hover,
-[data-accent="amber"] .hover\:bg-purple-600:hover,
-[data-accent="amber"] .hover\:bg-indigo-600:hover {
-  background-color: #d97706 !important;
-}
-
-[data-accent="amber"] .bg-indigo-700,
-[data-accent="amber"] .bg-purple-700 {
-  background-color: #d97706 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="amber"] .text-purple-400,
-[data-accent="amber"] .text-indigo-400,
-[data-accent="amber"] .text-purple-500,
-[data-accent="amber"] .text-indigo-500,
-[data-accent="amber"] .text-purple-300,
-[data-accent="amber"] .text-indigo-300,
-[data-accent="amber"] .hover\:text-indigo-400:hover,
-[data-accent="amber"] .hover\:text-purple-400:hover,
-[data-accent="amber"] .hover\:text-indigo-300:hover,
-[data-accent="amber"] .hover\:text-purple-300:hover,
-[data-accent="amber"] .group:hover .group-hover\:text-purple-400,
-[data-accent="amber"] .group:hover .group-hover\:text-indigo-400 {
-  color: #fbbf24 !important;
-}
-
-html.dark[data-accent="amber"] .text-purple-600,
-html.dark[data-accent="amber"] .text-indigo-600,
-html.dark[data-accent="amber"] .text-purple-700,
-html.dark[data-accent="amber"] .text-indigo-700,
-html.dark[data-accent="amber"] .dark\:text-purple-400,
-html.dark[data-accent="amber"] .dark\:text-indigo-400 {
-  color: #fbbf24 !important;
-}
-
-html.light[data-accent="amber"] .text-purple-600,
-html.light[data-accent="amber"] .text-indigo-600,
-html.light[data-accent="amber"] .text-purple-700,
-html.light[data-accent="amber"] .text-indigo-700,
-html.light[data-accent="amber"] .hover\:text-purple-600:hover,
-html.light[data-accent="amber"] .hover\:text-indigo-600:hover {
-  color: #d97706 !important;
-}
-
-[data-accent="amber"] .bg-purple-50,
-[data-accent="amber"] .bg-indigo-50,
-[data-accent="amber"] .bg-purple-100,
-[data-accent="amber"] .bg-indigo-100 {
-  background-color: #fffbeb !important;
-}
-
-[data-accent="amber"] .border-purple-200,
-[data-accent="amber"] .border-indigo-200 {
-  border-color: #fde68a !important;
-}
-
-[data-accent="amber"] .border-purple-500,
-[data-accent="amber"] .border-indigo-500,
-[data-accent="amber"] .border-purple-600,
-[data-accent="amber"] .border-indigo-600,
-[data-accent="amber"] .border-purple-400,
-[data-accent="amber"] .border-indigo-400,
-[data-accent="amber"] .hover\:border-indigo-400:hover,
-[data-accent="amber"] .hover\:border-purple-400:hover {
-  border-color: #f59e0b !important;
-}
-
-[data-accent="amber"] .border-purple-500\/80 {
-  border-color: rgba(245, 158, 11, 0.8) !important;
-}
-
-[data-accent="amber"] .border-purple-500\/60,
-[data-accent="amber"] .border-indigo-500\/60 {
-  border-color: rgba(245, 158, 11, 0.6) !important;
-}
-
-[data-accent="amber"] .border-purple-500\/40,
-[data-accent="amber"] .border-indigo-500\/40,
-[data-accent="amber"] .border-purple-500\/30,
-[data-accent="amber"] .border-indigo-500\/30,
-[data-accent="amber"] .border-purple-500\/20,
-[data-accent="amber"] .border-indigo-500\/20,
-[data-accent="amber"] .border-purple-800\/40,
-[data-accent="amber"] .border-indigo-800\/40 {
-  border-color: rgba(245, 158, 11, 0.35) !important;
-}
-
-[data-accent="amber"] .ring-purple-500\/30,
-[data-accent="amber"] .ring-purple-500\/40,
-[data-accent="amber"] .ring-purple-500\/50,
-[data-accent="amber"] .ring-indigo-400\/50,
-[data-accent="amber"] .ring-indigo-500\/50,
-[data-accent="amber"] .ring-purple-500,
-[data-accent="amber"] .ring-indigo-500 {
-  --tw-ring-color: rgba(245, 158, 11, 0.45) !important;
-}
-
-[data-accent="amber"] .bg-purple-500\/10,
-[data-accent="amber"] .bg-purple-500\/15,
-[data-accent="amber"] .bg-indigo-500\/10,
-[data-accent="amber"] .bg-indigo-500\/15,
-[data-accent="amber"] .bg-purple-600\/10,
-[data-accent="amber"] .bg-indigo-600\/10,
-[data-accent="amber"] .hover\:bg-indigo-500\/10:hover,
-[data-accent="amber"] .hover\:bg-purple-500\/10:hover {
-  background-color: rgba(245, 158, 11, 0.12) !important;
-}
-
-[data-accent="amber"] .bg-purple-500\/20,
-[data-accent="amber"] .bg-indigo-500\/20,
-[data-accent="amber"] .bg-purple-600\/20,
-[data-accent="amber"] .bg-indigo-600\/20,
-[data-accent="amber"] .hover\:bg-indigo-600\/20:hover,
-[data-accent="amber"] .hover\:bg-purple-600\/20:hover {
-  background-color: rgba(245, 158, 11, 0.2) !important;
-}
-
-[data-accent="amber"] .bg-purple-950\/20,
-[data-accent="amber"] .bg-indigo-950\/20,
-[data-accent="amber"] .bg-purple-950\/30,
-[data-accent="amber"] .bg-indigo-950\/30,
-[data-accent="amber"] .hover\:bg-purple-950\/60:hover,
-[data-accent="amber"] .hover\:bg-indigo-950\/60:hover {
-  background-color: rgba(245, 158, 11, 0.16) !important;
-}
-
-[data-accent="amber"] .shadow-purple-600\/30,
-[data-accent="amber"] .shadow-indigo-600\/30,
-[data-accent="amber"] .shadow-purple-600\/20,
-[data-accent="amber"] .shadow-indigo-600\/20 {
-  box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35), 0 8px 10px -6px rgba(245, 158, 11, 0.2) !important;
-}
-
-[data-accent="amber"] ::selection {
-  background-color: rgba(245, 158, 11, 0.35) !important;
-  color: #fffbeb !important;
-}
-
-/* --------------------------------------------------------------------------
-   4. ROUGE RUBIS VELOURS (#e03148 - Noble, feutré, pas trop agressif)
-   -------------------------------------------------------------------------- */
-[data-accent="red"] .bg-purple-600,
-[data-accent="red"] .bg-indigo-600,
-[data-accent="red"] .bg-purple-500,
-[data-accent="red"] .bg-indigo-500,
-[data-accent="rose"] .bg-purple-600,
-[data-accent="rose"] .bg-indigo-600,
-[data-accent="rose"] .bg-purple-500,
-[data-accent="rose"] .bg-indigo-500 {
-  background-color: #e03148 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="red"] .hover\:bg-purple-500:hover,
-[data-accent="red"] .hover\:bg-indigo-500:hover,
-[data-accent="red"] .hover\:bg-purple-600:hover,
-[data-accent="red"] .hover\:bg-indigo-600:hover,
-[data-accent="rose"] .hover\:bg-purple-500:hover,
-[data-accent="rose"] .hover\:bg-indigo-500:hover,
-[data-accent="rose"] .hover\:bg-purple-600:hover,
-[data-accent="rose"] .hover\:bg-indigo-600:hover {
-  background-color: #c92a3f !important;
-}
-
-[data-accent="red"] .bg-indigo-700,
-[data-accent="red"] .bg-purple-700,
-[data-accent="rose"] .bg-indigo-700,
-[data-accent="rose"] .bg-purple-700 {
-  background-color: #b02135 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="red"] .text-purple-400,
-[data-accent="red"] .text-indigo-400,
-[data-accent="red"] .text-purple-500,
-[data-accent="red"] .text-indigo-500,
-[data-accent="red"] .text-purple-300,
-[data-accent="red"] .text-indigo-300,
-[data-accent="red"] .hover\:text-indigo-400:hover,
-[data-accent="red"] .hover\:text-purple-400:hover,
-[data-accent="red"] .hover\:text-indigo-300:hover,
-[data-accent="red"] .hover\:text-purple-300:hover,
-[data-accent="red"] .group:hover .group-hover\:text-purple-400,
-[data-accent="red"] .group:hover .group-hover\:text-indigo-400,
-[data-accent="rose"] .text-purple-400,
-[data-accent="rose"] .text-indigo-400,
-[data-accent="rose"] .text-purple-500,
-[data-accent="rose"] .text-indigo-500,
-[data-accent="rose"] .text-purple-300,
-[data-accent="rose"] .text-indigo-300,
-[data-accent="rose"] .hover\:text-indigo-400:hover,
-[data-accent="rose"] .hover\:text-purple-400:hover,
-[data-accent="rose"] .hover\:text-indigo-300:hover,
-[data-accent="rose"] .hover\:text-purple-300:hover,
-[data-accent="rose"] .group:hover .group-hover\:text-purple-400,
-[data-accent="rose"] .group:hover .group-hover\:text-indigo-400 {
-  color: #f87171 !important;
-}
-
-html.dark[data-accent="red"] .text-purple-600,
-html.dark[data-accent="red"] .text-indigo-600,
-html.dark[data-accent="red"] .text-purple-700,
-html.dark[data-accent="red"] .text-indigo-700,
-html.dark[data-accent="red"] .dark\:text-purple-400,
-html.dark[data-accent="red"] .dark\:text-indigo-400,
-html.dark[data-accent="rose"] .text-purple-600,
-html.dark[data-accent="rose"] .text-indigo-600,
-html.dark[data-accent="rose"] .text-purple-700,
-html.dark[data-accent="rose"] .text-indigo-700,
-html.dark[data-accent="rose"] .dark\:text-purple-400,
-html.dark[data-accent="rose"] .dark\:text-indigo-400 {
-  color: #f87171 !important;
-}
-
-html.light[data-accent="red"] .text-purple-600,
-html.light[data-accent="red"] .text-indigo-600,
-html.light[data-accent="red"] .text-purple-700,
-html.light[data-accent="red"] .text-indigo-700,
-html.light[data-accent="red"] .hover\:text-purple-600:hover,
-html.light[data-accent="red"] .hover\:text-indigo-600:hover,
-html.light[data-accent="rose"] .text-purple-600,
-html.light[data-accent="rose"] .text-indigo-600,
-html.light[data-accent="rose"] .text-purple-700,
-html.light[data-accent="rose"] .text-indigo-700,
-html.light[data-accent="rose"] .hover\:text-purple-600:hover,
-html.light[data-accent="rose"] .hover\:text-indigo-600:hover {
-  color: #b02135 !important;
-}
-
-[data-accent="red"] .bg-purple-50,
-[data-accent="red"] .bg-indigo-50,
-[data-accent="red"] .bg-purple-100,
-[data-accent="red"] .bg-indigo-100,
-[data-accent="rose"] .bg-purple-50,
-[data-accent="rose"] .bg-indigo-50,
-[data-accent="rose"] .bg-purple-100,
-[data-accent="rose"] .bg-indigo-100 {
-  background-color: #fef2f2 !important;
-}
-
-[data-accent="red"] .border-purple-200,
-[data-accent="red"] .border-indigo-200,
-[data-accent="rose"] .border-purple-200,
-[data-accent="rose"] .border-indigo-200 {
-  border-color: #fecaca !important;
-}
-
-[data-accent="red"] .border-purple-500,
-[data-accent="red"] .border-indigo-500,
-[data-accent="red"] .border-purple-600,
-[data-accent="red"] .border-indigo-600,
-[data-accent="red"] .border-purple-400,
-[data-accent="red"] .border-indigo-400,
-[data-accent="red"] .hover\:border-indigo-400:hover,
-[data-accent="red"] .hover\:border-purple-400:hover,
-[data-accent="rose"] .border-purple-500,
-[data-accent="rose"] .border-indigo-500,
-[data-accent="rose"] .border-purple-600,
-[data-accent="rose"] .border-indigo-600,
-[data-accent="rose"] .border-purple-400,
-[data-accent="rose"] .border-indigo-400,
-[data-accent="rose"] .hover\:border-indigo-400:hover,
-[data-accent="rose"] .hover\:border-purple-400:hover {
-  border-color: #e03148 !important;
-}
-
-[data-accent="red"] .border-purple-500\/80,
-[data-accent="rose"] .border-purple-500\/80 {
-  border-color: rgba(224, 49, 72, 0.8) !important;
-}
-
-[data-accent="red"] .border-purple-500\/60,
-[data-accent="red"] .border-indigo-500\/60,
-[data-accent="rose"] .border-purple-500\/60,
-[data-accent="rose"] .border-indigo-500\/60 {
-  border-color: rgba(224, 49, 72, 0.6) !important;
-}
-
-[data-accent="red"] .border-purple-500\/40,
-[data-accent="red"] .border-indigo-500\/40,
-[data-accent="red"] .border-purple-500\/30,
-[data-accent="red"] .border-indigo-500\/30,
-[data-accent="red"] .border-purple-500\/20,
-[data-accent="red"] .border-indigo-500\/20,
-[data-accent="red"] .border-purple-800\/40,
-[data-accent="red"] .border-indigo-800\/40,
-[data-accent="rose"] .border-purple-500\/40,
-[data-accent="rose"] .border-indigo-500\/40,
-[data-accent="rose"] .border-purple-500\/30,
-[data-accent="rose"] .border-indigo-500\/30,
-[data-accent="rose"] .border-purple-500\/20,
-[data-accent="rose"] .border-indigo-500\/20,
-[data-accent="rose"] .border-purple-800\/40,
-[data-accent="rose"] .border-indigo-800\/40 {
-  border-color: rgba(224, 49, 72, 0.35) !important;
-}
-
-[data-accent="red"] .ring-purple-500\/30,
-[data-accent="red"] .ring-purple-500\/40,
-[data-accent="red"] .ring-purple-500\/50,
-[data-accent="red"] .ring-indigo-400\/50,
-[data-accent="red"] .ring-indigo-500\/50,
-[data-accent="red"] .ring-purple-500,
-[data-accent="red"] .ring-indigo-500,
-[data-accent="rose"] .ring-purple-500\/30,
-[data-accent="rose"] .ring-purple-500\/40,
-[data-accent="rose"] .ring-purple-500\/50,
-[data-accent="rose"] .ring-indigo-400\/50,
-[data-accent="rose"] .ring-indigo-500\/50,
-[data-accent="rose"] .ring-purple-500,
-[data-accent="rose"] .ring-indigo-500 {
-  --tw-ring-color: rgba(224, 49, 72, 0.45) !important;
-}
-
-[data-accent="red"] .bg-purple-500\/10,
-[data-accent="red"] .bg-purple-500\/15,
-[data-accent="red"] .bg-indigo-500\/10,
-[data-accent="red"] .bg-indigo-500\/15,
-[data-accent="red"] .bg-purple-600\/10,
-[data-accent="red"] .bg-indigo-600\/10,
-[data-accent="red"] .hover\:bg-indigo-500\/10:hover,
-[data-accent="red"] .hover\:bg-purple-500\/10:hover,
-[data-accent="rose"] .bg-purple-500\/10,
-[data-accent="rose"] .bg-purple-500\/15,
-[data-accent="rose"] .bg-indigo-500\/10,
-[data-accent="rose"] .bg-indigo-500\/15,
-[data-accent="rose"] .bg-purple-600\/10,
-[data-accent="rose"] .bg-indigo-600\/10,
-[data-accent="rose"] .hover\:bg-indigo-500\/10:hover,
-[data-accent="rose"] .hover\:bg-purple-500\/10:hover {
-  background-color: rgba(224, 49, 72, 0.12) !important;
-}
-
-[data-accent="red"] .bg-purple-500\/20,
-[data-accent="red"] .bg-indigo-500\/20,
-[data-accent="red"] .bg-purple-600\/20,
-[data-accent="red"] .bg-indigo-600\/20,
-[data-accent="red"] .hover\:bg-indigo-600\/20:hover,
-[data-accent="red"] .hover\:bg-purple-600\/20:hover,
-[data-accent="rose"] .bg-purple-500\/20,
-[data-accent="rose"] .bg-indigo-500\/20,
-[data-accent="rose"] .bg-purple-600\/20,
-[data-accent="rose"] .bg-indigo-600\/20,
-[data-accent="rose"] .hover\:bg-indigo-600\/20:hover,
-[data-accent="rose"] .hover\:bg-purple-600\/20:hover {
-  background-color: rgba(224, 49, 72, 0.20) !important;
-}
-
-[data-accent="red"] .bg-purple-950\/20,
-[data-accent="red"] .bg-indigo-950\/20,
-[data-accent="red"] .bg-purple-950\/30,
-[data-accent="red"] .bg-indigo-950\/30,
-[data-accent="red"] .hover\:bg-purple-950\/60:hover,
-[data-accent="red"] .hover\:bg-indigo-950\/60:hover,
-[data-accent="rose"] .bg-purple-950\/20,
-[data-accent="rose"] .bg-indigo-950\/20,
-[data-accent="rose"] .bg-purple-950\/30,
-[data-accent="rose"] .bg-indigo-950\/30,
-[data-accent="rose"] .hover\:bg-purple-950\/60:hover,
-[data-accent="rose"] .hover\:bg-indigo-950\/60:hover {
-  background-color: rgba(224, 49, 72, 0.16) !important;
-}
-
-[data-accent="red"] .shadow-purple-600\/30,
-[data-accent="red"] .shadow-indigo-600\/30,
-[data-accent="red"] .shadow-purple-600\/20,
-[data-accent="red"] .shadow-indigo-600\/20,
-[data-accent="rose"] .shadow-purple-600\/30,
-[data-accent="rose"] .shadow-indigo-600\/30,
-[data-accent="rose"] .shadow-purple-600\/20,
-[data-accent="rose"] .shadow-indigo-600\/20 {
-  box-shadow: 0 10px 25px -5px rgba(224, 49, 72, 0.35), 0 8px 10px -6px rgba(224, 49, 72, 0.20) !important;
-}
-
-[data-accent="red"] ::selection,
-[data-accent="rose"] ::selection {
-  background-color: rgba(224, 49, 72, 0.35) !important;
-  color: #fff1f2 !important;
-}
-
-/* --------------------------------------------------------------------------
-   5. HARMONIE MIX (Multichrome : Répartition équilibrée et cohérente)
-   -------------------------------------------------------------------------- */
-[data-accent="mix"] .bg-purple-600,
-[data-accent="mix"] .bg-indigo-600,
-[data-accent="mix"] .bg-purple-500,
-[data-accent="mix"] .bg-indigo-500 {
-  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #06b6d4 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 18px -2px rgba(124, 58, 237, 0.35), 0 0 10px rgba(6, 182, 212, 0.25) !important;
-}
-
-[data-accent="mix"] .hover\:bg-purple-500:hover,
-[data-accent="mix"] .hover\:bg-indigo-500:hover,
-[data-accent="mix"] .hover\:bg-purple-600:hover,
-[data-accent="mix"] .hover\:bg-indigo-600:hover {
-  background: linear-gradient(135deg, #8b5cf6 0%, #4f46e5 50%, #0891b2 100%) !important;
-  box-shadow: 0 6px 22px rgba(124, 58, 237, 0.45), 0 0 14px rgba(6, 182, 212, 0.35) !important;
-}
-
-[data-accent="mix"] .bg-indigo-700,
-[data-accent="mix"] .bg-purple-700 {
-  background: linear-gradient(135deg, #6d28d9 0%, #4338ca 50%, #0e7490 100%) !important;
-  color: #ffffff !important;
-}
-
-[data-accent="mix"] .text-purple-400,
-[data-accent="mix"] .text-indigo-400,
-[data-accent="mix"] .text-purple-300,
-[data-accent="mix"] .text-indigo-300,
-[data-accent="mix"] .hover\:text-indigo-400:hover,
-[data-accent="mix"] .hover\:text-purple-400:hover {
-  color: #a78bfa !important;
-}
-
-html.dark[data-accent="mix"] .text-purple-600,
-html.dark[data-accent="mix"] .text-indigo-600,
-html.dark[data-accent="mix"] .dark\:text-purple-400,
-html.dark[data-accent="mix"] .dark\:text-indigo-400 {
-  color: #a78bfa !important;
-}
-
-[data-accent="mix"] .border-purple-500,
-[data-accent="mix"] .border-indigo-500,
-[data-accent="mix"] .border-purple-600,
-[data-accent="mix"] .border-indigo-600,
-[data-accent="mix"] .border-purple-400,
-[data-accent="mix"] .border-indigo-400 {
-  border-color: rgba(139, 92, 246, 0.6) !important;
-}
-
-[data-accent="mix"] .ring-purple-500,
-[data-accent="mix"] .ring-indigo-500 {
-  --tw-ring-color: rgba(139, 92, 246, 0.45) !important;
-}
-
-[data-accent="mix"] .shadow-purple-600\/30,
-[data-accent="mix"] .shadow-indigo-600\/30 {
-  box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.35), 0 0 15px rgba(6, 182, 212, 0.20) !important;
-}
-
-[data-accent="mix"] ::selection {
-  background-color: rgba(124, 58, 237, 0.35) !important;
-  color: #ffffff !important;
-}
-
-/* --------------------------------------------------------------------------
-   5. BLANC MINIMALISTE (#f4f4f5)
-   -------------------------------------------------------------------------- */
-[data-accent="monochrome"] .bg-purple-600,
-[data-accent="monochrome"] .bg-indigo-600,
-[data-accent="monochrome"] .bg-purple-500,
-[data-accent="monochrome"] .bg-indigo-500 {
-  background-color: #ffffff !important;
-  color: #09090b !important;
-}
-
-[data-accent="monochrome"] .bg-purple-600 *,
-[data-accent="monochrome"] .bg-indigo-600 *,
-[data-accent="monochrome"] .bg-purple-500 *,
-[data-accent="monochrome"] .bg-indigo-500 *,
-[data-accent="monochrome"] .bg-purple-600 svg,
-[data-accent="monochrome"] .bg-indigo-600 svg,
-[data-accent="monochrome"] .bg-purple-500 svg,
-[data-accent="monochrome"] .bg-indigo-500 svg,
-[data-accent="monochrome"] .bg-purple-600 .text-white,
-[data-accent="monochrome"] .bg-purple-500 .text-white {
-  color: #09090b !important;
-  stroke: #09090b !important;
-}
-
-[data-accent="monochrome"] .hover\:bg-purple-500:hover,
-[data-accent="monochrome"] .hover\:bg-indigo-500:hover,
-[data-accent="monochrome"] .hover\:bg-purple-600:hover,
-[data-accent="monochrome"] .hover\:bg-indigo-600:hover {
-  background-color: #f4f4f5 !important;
-  color: #09090b !important;
-}
-
-[data-accent="monochrome"] .bg-indigo-700,
-[data-accent="monochrome"] .bg-purple-700 {
-  background-color: #e4e4e7 !important;
-  color: #09090b !important;
-}
-
-/* Textes Accent en Dark Mode pour Monochrome */
-html.dark[data-accent="monochrome"] .text-purple-600,
-html.dark[data-accent="monochrome"] .text-indigo-600,
-html.dark[data-accent="monochrome"] .text-purple-700,
-html.dark[data-accent="monochrome"] .text-indigo-700,
-html.dark[data-accent="monochrome"] .text-purple-500,
-html.dark[data-accent="monochrome"] .text-indigo-500,
-html.dark[data-accent="monochrome"] .text-purple-400,
-html.dark[data-accent="monochrome"] .text-indigo-400,
-html.dark[data-accent="monochrome"] .text-purple-300,
-html.dark[data-accent="monochrome"] .text-indigo-300,
-html.dark[data-accent="monochrome"] .dark\:text-purple-400,
-html.dark[data-accent="monochrome"] .dark\:text-purple-300,
-html.dark[data-accent="monochrome"] .dark\:text-indigo-400,
-html.dark[data-accent="monochrome"] .dark\:text-indigo-300,
-html.dark[data-accent="monochrome"] .hover\:text-purple-400:hover,
-html.dark[data-accent="monochrome"] .hover\:text-indigo-400:hover,
-html.dark[data-accent="monochrome"] .hover\:text-purple-300:hover,
-html.dark[data-accent="monochrome"] .hover\:text-indigo-300:hover,
-html.dark[data-accent="monochrome"] .group:hover .group-hover\:text-purple-400,
-html.dark[data-accent="monochrome"] .group:hover .group-hover\:text-indigo-400 {
-  color: #ffffff !important;
-}
-
-/* Textes Accent en Light Mode pour Monochrome */
-html.light[data-accent="monochrome"] .text-purple-600,
-html.light[data-accent="monochrome"] .text-indigo-600,
-html.light[data-accent="monochrome"] .text-purple-700,
-html.light[data-accent="monochrome"] .text-indigo-700,
-html.light[data-accent="monochrome"] .text-purple-500,
-html.light[data-accent="monochrome"] .text-indigo-500,
-html.light[data-accent="monochrome"] .hover\:text-purple-600:hover,
-html.light[data-accent="monochrome"] .hover\:text-indigo-600:hover {
-  color: #18181b !important;
-}
-
-[data-accent="monochrome"] .bg-purple-50,
-[data-accent="monochrome"] .bg-indigo-50,
-[data-accent="monochrome"] .bg-purple-100,
-[data-accent="monochrome"] .bg-indigo-100 {
-  background-color: #f4f4f5 !important;
-}
-
-[data-accent="monochrome"] .border-purple-200,
-[data-accent="monochrome"] .border-indigo-200 {
-  border-color: #e4e4e7 !important;
-}
-
-[data-accent="monochrome"] .border-purple-500,
-[data-accent="monochrome"] .border-indigo-500,
-[data-accent="monochrome"] .border-purple-600,
-[data-accent="monochrome"] .border-indigo-600,
-[data-accent="monochrome"] .border-purple-400,
-[data-accent="monochrome"] .border-indigo-400,
-[data-accent="monochrome"] .hover\:border-indigo-400:hover,
-[data-accent="monochrome"] .hover\:border-purple-400:hover {
-  border-color: #ffffff !important;
-}
-
-[data-accent="monochrome"] .border-purple-500\/80 {
-  border-color: rgba(255, 255, 255, 0.8) !important;
-}
-
-[data-accent="monochrome"] .border-purple-500\/60,
-[data-accent="monochrome"] .border-indigo-500\/60 {
-  border-color: rgba(255, 255, 255, 0.6) !important;
-}
-
-[data-accent="monochrome"] .border-purple-500\/40,
-[data-accent="monochrome"] .border-indigo-500\/40,
-[data-accent="monochrome"] .border-purple-500\/30,
-[data-accent="monochrome"] .border-indigo-500\/30,
-[data-accent="monochrome"] .border-purple-500\/20,
-[data-accent="monochrome"] .border-indigo-500\/20,
-[data-accent="monochrome"] .border-purple-800\/40,
-[data-accent="monochrome"] .border-indigo-800\/40 {
-  border-color: rgba(255, 255, 255, 0.35) !important;
-}
-
-[data-accent="monochrome"] .ring-purple-500\/30,
-[data-accent="monochrome"] .ring-purple-500\/40,
-[data-accent="monochrome"] .ring-purple-500\/50,
-[data-accent="monochrome"] .ring-indigo-400\/50,
-[data-accent="monochrome"] .ring-indigo-500\/50,
-[data-accent="monochrome"] .ring-purple-500,
-[data-accent="monochrome"] .ring-indigo-500 {
-  --tw-ring-color: rgba(255, 255, 255, 0.45) !important;
-}
-
-[data-accent="monochrome"] .bg-purple-500\/10,
-[data-accent="monochrome"] .bg-purple-500\/15,
-[data-accent="monochrome"] .bg-indigo-500\/10,
-[data-accent="monochrome"] .bg-indigo-500\/15,
-[data-accent="monochrome"] .bg-purple-600\/10,
-[data-accent="monochrome"] .bg-indigo-600\/10,
-[data-accent="monochrome"] .hover\:bg-indigo-500\/10:hover,
-[data-accent="monochrome"] .hover\:bg-purple-500\/10:hover {
-  background-color: rgba(255, 255, 255, 0.14) !important;
-}
-
-[data-accent="monochrome"] .bg-purple-500\/20,
-[data-accent="monochrome"] .bg-indigo-500\/20,
-[data-accent="monochrome"] .bg-purple-600\/20,
-[data-accent="monochrome"] .bg-indigo-600\/20,
-[data-accent="monochrome"] .hover\:bg-indigo-600\/20:hover,
-[data-accent="monochrome"] .hover\:bg-purple-600\/20:hover {
-  background-color: rgba(255, 255, 255, 0.22) !important;
-}
-
-[data-accent="monochrome"] .bg-purple-950\/20,
-[data-accent="monochrome"] .bg-indigo-950\/20,
-[data-accent="monochrome"] .bg-purple-950\/30,
-[data-accent="monochrome"] .bg-indigo-950\/30,
-[data-accent="monochrome"] .hover\:bg-purple-950\/60:hover,
-[data-accent="monochrome"] .hover\:bg-indigo-950\/60:hover {
-  background-color: rgba(255, 255, 255, 0.16) !important;
-}
-
-[data-accent="monochrome"] .shadow-purple-600\/30,
-[data-accent="monochrome"] .shadow-indigo-600\/30,
-[data-accent="monochrome"] .shadow-purple-600\/20,
-[data-accent="monochrome"] .shadow-indigo-600\/20 {
-  box-shadow: 0 10px 25px -5px rgba(255, 255, 255, 0.35), 0 8px 10px -6px rgba(255, 255, 255, 0.2) !important;
-}
-
-[data-accent="monochrome"] ::selection {
-  background-color: rgba(255, 255, 255, 0.35) !important;
-  color: #000000 !important;
-}
-
-/* --------------------------------------------------------------------------
-   6. VIOLET SYNAPTIQUE (Défaut - Harmonise également les classes indigo)
-   -------------------------------------------------------------------------- */
-[data-accent="purple"] .bg-indigo-600 {
-  background-color: #8b5cf6 !important;
-  color: #ffffff !important;
-}
-
-[data-accent="purple"] .hover\:bg-indigo-500:hover,
-[data-accent="purple"] .hover\:bg-indigo-600:hover {
-  background-color: #7c3aed !important;
-}
-
-[data-accent="purple"] .bg-indigo-700 {
-  background-color: #7c3aed !important;
-  color: #ffffff !important;
-}
-
-[data-accent="purple"] .text-indigo-400,
-[data-accent="purple"] .text-indigo-300,
-[data-accent="purple"] .hover\:text-indigo-400:hover,
-[data-accent="purple"] .hover\:text-indigo-300:hover,
-[data-accent="purple"] .group:hover .group-hover\:text-indigo-400 {
-  color: #a78bfa !important;
-}
-
-[data-accent="purple"] .border-indigo-500,
-[data-accent="purple"] .border-indigo-600,
-[data-accent="purple"] .border-indigo-400,
-[data-accent="purple"] .hover\:border-indigo-400:hover {
-  border-color: #8b5cf6 !important;
-}
-
-[data-accent="purple"] .border-indigo-500\/40,
-[data-accent="purple"] .border-indigo-500\/30,
-[data-accent="purple"] .border-indigo-500\/20,
-[data-accent="purple"] .border-indigo-800\/40 {
-  border-color: rgba(139, 92, 246, 0.35) !important;
-}
-
-[data-accent="purple"] .ring-indigo-400\/50,
-[data-accent="purple"] .ring-indigo-500\/50,
-[data-accent="purple"] .ring-indigo-500 {
-  --tw-ring-color: rgba(139, 92, 246, 0.45) !important;
-}
-
-[data-accent="purple"] .bg-indigo-500\/10,
-[data-accent="purple"] .bg-indigo-600\/10,
-[data-accent="purple"] .hover\:bg-indigo-500\/10:hover {
-  background-color: rgba(139, 92, 246, 0.12) !important;
-}
-
-[data-accent="purple"] .bg-indigo-500\/20,
-[data-accent="purple"] .bg-indigo-600\/20,
-[data-accent="purple"] .hover\:bg-indigo-600\/20:hover {
-  background-color: rgba(139, 92, 246, 0.2) !important;
-}
-
-[data-accent="purple"] .bg-indigo-950\/20,
-[data-accent="purple"] .bg-indigo-950\/30,
-[data-accent="purple"] .hover\:bg-indigo-950\/60:hover {
-  background-color: rgba(139, 92, 246, 0.16) !important;
-}
-
-[data-accent="purple"] .shadow-indigo-600\/30,
-[data-accent="purple"] .shadow-indigo-600\/20 {
-  box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.35), 0 8px 10px -6px rgba(139, 92, 246, 0.2) !important;
-}
-
-/* ==========================================================================
-   APPLICATION DU NOIR PUR OLED (#000000)
-   ========================================================================== */
-html.dark[data-dark-bg="oled"] body,
-html.dark.oled body {
-  background-color: #000000 !important;
-}
-
-html.dark[data-dark-bg="oled"] aside,
-html.dark.oled aside {
-  background-color: #000000 !important;
-  border-color: #18181b !important;
-}
-
-html.dark[data-dark-bg="oled"] main,
-html.dark.oled main {
-  background-color: #000000 !important;
-}
-
-html.dark[data-dark-bg="oled"] header,
-html.dark.oled header {
-  background-color: rgba(0, 0, 0, 0.9) !important;
-  border-color: #18181b !important;
-}
-
-html.dark[data-dark-bg="oled"] .bg-zinc-950,
-html.dark[data-dark-bg="oled"] .bg-zinc-950\/95,
-html.dark[data-dark-bg="oled"] .bg-zinc-950\/90,
-html.dark[data-dark-bg="oled"] .bg-zinc-950\/80,
-html.dark[data-dark-bg="oled"] .bg-zinc-950\/60,
-html.dark[data-dark-bg="oled"] .bg-zinc-950\/40,
-html.dark[data-dark-bg="oled"] .bg-zinc-950\/30,
-html.dark.oled .bg-zinc-950,
-html.dark.oled .bg-zinc-950\/95,
-html.dark.oled .bg-zinc-950\/90,
-html.dark.oled .bg-zinc-950\/80,
-html.dark.oled .bg-zinc-950\/60,
-html.dark.oled .bg-zinc-950\/40,
-html.dark.oled .bg-zinc-950\/30 {
-  background-color: #000000 !important;
-}
-
-html.dark[data-dark-bg="oled"] .bg-zinc-900,
-html.dark[data-dark-bg="oled"] .bg-zinc-900\/50,
-html.dark[data-dark-bg="oled"] .bg-zinc-900\/60,
-html.dark[data-dark-bg="oled"] .bg-zinc-900\/80,
-html.dark.oled .bg-zinc-900,
-html.dark.oled .bg-zinc-900\/50,
-html.dark.oled .bg-zinc-900\/60,
-html.dark.oled .bg-zinc-900\/80 {
-  background-color: #09090b !important;
-}
-
-html.dark[data-dark-bg="oled"] .border-zinc-800,
-html.dark[data-dark-bg="oled"] .border-zinc-800\/80,
-html.dark[data-dark-bg="oled"] .border-zinc-800\/60,
-html.dark.oled .border-zinc-800,
-html.dark.oled .border-zinc-800\/80,
-html.dark.oled .border-zinc-800\/60 {
-  border-color: #18181b !important;
-}
-
-/* ==========================================================================
-   CONTRÔLE DE L'INTENSITÉ NÉON & LUMINESCENCE (Glow & Halos)
-   ========================================================================== */
-
-/* 1. Mode Néon Discret / Atténué (Diminue l'effet néon de 75%) */
-[data-neon="subtle"],
-html.neon-subtle,
-body.neon-subtle {
-  --accent-glow: rgba(139, 92, 246, 0.12) !important;
-  --accent-subtle: rgba(139, 92, 246, 0.06) !important;
-}
-
-[data-accent="aether"][data-neon="subtle"],
-html[data-accent="aether"].neon-subtle,
-body[data-accent="aether"].neon-subtle {
-  --accent-glow: rgba(0, 210, 255, 0.12) !important;
-  --accent-subtle: rgba(0, 210, 255, 0.06) !important;
-}
-
-[data-accent="cyan"][data-neon="subtle"],
-html[data-accent="cyan"].neon-subtle,
-body[data-accent="cyan"].neon-subtle {
-  --accent-glow: rgba(6, 182, 212, 0.12) !important;
-  --accent-subtle: rgba(6, 182, 212, 0.06) !important;
-}
-
-[data-accent="emerald"][data-neon="subtle"],
-html[data-accent="emerald"].neon-subtle,
-body[data-accent="emerald"].neon-subtle {
-  --accent-glow: rgba(16, 185, 129, 0.12) !important;
-  --accent-subtle: rgba(16, 185, 129, 0.06) !important;
-}
-
-[data-accent="amber"][data-neon="subtle"],
-html[data-accent="amber"].neon-subtle,
-body[data-accent="amber"].neon-subtle {
-  --accent-glow: rgba(245, 158, 11, 0.12) !important;
-  --accent-subtle: rgba(245, 158, 11, 0.06) !important;
-}
-
-[data-accent="rose"][data-neon="subtle"],
-html[data-accent="rose"].neon-subtle,
-body[data-accent="rose"].neon-subtle {
-  --accent-glow: rgba(244, 63, 94, 0.12) !important;
-  --accent-subtle: rgba(244, 63, 94, 0.06) !important;
-}
-
-[data-accent="monochrome"][data-neon="subtle"],
-html[data-accent="monochrome"].neon-subtle,
-body[data-accent="monochrome"].neon-subtle {
-  --accent-glow: rgba(255, 255, 255, 0.15) !important;
-  --accent-subtle: rgba(255, 255, 255, 0.06) !important;
-}
-
-/* Atténuation des ombres néon en mode Discret */
-[data-neon="subtle"] .shadow-purple-600\/30,
-[data-neon="subtle"] .shadow-indigo-600\/30,
-[data-neon="subtle"] .shadow-purple-600\/20,
-[data-neon="subtle"] .shadow-indigo-600\/20,
-[data-neon="subtle"] .shadow-purple-950\/40,
-[data-neon="subtle"] .shadow-purple-900\/50,
-[data-neon="subtle"] .shadow-purple-950\/30,
-[data-neon="subtle"] .shadow-purple-900\/30,
-[data-accent][data-neon="subtle"] .shadow-purple-600\/30,
-[data-accent][data-neon="subtle"] .shadow-indigo-600\/30,
-[data-accent][data-neon="subtle"] .shadow-purple-600\/20,
-[data-accent][data-neon="subtle"] .shadow-indigo-600\/20,
-[data-accent][data-neon="subtle"] .shadow-purple-950\/40,
-[data-accent][data-neon="subtle"] .shadow-purple-900\/50,
-[data-accent][data-neon="subtle"] .shadow-purple-950\/30,
-[data-accent][data-neon="subtle"] .shadow-purple-900\/30,
-html.neon-subtle .shadow-purple-600\/30,
-html.neon-subtle .shadow-indigo-600\/30,
-html.neon-subtle .shadow-purple-600\/20,
-html.neon-subtle .shadow-indigo-600\/20 {
-  box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.25), 0 2px 4px -2px rgba(0, 0, 0, 0.15) !important;
-}
-
-/* Atténuation des halos animés et anneaux */
-[data-neon="subtle"] .animate-ping,
-html.neon-subtle .animate-ping {
-  opacity: 0.2 !important;
-  animation-duration: 3s !important;
-}
-
-[data-neon="subtle"] .ring-purple-500\/40,
-[data-neon="subtle"] .ring-purple-500\/30,
-html.neon-subtle .ring-purple-500\/40,
-html.neon-subtle .ring-purple-500\/30 {
-  --tw-ring-color: rgba(139, 92, 246, 0.15) !important;
-}
-
-/* 2. Mode Minimaliste / Éteint (Zéro halo néon) */
-[data-neon="none"],
-html.neon-none,
-body.neon-none {
-  --accent-glow: transparent !important;
-  --accent-subtle: rgba(139, 92, 246, 0.04) !important;
-}
-
-[data-accent="aether"][data-neon="none"],
-html[data-accent="aether"].neon-none,
-body[data-accent="aether"].neon-none {
-  --accent-glow: transparent !important;
-  --accent-subtle: rgba(0, 210, 255, 0.04) !important;
-}
-
-[data-accent="cyan"][data-neon="none"],
-html[data-accent="cyan"].neon-none,
-body[data-accent="cyan"].neon-none {
-  --accent-glow: transparent !important;
-  --accent-subtle: rgba(6, 182, 212, 0.04) !important;
-}
-
-[data-accent="emerald"][data-neon="none"],
-html[data-accent="emerald"].neon-none,
-body[data-accent="emerald"].neon-none {
-  --accent-glow: transparent !important;
-  --accent-subtle: rgba(16, 185, 129, 0.04) !important;
-}
-
-[data-accent="amber"][data-neon="none"],
-html[data-accent="amber"].neon-none,
-body[data-accent="amber"].neon-none {
-  --accent-glow: transparent !important;
-  --accent-subtle: rgba(245, 158, 11, 0.04) !important;
-}
-
-[data-accent="rose"][data-neon="none"],
-html[data-accent="rose"].neon-none,
-body[data-accent="rose"].neon-none {
-  --accent-glow: transparent !important;
-  --accent-subtle: rgba(244, 63, 94, 0.04) !important;
-}
-
-[data-accent="monochrome"][data-neon="none"],
-html[data-accent="monochrome"].neon-none,
-body[data-accent="monochrome"].neon-none {
-  --accent-glow: transparent !important;
-  --accent-subtle: rgba(255, 255, 255, 0.04) !important;
-}
-
-/* Suppression des ombres néon en mode Éteint */
-[data-neon="none"] .shadow-purple-600\/30,
-[data-neon="none"] .shadow-indigo-600\/30,
-[data-neon="none"] .shadow-purple-600\/20,
-[data-neon="none"] .shadow-indigo-600\/20,
-[data-neon="none"] .shadow-purple-950\/40,
-[data-neon="none"] .shadow-purple-900\/50,
-[data-neon="none"] .shadow-purple-950\/30,
-[data-neon="none"] .shadow-purple-900\/30,
-[data-accent][data-neon="none"] .shadow-purple-600\/30,
-[data-accent][data-neon="none"] .shadow-indigo-600\/30,
-[data-accent][data-neon="none"] .shadow-purple-600\/20,
-[data-accent][data-neon="none"] .shadow-indigo-600\/20,
-[data-accent][data-neon="none"] .shadow-purple-950\/40,
-[data-accent][data-neon="none"] .shadow-purple-900\/50,
-[data-accent][data-neon="none"] .shadow-purple-950\/30,
-[data-accent][data-neon="none"] .shadow-purple-900\/30,
-html.neon-none .shadow-purple-600\/30,
-html.neon-none .shadow-indigo-600\/30,
-html.neon-none .shadow-purple-600\/20,
-html.neon-none .shadow-indigo-600\/20 {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12) !important;
-}
-
-/* Suppression des animations de clignotement / ping néon */
-[data-neon="none"] .animate-ping,
-html.neon-none .animate-ping {
-  display: none !important;
-  animation: none !important;
-}
-
-/* Suppression des anneaux de halo */
-[data-neon="none"] .ring-purple-500\/40,
-[data-neon="none"] .ring-purple-500\/30,
-[data-neon="none"] .ring-purple-500\/20,
-[data-neon="none"] .ring-2,
-[data-neon="none"] .ring-1,
-html.neon-none .ring-purple-500\/40,
-html.neon-none .ring-purple-500\/30,
-html.neon-none .ring-2,
-html.neon-none .ring-1 {
-  --tw-ring-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Suppression des fonds de lueur néon en dégradé */
-[data-neon="none"] .bg-gradient-to-br.from-purple-900\/30,
-html.neon-none .bg-gradient-to-br.from-purple-900\/30 {
-  background-image: none !important;
-  background-color: transparent !important;
-}
-
 /* ========================================================================== */
-/* V2.6 Liquid Glass & Translucent Surface Design System                     */
+/* SYNTROPY DOCS — Éditeur A4 WYSIWYG (style Word / Google Docs)              */
 /* ========================================================================== */
-
-.glass-surface {
-  background-color: var(--glass-surface-bg) !important;
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%) !important;
-  backdrop-filter: blur(var(--glass-blur)) saturate(180%) !important;
-  border-color: var(--glass-border) !important;
-}
-
-.glass-card {
-  background-color: var(--glass-card-bg) !important;
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(160%) !important;
-  backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(160%) !important;
-  border-color: var(--glass-border) !important;
-}
-
-.glass-card-hover {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-card-hover:hover {
-  border-color: var(--glass-accent-border) !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 0 15px -3px var(--accent-glow) !important;
-}
-
-.glass-border-accent {
-  border-color: var(--glass-accent-border) !important;
-}
-
-/* Fallback opaque quand backdrop-filter n'est pas supporté par le navigateur */
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .glass-surface {
-    background-color: var(--card-main) !important;
-  }
-  .glass-card {
-    background-color: var(--card-main) !important;
-  }
-}
-
-/* ========================================================================== */
-/* CYBERPUNK HUD OFFICIAL DESIGN SYSTEM & CYBERDECK THEME                     */
-/* ========================================================================== */
-
-:root[data-ui-style="cyberpunk"],
-html.cyberpunk-mode,
-body.cyberpunk-mode {
-  --bg-main: #070a14 !important;
-  --card-main: #0c1020 !important;
-  --border-main: rgba(252, 238, 10, 0.25) !important;
-  --cyber-yellow: #FCEE0A;
-  --cyber-yellow-rgb: 252, 238, 10;
-  --cyber-cyan: #00F0FF;
-  --cyber-cyan-rgb: 0, 240, 255;
-  --accent-primary: #FCEE0A;
-  --accent-hover: #e5d700;
-  --accent-glow: rgba(252, 238, 10, 0.45);
-  --accent-subtle: rgba(252, 238, 10, 0.12);
-  --glass-surface-bg: rgba(7, 10, 20, 0.85);
-  --glass-card-bg: rgba(10, 14, 26, 0.88);
-  --glass-border: rgba(252, 238, 10, 0.22);
-  --glass-accent-border: rgba(252, 238, 10, 0.45);
-}
-
-/* Cartes Cyberdeck avec biseaux et micro-repères */
-[data-ui-style="cyberpunk"] .glass-card,
-html.cyberpunk-mode .glass-card {
-  background-color: rgba(9, 13, 24, 0.90) !important;
-  border: 1px solid rgba(252, 238, 10, 0.25) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(0, 240, 255, 0.02) !important;
-  position: relative;
-}
-
-[data-ui-style="cyberpunk"] .glass-card:hover,
-html.cyberpunk-mode .glass-card:hover {
-  border-color: rgba(252, 238, 10, 0.55) !important;
-  box-shadow: 0 0 20px rgba(252, 238, 10, 0.18), inset 0 0 15px rgba(252, 238, 10, 0.04) !important;
-}
-
-/* Cadre avec coins jaunes Cyberpunk */
-[data-ui-style="cyberpunk"] .cyber-corner-brackets,
-html.cyberpunk-mode .cyber-corner-brackets {
-  position: relative;
-}
-[data-ui-style="cyberpunk"] .cyber-corner-brackets::before,
-html.cyberpunk-mode .cyber-corner-brackets::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 9px;
-  height: 9px;
-  border-top: 2px solid #FCEE0A;
-  border-left: 2px solid #FCEE0A;
-  pointer-events: none;
-  z-index: 10;
-}
-[data-ui-style="cyberpunk"] .cyber-corner-brackets::after,
-html.cyberpunk-mode .cyber-corner-brackets::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  right: -1px;
-  width: 9px;
-  height: 9px;
-  border-bottom: 2px solid #FCEE0A;
-  border-right: 2px solid #FCEE0A;
-  pointer-events: none;
-  z-index: 10;
-}
-
-/* Barre latérale Cyberpunk */
-[data-ui-style="cyberpunk"] aside,
-html.cyberpunk-mode aside {
-  background-color: rgba(6, 8, 16, 0.94) !important;
-  border-right: 1px solid rgba(252, 238, 10, 0.2) !important;
-}
-
-/* ========================================================================== */
-/* COULEURS D'ACCENTUATION INTERFACE CYBERPUNK 2077 HUD (JAUNE #FCEE0A & CYAN #00F0FF) */
-/* ========================================================================== */
-
-/* 1. Boutons d'Action Principaux (Jaune Cyberpunk fluo, texte noir haute lisibilité) */
-[data-ui-style="cyberpunk"] button[class*="bg-purple-600"],
-[data-ui-style="cyberpunk"] button[class*="bg-indigo-600"],
-[data-ui-style="cyberpunk"] button[class*="bg-purple-500"],
-[data-ui-style="cyberpunk"] button[class*="bg-indigo-500"],
-[data-ui-style="cyberpunk"] a[class*="bg-purple-600"],
-[data-ui-style="cyberpunk"] a[class*="bg-indigo-600"],
-[data-ui-style="cyberpunk"] a[class*="bg-purple-500"],
-[data-ui-style="cyberpunk"] a[class*="bg-indigo-500"],
-html.cyberpunk-mode button[class*="bg-purple-600"],
-html.cyberpunk-mode button[class*="bg-indigo-600"],
-html.cyberpunk-mode a[class*="bg-purple-600"],
-html.cyberpunk-mode a[class*="bg-indigo-600"],
-[data-accent="cyberpunk"] button[class*="bg-purple-600"],
-[data-accent="cyberpunk"] button[class*="bg-indigo-600"],
-[data-accent="cyberpunk"] a[class*="bg-purple-600"],
-[data-accent="cyberpunk"] a[class*="bg-indigo-600"],
-.btn-cyber-yellow {
-  background-color: #FCEE0A !important;
-  color: #000000 !important;
-  font-weight: 800 !important;
-  border: 1px solid #FCEE0A !important;
-  box-shadow: 0 0 16px rgba(252, 238, 10, 0.45) !important;
-  transition: all 0.2s ease !important;
-}
-
-[data-ui-style="cyberpunk"] button[class*="bg-purple-600"]:hover,
-[data-ui-style="cyberpunk"] button[class*="bg-indigo-600"]:hover,
-[data-ui-style="cyberpunk"] button[class*="bg-purple-500"]:hover,
-[data-ui-style="cyberpunk"] button[class*="bg-indigo-500"]:hover,
-[data-ui-style="cyberpunk"] a[class*="bg-purple-600"]:hover,
-[data-ui-style="cyberpunk"] a[class*="bg-indigo-600"]:hover,
-html.cyberpunk-mode button[class*="bg-purple-600"]:hover,
-html.cyberpunk-mode button[class*="bg-indigo-600"]:hover,
-[data-accent="cyberpunk"] button[class*="bg-purple-600"]:hover,
-[data-accent="cyberpunk"] button[class*="bg-indigo-600"]:hover,
-.btn-cyber-yellow:hover {
-  background-color: #ffffff !important;
-  color: #000000 !important;
-  border-color: #ffffff !important;
-  box-shadow: 0 0 25px rgba(252, 238, 10, 0.75) !important;
-  transform: translateY(-1px);
-}
-
-/* Boutons Dégradés Principaux (Jaune vers Cyan) */
-[data-ui-style="cyberpunk"] [class*="from-purple-"][class*="to-indigo-"],
-[data-ui-style="cyberpunk"] [class*="from-indigo-"][class*="to-purple-"],
-html.cyberpunk-mode [class*="from-purple-"][class*="to-indigo-"],
-[data-accent="cyberpunk"] [class*="from-purple-"][class*="to-indigo-"] {
-  background-image: linear-gradient(135deg, #FCEE0A 0%, #00F0FF 100%) !important;
-  color: #000000 !important;
-  font-weight: 800 !important;
-  border: 1px solid #00F0FF !important;
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.4) !important;
-}
-
-/* 2. Textes & Icônes Jaune Cyberpunk (#FCEE0A) */
-[data-ui-style="cyberpunk"] [class*="text-purple-"],
-html.cyberpunk-mode [class*="text-purple-"],
-[data-accent="cyberpunk"] [class*="text-purple-"] {
-  color: #FCEE0A !important;
-}
-
-[data-ui-style="cyberpunk"] [class*="hover:text-purple-"]:hover,
-html.cyberpunk-mode [class*="hover:text-purple-"]:hover,
-[data-accent="cyberpunk"] [class*="hover:text-purple-"]:hover,
-[data-ui-style="cyberpunk"] .group:hover [class*="group-hover:text-purple-"],
-html.cyberpunk-mode .group:hover [class*="group-hover:text-purple-"] {
-  color: #ffffff !important;
-}
-
-/* 3. Textes, Compteurs, Horloges & Liens Cyan (#00F0FF) */
-[data-ui-style="cyberpunk"] [class*="text-indigo-"],
-html.cyberpunk-mode [class*="text-indigo-"],
-[data-accent="cyberpunk"] [class*="text-indigo-"] {
-  color: #00F0FF !important;
-}
-
-[data-ui-style="cyberpunk"] [class*="hover:text-indigo-"]:hover,
-html.cyberpunk-mode [class*="hover:text-indigo-"]:hover,
-[data-accent="cyberpunk"] [class*="hover:text-indigo-"]:hover,
-[data-ui-style="cyberpunk"] .group:hover [class*="group-hover:text-indigo-"],
-html.cyberpunk-mode .group:hover [class*="group-hover:text-indigo-"] {
-  color: #ffffff !important;
-}
-
-/* 4. Bordures Jaunes & Cyans */
-[data-ui-style="cyberpunk"] [class*="border-purple-"],
-html.cyberpunk-mode [class*="border-purple-"],
-[data-accent="cyberpunk"] [class*="border-purple-"] {
-  border-color: rgba(252, 238, 10, 0.45) !important;
-}
-
-[data-ui-style="cyberpunk"] [class*="border-indigo-"],
-html.cyberpunk-mode [class*="border-indigo-"],
-[data-accent="cyberpunk"] [class*="border-indigo-"] {
-  border-color: rgba(0, 240, 255, 0.45) !important;
-}
-
-/* 5. Anneaux de Focus & Contours (Cyan Électrique) */
-[data-ui-style="cyberpunk"] [class*="ring-purple-"],
-[data-ui-style="cyberpunk"] [class*="ring-indigo-"],
-html.cyberpunk-mode [class*="ring-purple-"],
-html.cyberpunk-mode [class*="ring-indigo-"],
-[data-accent="cyberpunk"] [class*="ring-purple-"],
-[data-accent="cyberpunk"] [class*="ring-indigo-"] {
-  --tw-ring-color: #00F0FF !important;
-}
-
-/* 6. Badges & Pastilles Semi-Transparentes */
-[data-ui-style="cyberpunk"] [class*="bg-purple-500/"],
-[data-ui-style="cyberpunk"] [class*="bg-purple-600/"],
-[data-ui-style="cyberpunk"] [class*="bg-purple-950/"],
-html.cyberpunk-mode [class*="bg-purple-500/"],
-[data-accent="cyberpunk"] [class*="bg-purple-500/"] {
-  background-color: rgba(252, 238, 10, 0.15) !important;
-  border-color: rgba(252, 238, 10, 0.40) !important;
-  color: #FCEE0A !important;
-}
-
-[data-ui-style="cyberpunk"] [class*="bg-indigo-500/"],
-[data-ui-style="cyberpunk"] [class*="bg-indigo-600/"],
-[data-ui-style="cyberpunk"] [class*="bg-indigo-950/"],
-html.cyberpunk-mode [class*="bg-indigo-500/"],
-[data-accent="cyberpunk"] [class*="bg-indigo-500/"] {
-  background-color: rgba(0, 240, 255, 0.15) !important;
-  border-color: rgba(0, 240, 255, 0.40) !important;
-  color: #00F0FF !important;
-}
-
-/* 7. Formulaires, Champs de Saisie & Checkboxes */
-[data-ui-style="cyberpunk"] input:not([type="checkbox"]):not([type="radio"]),
-[data-ui-style="cyberpunk"] textarea,
-[data-ui-style="cyberpunk"] select,
-html.cyberpunk-mode input:not([type="checkbox"]):not([type="radio"]),
-html.cyberpunk-mode textarea,
-html.cyberpunk-mode select {
-  background-color: #060914 !important;
-  border: 1px solid rgba(252, 238, 10, 0.35) !important;
-  color: #ffffff !important;
-}
-
-[data-ui-style="cyberpunk"] input:not([type="checkbox"]):not([type="radio"]):focus,
-[data-ui-style="cyberpunk"] textarea:focus,
-[data-ui-style="cyberpunk"] select:focus,
-html.cyberpunk-mode input:not([type="checkbox"]):not([type="radio"]):focus,
-html.cyberpunk-mode textarea:focus,
-html.cyberpunk-mode select:focus {
-  border-color: #00F0FF !important;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.45) !important;
-  outline: none !important;
-}
-
-[data-ui-style="cyberpunk"] input[type="checkbox"],
-html.cyberpunk-mode input[type="checkbox"],
-[data-accent="cyberpunk"] input[type="checkbox"] {
-  accent-color: #FCEE0A !important;
-}
-
-[data-ui-style="cyberpunk"] input[type="radio"],
-html.cyberpunk-mode input[type="radio"],
-[data-accent="cyberpunk"] input[type="radio"] {
-  accent-color: #00F0FF !important;
-}
-
-/* 8. Sélection de Texte */
-[data-ui-style="cyberpunk"] ::selection,
-html.cyberpunk-mode ::selection,
-[data-accent="cyberpunk"] ::selection {
-  background-color: #FCEE0A !important;
-  color: #000000 !important;
-}
-
-/* 9. Barres de Défilement (Scrollbar) Cyberpunk */
-[data-ui-style="cyberpunk"] ::-webkit-scrollbar-thumb,
-html.cyberpunk-mode ::-webkit-scrollbar-thumb {
-  background-color: rgba(252, 238, 10, 0.35) !important;
-}
-[data-ui-style="cyberpunk"] *:hover::-webkit-scrollbar-thumb,
-html.cyberpunk-mode *:hover::-webkit-scrollbar-thumb {
-  background-color: #00F0FF !important;
-}
-
-/* 10. Tags Techniques, Horloge & Télémétrie */
-.cyber-serial-tag {
-  font-family: monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: rgba(252, 238, 10, 0.85);
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-[data-ui-style="cyberpunk"] .cyber-digital-clock,
-html.cyberpunk-mode .cyber-digital-clock {
-  color: #00F0FF !important;
-  text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.25) !important;
-  font-family: "JetBrains Mono", "Fira Code", monospace !important;
-  letter-spacing: 0.05em !important;
-}
-
-.cyber-telemetry-box {
-  background-color: rgba(5, 7, 15, 0.9) !important;
-  border: 1px solid rgba(252, 238, 10, 0.3) !important;
-  position: relative;
-}
-.cyber-telemetry-box::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 6px;
-  height: 6px;
-  border-top: 1.5px solid #FCEE0A;
-  border-left: 1.5px solid #FCEE0A;
-}
-.cyber-telemetry-box::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  right: -1px;
-  width: 6px;
-  height: 6px;
-  border-bottom: 1.5px solid #FCEE0A;
-  border-right: 1.5px solid #FCEE0A;
-}
-
-/* ==========================================================================
-   MODE SOMBRE ABSOLU (OLED) - ÉPURATION DES BOUTONS & SUPPRESSION EFFET NÉON
-   ========================================================================== */
-
-/* 1. Suppression intégrale des lueurs, halos et ombres néon de tous les boutons */
-html.dark[data-dark-bg="oled"] button,
-html.dark[data-dark-bg="oled"] a[role="button"],
-html.dark[data-dark-bg="oled"] .btn,
-html.dark.oled button,
-html.dark.oled a[role="button"],
-html.dark.oled .btn {
-  box-shadow: none !important;
-  text-shadow: none !important;
-  filter: none !important;
-}
-
-/* Annulation stricte de toutes les ombres néon de couleurs sur n'importe quel élément */
-html.dark[data-dark-bg="oled"] [class*="shadow-purple-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-indigo-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-cyan-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-emerald-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-amber-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-rose-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-red-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-yellow-"],
-html.dark[data-dark-bg="oled"] [class*="shadow-blue-"],
-html.dark[data-dark-bg="oled"] button[class*="shadow-"],
-html.dark[data-dark-bg="oled"] a[class*="shadow-"],
-html.dark.oled [class*="shadow-purple-"],
-html.dark.oled [class*="shadow-indigo-"],
-html.dark.oled [class*="shadow-cyan-"],
-html.dark.oled [class*="shadow-emerald-"],
-html.dark.oled [class*="shadow-amber-"],
-html.dark.oled [class*="shadow-rose-"],
-html.dark.oled [class*="shadow-red-"],
-html.dark.oled [class*="shadow-yellow-"],
-html.dark.oled [class*="shadow-blue-"],
-html.dark.oled button[class*="shadow-"],
-html.dark.oled a[class*="shadow-"] {
-  box-shadow: none !important;
-}
-
-/* 2. Boutons d'action principaux : Fond sombre mat teinté selon l'accent, bordure fine épurée */
-html.dark[data-dark-bg="oled"] button.bg-purple-600,
-html.dark[data-dark-bg="oled"] a.bg-purple-600,
-html.dark[data-dark-bg="oled"] button.bg-indigo-600,
-html.dark[data-dark-bg="oled"] a.bg-indigo-600,
-html.dark[data-dark-bg="oled"] button[class*="bg-purple-600"],
-html.dark[data-dark-bg="oled"] a[class*="bg-purple-600"],
-html.dark[data-dark-bg="oled"] button[class*="bg-indigo-600"],
-html.dark[data-dark-bg="oled"] a[class*="bg-indigo-600"],
-html.dark[data-dark-bg="oled"] button[class*="from-purple-600"],
-html.dark[data-dark-bg="oled"] a[class*="from-purple-600"],
-html.dark[data-dark-bg="oled"] button[class*="to-indigo-600"],
-html.dark[data-dark-bg="oled"] a[class*="to-indigo-600"],
-html.dark[data-dark-bg="oled"] button.bg-purple-500,
-html.dark[data-dark-bg="oled"] button.bg-indigo-500,
-html.dark.oled button.bg-purple-600,
-html.dark.oled a.bg-purple-600,
-html.dark.oled button.bg-indigo-600,
-html.dark.oled a.bg-indigo-600,
-html.dark.oled button[class*="bg-purple-600"],
-html.dark.oled a[class*="bg-purple-600"],
-html.dark.oled button[class*="bg-indigo-600"],
-html.dark.oled a[class*="bg-indigo-600"],
-html.dark.oled button[class*="from-purple-600"],
-html.dark.oled a[class*="from-purple-600"],
-html.dark.oled button[class*="to-indigo-600"],
-html.dark.oled a[class*="to-indigo-600"],
-html.dark.oled button.bg-purple-500,
-html.dark.oled button.bg-indigo-500 {
-  background-color: var(--oled-btn-bg) !important;
-  background-image: none !important;
-  border: 1px solid var(--oled-btn-border) !important;
-  color: var(--oled-btn-text, #f4f4f5) !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  filter: none !important;
-}
-
-html.dark[data-dark-bg="oled"] button.bg-purple-600:hover,
-html.dark[data-dark-bg="oled"] a.bg-purple-600:hover,
-html.dark[data-dark-bg="oled"] button.bg-indigo-600:hover,
-html.dark[data-dark-bg="oled"] a.bg-indigo-600:hover,
-html.dark[data-dark-bg="oled"] button[class*="bg-purple-600"]:hover,
-html.dark[data-dark-bg="oled"] a[class*="bg-purple-600"]:hover,
-html.dark[data-dark-bg="oled"] button[class*="bg-indigo-600"]:hover,
-html.dark[data-dark-bg="oled"] a[class*="bg-indigo-600"]:hover,
-html.dark[data-dark-bg="oled"] button[class*="from-purple-600"]:hover,
-html.dark[data-dark-bg="oled"] a[class*="from-purple-600"]:hover,
-html.dark.oled button.bg-purple-600:hover,
-html.dark.oled a.bg-purple-600:hover,
-html.dark.oled button.bg-indigo-600:hover,
-html.dark.oled a.bg-indigo-600:hover,
-html.dark.oled button[class*="bg-purple-600"]:hover,
-html.dark.oled a[class*="bg-purple-600"]:hover,
-html.dark.oled button[class*="bg-indigo-600"]:hover,
-html.dark.oled a[class*="bg-indigo-600"]:hover,
-html.dark.oled button[class*="from-purple-600"]:hover,
-html.dark.oled a[class*="from-purple-600"]:hover {
-  background-color: var(--oled-btn-bg-hover) !important;
-  background-image: none !important;
-  border-color: var(--oled-btn-border-hover) !important;
-  box-shadow: none !important;
-}
-
-/* 3. Boutons et pastilles secondaires sombres et mats */
-html.dark[data-dark-bg="oled"] [class*="bg-purple-950/"],
-html.dark[data-dark-bg="oled"] [class*="bg-indigo-950/"],
-html.dark[data-dark-bg="oled"] [class*="bg-purple-900/"],
-html.dark[data-dark-bg="oled"] [class*="bg-indigo-900/"],
-html.dark.oled [class*="bg-purple-950/"],
-html.dark.oled [class*="bg-indigo-950/"],
-html.dark.oled [class*="bg-purple-900/"],
-html.dark.oled [class*="bg-indigo-900/"] {
-  background-color: var(--oled-btn-subtle-bg) !important;
-  border-color: var(--oled-btn-subtle-border) !important;
-  box-shadow: none !important;
-}
-
-/* 4. Neutralisation des anneaux et halos animés */
-html.dark[data-dark-bg="oled"] .ring-purple-400\/40,
-html.dark[data-dark-bg="oled"] .ring-purple-500\/40,
-html.dark[data-dark-bg="oled"] .ring-purple-500\/30,
-html.dark[data-dark-bg="oled"] .ring-purple-500\/20,
-html.dark[data-dark-bg="oled"] .ring-purple-400,
-html.dark.oled .ring-purple-400\/40,
-html.dark.oled .ring-purple-500\/40,
-html.dark.oled .ring-purple-500\/30,
-html.dark.oled .ring-purple-500\/20,
-html.dark.oled .ring-purple-400 {
-  --tw-ring-color: var(--oled-btn-border) !important;
-  box-shadow: none !important;
-}
-
-html.dark[data-dark-bg="oled"] .animate-ping,
-html.dark.oled .animate-ping {
-  animation: none !important;
-  display: none !important;
-}
-
-/* ==========================================================================
-   SYNTROPY DOCS — Éditeur A4 WYSIWYG (style Word / Google Docs)
-   ========================================================================== */
 .syntropy-docs-prose {
   font-size: 15px;
   line-height: 1.72;
@@ -2791,7 +385,7 @@ html.dark.oled .animate-ping {
 
 .syntropy-docs-prose h2 {
   font-size: 1.4em;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
   margin-top: 1.15em;
@@ -2841,7 +435,7 @@ html.dark.oled .animate-ping {
 .syntropy-docs-prose ul[data-type="taskList"] li > label input[type="checkbox"] {
   width: 15px;
   height: 15px;
-  accent-color: var(--accent-primary, #6366f1);
+  accent-color: var(--accent, #726eff);
   cursor: pointer;
 }
 
@@ -2855,7 +449,7 @@ html.dark.oled .animate-ping {
 }
 
 .syntropy-docs-prose blockquote {
-  border-left: 3px solid var(--accent-primary, #6366f1);
+  border-left: 3px solid var(--accent, #726eff);
   padding-left: 1rem;
   margin: 0.9em 0;
   opacity: 0.85;
@@ -2869,28 +463,28 @@ html.dark.oled .animate-ping {
 }
 
 .syntropy-docs-prose a {
-  color: var(--accent-primary, #4f46e5);
+  color: var(--accent-text, #726eff);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
 
 .syntropy-docs-prose code {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace;
   font-size: 0.87em;
   padding: 0.12em 0.38em;
-  border-radius: 5px;
+  border-radius: 4px;
   background-color: rgba(128, 128, 128, 0.14);
 }
 
 .syntropy-docs-prose pre {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace;
   font-size: 0.85em;
   line-height: 1.55;
   padding: 0.9rem 1.05rem;
   border-radius: 8px;
   overflow-x: auto;
-  background-color: #18181b;
+  background-color: #12141a;
   color: #e4e4e7;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -2937,25 +531,17 @@ html.dark.oled .animate-ping {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(99, 102, 241, 0.16);
+  background: rgba(114, 110, 255, 0.16);
   pointer-events: none;
 }
 
-/* Surligneur toujours lisible (feuille claire comme sombre) */
 .syntropy-docs-prose mark {
-  color: #18181b;
+  color: #111827;
   border-radius: 3px;
   padding: 0 2px;
 }
 
-/* Feuille blanche forcée (même en thème sombre) — caret & curseur I-beam 100% visibles sur Windows/Electron */
-html.light {
-  color-scheme: light;
-}
-html.dark {
-  color-scheme: dark;
-}
-
+/* Feuilles forcées claire / sombre (curseur I-beam Windows/Electron) */
 .syntropy-paper-light,
 .syntropy-paper-light input,
 .syntropy-paper-light textarea,
@@ -2979,7 +565,7 @@ html.dark {
 }
 
 .syntropy-paper-light ::selection {
-  background-color: rgba(99, 102, 241, 0.24) !important;
+  background-color: rgba(114, 110, 255, 0.22) !important;
   color: #111827 !important;
 }
 
@@ -2997,7 +583,6 @@ html.dark {
   color: #1e293b;
 }
 
-/* Feuille sombre — caret & curseur I-beam 100% visibles */
 .syntropy-paper-dark,
 .syntropy-paper-dark input,
 .syntropy-paper-dark textarea,
@@ -3020,25 +605,9 @@ html.dark {
   cursor: pointer;
 }
 
-/* Empêcher la règle Nothing OS de casser le curseur / fond du titre en mode feuille blanche */
-[data-ui-style="nothing"] .syntropy-paper-light input {
-  background-color: transparent !important;
-  border: none !important;
-  color: #1f2328 !important;
-  caret-color: #111827 !important;
-  box-shadow: none !important;
-}
-[data-ui-style="nothing"] .syntropy-paper-dark input {
-  background-color: transparent !important;
-  border: none !important;
-  color: #f4f4f5 !important;
-  caret-color: #ffffff !important;
-  box-shadow: none !important;
-}
-
 /* Encadrés Callouts */
 .syntropy-callout {
-  border-left: 3.5px solid #6366f1;
+  border-left: 3.5px solid #726eff;
   border-radius: 6px;
   padding: 0.75rem 1rem;
   margin: 0.9em 0;
@@ -3057,38 +626,38 @@ html.dark {
 }
 
 .syntropy-callout[data-callout-type="note"] {
-  border-left-color: #3b82f6;
-  background-color: rgba(59, 130, 246, 0.09);
+  border-left-color: #2563eb;
+  background-color: rgba(37, 99, 235, 0.09);
 }
 .syntropy-callout[data-callout-type="note"] .syntropy-callout-header {
   color: #3b82f6;
 }
 
 .syntropy-callout[data-callout-type="definition"] {
-  border-left-color: #10b981;
-  background-color: rgba(16, 185, 129, 0.09);
+  border-left-color: #16a34a;
+  background-color: rgba(22, 163, 74, 0.09);
 }
 .syntropy-callout[data-callout-type="definition"] .syntropy-callout-header {
-  color: #10b981;
+  color: #16a34a;
 }
 
 .syntropy-callout[data-callout-type="theorem"] {
-  border-left-color: #8b5cf6;
-  background-color: rgba(139, 92, 246, 0.09);
+  border-left-color: #726eff;
+  background-color: rgba(114, 110, 255, 0.09);
 }
 .syntropy-callout[data-callout-type="theorem"] .syntropy-callout-header {
-  color: #8b5cf6;
+  color: #726eff;
 }
 
 .syntropy-callout[data-callout-type="alert"] {
-  border-left-color: #f59e0b;
-  background-color: rgba(245, 158, 11, 0.1);
+  border-left-color: #d97706;
+  background-color: rgba(217, 119, 6, 0.1);
 }
 .syntropy-callout[data-callout-type="alert"] .syntropy-callout-header {
   color: #d97706;
 }
 
-/* Impression / Export PDF propre (uniquement la feuille A4) */
+/* Impression / Export PDF propre */
 @media print {
   @page {
     size: A4;
@@ -3121,7 +690,3 @@ html.dark {
     display: none !important;
   }
 }
-
-
-
-

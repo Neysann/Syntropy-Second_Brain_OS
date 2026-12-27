@@ -71,7 +71,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
   if (size === 'small') {
     return (
       <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5 truncate">
             <Smile className="w-3.5 h-3.5 text-teal-500 dark:text-teal-400" />
             <span className="truncate">Humour</span>
@@ -79,19 +79,19 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
           <button
             type="button"
             onClick={nextMeme}
-            className="p-1 rounded text-zinc-400 hover:text-teal-500 transition-colors cursor-pointer"
+ className="p-1 rounded text-zinc-400 hover:text-teal-500 transition-colors cursor-pointer"
             title="Autre dose"
           >
             <RefreshCw className="w-2.5 h-2.5" />
           </button>
         </div>
 
-        <div className="my-auto text-center flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
+        <div className="my-auto text-center flex flex-col items-center justify-center p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
           <span className="text-2xl mb-1 select-none">{current.emoji}</span>
-          <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 line-clamp-1">
+          <div className="text-[11px] font-bold text-[var(--text-primary)] line-clamp-1">
             {current.title}
           </div>
-          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 italic line-clamp-2 mt-0.5">
+          <p className="text-[10px] text-[var(--text-muted)] italic line-clamp-2 mt-0.5">
             {current.quote}
           </p>
         </div>
@@ -109,13 +109,13 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
   if (size === 'large' || size === 'full') {
     return (
       <div className="flex flex-col h-full justify-between p-3.5 select-none gap-3">
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
+            <div className="p-1.5 rounded-[var(--radius-sm)] bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
               <ImageIcon className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                 <span>Le Coin Détente & Culture Geek</span>
                 <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400">
                   Dose de sérotonine
@@ -129,7 +129,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
             <button
               type="button"
               onClick={handleCopy}
-              className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors cursor-pointer"
               title="Copier le meme"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -137,7 +137,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
             <button
               type="button"
               onClick={nextMeme}
-              className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-xs"
+ className="px-2.5 py-1 rounded-[var(--radius-sm)] bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-xs"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Autre</span>
@@ -152,18 +152,18 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
             return (
               <div
                 key={m.title}
-                className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between text-center hover:border-teal-500/40 transition-all"
+ className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between text-center hover:border-teal-500/40 transition-all"
               >
                 <div>
                   <span className="text-3xl mb-2 block">{m.emoji}</span>
                   <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-teal-500/15 text-teal-600 dark:text-teal-400 mb-1.5 inline-block">
                     {m.tag}
                   </span>
-                  <h4 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 line-clamp-2">
+                  <h4 className="text-xs font-bold text-[var(--text-primary)] line-clamp-2">
                     {m.title}
                   </h4>
                 </div>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 italic mt-2">
+                <p className="text-[11px] text-[var(--text-muted)] italic mt-2">
                   {m.quote}
                 </p>
               </div>
@@ -179,7 +179,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
   // ==========================================
   return (
     <div className="flex flex-col h-full justify-between p-3 select-none">
-      <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5">
           <ImageIcon className="w-3.5 h-3.5 text-teal-500 dark:text-teal-400" />
           <span>Meme / GIF du jour</span>
@@ -187,19 +187,19 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
         <button
           type="button"
           onClick={nextMeme}
-          className="p-1 rounded-md text-zinc-500 hover:text-teal-600 dark:hover:text-teal-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-1 rounded-md text-zinc-500 hover:text-teal-600 dark:hover:text-teal-300 hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
           title="Autre dose d'humour"
         >
           <RefreshCw className="w-3 h-3" />
         </button>
       </div>
 
-      <div className="my-auto text-center flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-50/90 dark:bg-zinc-900/60 border border-zinc-200/90 dark:border-zinc-800/80">
+      <div className="my-auto text-center flex flex-col items-center justify-center p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
         <span className="text-3xl mb-1 select-none">{current.emoji}</span>
-        <div className="text-xs font-bold text-zinc-800 dark:text-zinc-200 line-clamp-1">
+        <div className="text-xs font-bold text-[var(--text-primary)] line-clamp-1">
           {current.title}
         </div>
-        <p className="text-[10px] text-zinc-600 dark:text-zinc-400 italic mt-1 max-w-[180px]">
+        <p className="text-[10px] text-[var(--text-secondary)] italic mt-1 max-w-[180px]">
           {current.quote}
         </p>
       </div>

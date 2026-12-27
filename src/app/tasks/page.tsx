@@ -132,11 +132,11 @@ export default function TasksPage() {
     <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       {/* 1. Header & Titre */}
       <div
-        className={`flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b transition-colors
+ className={`flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b transition-colors
           ${theme === 'dark' ? 'border-zinc-800/80' : 'border-zinc-200'}`}
       >
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]  mb-1">
             <CheckSquare className="w-3.5 h-3.5" />
             <span>Syntropy • Organisation de Tâches</span>
           </div>
@@ -155,14 +155,14 @@ export default function TasksPage() {
               setProjectToEdit(null);
               setIsProjectModalOpen(true);
             }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all
+ className={`flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold border transition-all
               ${
                 theme === 'dark'
                   ? 'bg-zinc-900 hover:bg-zinc-850 border-zinc-700/80 text-zinc-300'
                   : 'bg-white hover:bg-zinc-100 border-zinc-300 text-zinc-700'
               }`}
           >
-            <FolderGit2 className="w-4 h-4 text-purple-400" />
+            <FolderGit2 className="w-4 h-4 text-[var(--accent-text)]" />
             Nouveau Projet
           </button>
 
@@ -172,7 +172,7 @@ export default function TasksPage() {
               setDefaultTaskStatus('todo');
               setIsTaskModalOpen(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition-all"
+ className="flex items-center gap-2 px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-lg transition-all"
           >
             <Plus className="w-4 h-4" />
             Nouvelle Tâche
@@ -195,7 +195,7 @@ export default function TasksPage() {
             <button
               key={tab.id}
               onClick={() => setSelectedCategory(tab.id as ParaCategory | 'all')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all
+ className={`flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-medium whitespace-nowrap transition-all
                 ${
                   isActive
                     ? 'bg-zinc-100 text-zinc-950 font-bold dark:bg-zinc-100 dark:text-zinc-950 shadow-md'
@@ -226,7 +226,7 @@ export default function TasksPage() {
                 <div
                   key={p.id}
                   onClick={() => openEditProject(p)}
-                  className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:scale-[1.01] group
+ className={`p-3.5 rounded-[var(--radius-md)] border cursor-pointer transition-all hover:scale-[1.01] group
                     ${
                       theme === 'dark'
                         ? 'bg-zinc-900/50 hover:bg-zinc-900 border-zinc-800/80 hover:border-zinc-700'
@@ -236,10 +236,10 @@ export default function TasksPage() {
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2 truncate">
                       <span
-                        className="w-2.5 h-2.5 rounded-md flex-shrink-0"
+ className="w-2.5 h-2.5 rounded-md flex-shrink-0"
                         style={{ backgroundColor: p.color || '#6366f1' }}
                       />
-                      <span className={`font-semibold text-xs truncate group-hover:text-indigo-500 ${
+                      <span className={`font-semibold text-xs truncate group-hover:text-[var(--accent-text)] ${
                         theme === 'dark' ? 'text-zinc-200' : 'text-zinc-900'
                       }`}>
                         {p.title}
@@ -259,7 +259,7 @@ export default function TasksPage() {
                     theme === 'dark' ? 'bg-zinc-800' : 'bg-zinc-200'
                   }`}>
                     <div
-                      className="h-full rounded-full transition-all"
+ className="h-full rounded-full transition-all"
                       style={{
                         width: `${percent}%`,
                         backgroundColor: p.color || '#6366f1',
@@ -275,7 +275,7 @@ export default function TasksPage() {
 
       {/* 4. Barre de Filtres et Commutateur de Vues (Liste / Kanban) */}
       <div
-        className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-3
+ className={`p-3 rounded-[var(--radius-md)] border flex flex-wrap items-center justify-between gap-3
           ${
             theme === 'dark'
               ? 'bg-zinc-900/70 border-zinc-800/80'
@@ -284,7 +284,7 @@ export default function TasksPage() {
       >
         {/* Recherche textuelle */}
         <div
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border flex-1 min-w-[200px] max-w-sm transition-colors
+ className={`flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-md)] border flex-1 min-w-[200px] max-w-sm transition-colors
             ${theme === 'dark' ? 'border-zinc-800 bg-zinc-950/40' : 'border-zinc-300 bg-zinc-50'}`}
         >
           <Search className={`w-4 h-4 ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`} />
@@ -293,7 +293,7 @@ export default function TasksPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filtrer les tâches..."
-            className={`w-full bg-transparent border-none outline-none text-xs ${
+ className={`w-full bg-transparent border-none outline-none text-xs ${
               theme === 'dark' ? 'text-zinc-100 placeholder:text-zinc-500' : 'text-zinc-900 placeholder:text-zinc-400'
             }`}
           />
@@ -304,7 +304,7 @@ export default function TasksPage() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as TaskPriority | 'all')}
-            className={`px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none transition-colors
+ className={`px-2.5 py-1.5 rounded-[var(--radius-md)] border text-xs focus:outline-none transition-colors
               ${theme === 'dark' ? 'border-zinc-800 bg-zinc-900 text-zinc-300' : 'border-zinc-300 bg-white text-zinc-800'}`}
           >
             <option value="all">Toutes priorités</option>
@@ -319,7 +319,7 @@ export default function TasksPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as TaskStatus | 'all')}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none transition-colors
+ className={`px-2.5 py-1.5 rounded-[var(--radius-md)] border text-xs focus:outline-none transition-colors
                 ${theme === 'dark' ? 'border-zinc-800 bg-zinc-900 text-zinc-300' : 'border-zinc-300 bg-white text-zinc-800'}`}
             >
               <option value="all">Tous statuts</option>
@@ -330,12 +330,12 @@ export default function TasksPage() {
           )}
 
           {/* Commutateur de Vues (Liste / Kanban) */}
-          <div className={`flex items-center p-1 rounded-xl border transition-colors ${
+          <div className={`flex items-center p-1 rounded-[var(--radius-md)] border transition-colors ${
             theme === 'dark' ? 'bg-zinc-950/60 border-zinc-800' : 'bg-zinc-100 border-zinc-200'
           }`}>
             <button
               onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors
+ className={`flex items-center gap-1.5 px-3 py-1 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors
                 ${
                   viewMode === 'list'
                     ? theme === 'dark'
@@ -352,7 +352,7 @@ export default function TasksPage() {
             </button>
             <button
               onClick={() => setViewMode('kanban')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors
+ className={`flex items-center gap-1.5 px-3 py-1 rounded-[var(--radius-sm)] text-xs font-semibold transition-colors
                 ${
                   viewMode === 'kanban'
                     ? theme === 'dark'
@@ -380,17 +380,17 @@ export default function TasksPage() {
             return (
               <div
                 key={col.id}
-                className={`rounded-2xl border p-4 flex flex-col min-h-[500px]
+ className={`rounded-[var(--radius-md)] border p-4 flex flex-col min-h-[500px]
                   ${
                     theme === 'dark'
-                      ? 'glass-surface border-zinc-800/80 shadow-md shadow-black/20'
-                      : 'glass-surface border-zinc-200 shadow-sm'
+                      ? 'bg-[var(--bg-surface)] border-[var(--border-default)] border-zinc-800/80 shadow-md shadow-black/20'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-default)] border-zinc-200 shadow-sm'
                   }`}
               >
                 {/* En-tête de la colonne */}
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-inherit">
                   <div className="flex items-center gap-2">
-                    <ColIcon className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+                    <ColIcon className="w-4 h-4 text-[var(--accent-text)] " />
                     <h3 className={`font-bold text-sm ${theme === 'dark' ? 'text-zinc-100' : 'text-zinc-900'}`}>{col.title}</h3>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-medium ${
                       theme === 'dark' ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-200 text-zinc-700'
@@ -400,7 +400,7 @@ export default function TasksPage() {
                   </div>
                   <button
                     onClick={() => openNewTaskForStatus(col.id)}
-                    className="p-1 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
+ className="p-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-subtle)] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
                     title={`Ajouter dans ${col.title}`}
                   >
                     <Plus className="w-4 h-4" />
@@ -419,12 +419,12 @@ export default function TasksPage() {
                       return (
                         <div
                           key={task.id}
-                          className="p-4 rounded-xl border transition-all group glass-card hover:border-indigo-500/40 cursor-pointer shadow-sm"
+ className="p-4 rounded-[var(--radius-md)] border transition-all group surface-card hover:border-[var(--accent-border)] cursor-pointer shadow-sm"
                           onClick={() => openEditTask(task)}
                         >
                           <div className="flex items-start justify-between gap-2 mb-2">
                             <span
-                              className={`text-[10px] px-2 py-0.5 rounded font-mono uppercase font-bold
+ className={`text-[10px] px-2 py-0.5 rounded font-mono uppercase font-bold
                                 ${
                                   task.priority === 'urgent'
                                     ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30'
@@ -442,7 +442,7 @@ export default function TasksPage() {
 
                             {/* Actions de changement rapide de colonne */}
                             <div
-                              className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+ className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {col.id !== 'todo' && (
@@ -450,7 +450,7 @@ export default function TasksPage() {
                                   onClick={() =>
                                     moveTaskStatus(task, col.id === 'done' ? 'in_progress' : 'todo')
                                   }
-                                  className={`p-1 rounded ${theme === 'dark' ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300' : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'}`}
+ className={`p-1 rounded ${theme === 'dark' ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300' : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'}`}
                                   title="Déplacer vers la gauche"
                                 >
                                   <ArrowLeft className="w-3 h-3" />
@@ -461,7 +461,7 @@ export default function TasksPage() {
                                   onClick={() =>
                                     moveTaskStatus(task, col.id === 'todo' ? 'in_progress' : 'done')
                                   }
-                                  className={`p-1 rounded ${theme === 'dark' ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300' : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'}`}
+ className={`p-1 rounded ${theme === 'dark' ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300' : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'}`}
                                   title="Déplacer vers la droite"
                                 >
                                   <ArrowRight className="w-3 h-3" />
@@ -471,7 +471,7 @@ export default function TasksPage() {
                           </div>
 
                           <h4
-                            className={`text-sm font-semibold mb-1 ${
+ className={`text-sm font-semibold mb-1 ${
                               task.status === 'done'
                                 ? 'line-through text-zinc-400 dark:text-zinc-500'
                                 : theme === 'dark'
@@ -495,7 +495,7 @@ export default function TasksPage() {
                             {parentProject ? (
                               <div className="flex items-center gap-1.5 font-medium truncate max-w-[120px]">
                                 <span
-                                  className="w-2 h-2 rounded-full flex-shrink-0"
+ className="w-2 h-2 rounded-full flex-shrink-0"
                                   style={{ backgroundColor: parentProject.color || '#6366f1' }}
                                 />
                                 <span className="truncate">{parentProject.title}</span>
@@ -525,11 +525,11 @@ export default function TasksPage() {
       {/* 6. VUE LISTE */}
       {viewMode === 'list' && (
         <div
-          className={`rounded-2xl border overflow-hidden
+ className={`rounded-[var(--radius-md)] border overflow-hidden
             ${
               theme === 'dark'
-                ? 'glass-card border-zinc-800/80 shadow-md'
-                : 'glass-card border-zinc-200 shadow-sm'
+                ? 'surface-card border-zinc-800/80 shadow-md'
+                : 'surface-card border-zinc-200 shadow-sm'
             }`}
         >
           {filteredTasks.length === 0 ? (
@@ -544,7 +544,7 @@ export default function TasksPage() {
                 return (
                   <div
                     key={task.id}
-                    className={`flex items-center justify-between p-4 transition-colors group cursor-pointer
+ className={`flex items-center justify-between p-4 transition-colors group cursor-pointer
                       ${
                         theme === 'dark'
                           ? 'hover:bg-zinc-850/60'
@@ -558,13 +558,13 @@ export default function TasksPage() {
                           e.stopPropagation();
                           toggleTaskStatus(task.id);
                         }}
-                        className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors flex-shrink-0
+ className={`w-5 h-5 rounded-[var(--radius-sm)] border flex items-center justify-center transition-colors flex-shrink-0
                           ${
                             task.status === 'done'
                               ? 'bg-emerald-500 border-emerald-500 text-white'
                               : theme === 'dark'
-                              ? 'border-zinc-700 hover:border-indigo-400'
-                              : 'border-zinc-300 hover:border-indigo-500 bg-white'
+                              ? 'border-zinc-700 hover:border-[var(--accent-border)]'
+                              : 'border-zinc-300 hover:border-[var(--accent-border)] bg-white'
                           }`}
                         title="Basculer statut"
                       >
@@ -573,7 +573,7 @@ export default function TasksPage() {
 
                       <div className="truncate">
                         <span
-                          className={`text-sm font-medium truncate block ${
+ className={`text-sm font-medium truncate block ${
                             task.status === 'done'
                               ? 'line-through text-zinc-400 dark:text-zinc-500'
                               : theme === 'dark'
@@ -595,7 +595,7 @@ export default function TasksPage() {
                       {parentProject && (
                         <div className={`hidden sm:flex items-center gap-1.5 text-xs ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-600'}`}>
                           <span
-                            className="w-2 h-2 rounded-full"
+ className="w-2 h-2 rounded-full"
                             style={{ backgroundColor: parentProject.color || '#6366f1' }}
                           />
                           <span>{parentProject.title}</span>
@@ -603,7 +603,7 @@ export default function TasksPage() {
                       )}
 
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded font-mono uppercase font-bold
+ className={`text-[10px] px-2 py-0.5 rounded font-mono uppercase font-bold
                           ${
                             task.priority === 'urgent'
                               ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30'

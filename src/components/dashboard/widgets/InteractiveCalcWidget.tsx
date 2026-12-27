@@ -76,7 +76,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
   if (size === 'small') {
     return (
       <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5">
             <Calculator className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
             <span>Calcul</span>
@@ -85,7 +85,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
         </div>
 
         {/* Écran */}
-        <div className="my-1.5 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-right font-mono text-base font-bold text-emerald-600 dark:text-emerald-400 truncate shadow-inner">
+        <div className="my-1.5 p-2 rounded-[var(--radius-md)] bg-zinc-100 dark:bg-zinc-950 border border-[var(--border-default)] text-right font-mono text-base font-bold text-emerald-600 dark:text-emerald-400 truncate shadow-inner">
           {calcInput}
         </div>
 
@@ -95,7 +95,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className="p-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors"
+ className="p-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)] transition-colors"
             >
               {b}
             </button>
@@ -104,7 +104,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className="p-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors"
+ className="p-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)] transition-colors"
             >
               {b}
             </button>
@@ -113,7 +113,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className="p-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors"
+ className="p-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)] transition-colors"
             >
               {b}
             </button>
@@ -122,12 +122,12 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className={`p-1 rounded-lg font-bold transition-colors ${
+ className={`p-1 rounded-[var(--radius-sm)] font-bold transition-colors ${
                 b === '='
-                  ? 'bg-purple-600 hover:bg-purple-500 text-white'
+                  ? 'bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)]'
                   : b === 'C'
                   ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800'
+                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)]'
               }`}
             >
               {b}
@@ -145,13 +145,13 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
     return (
       <div className="flex flex-col h-full justify-between p-3.5 select-none gap-3">
         {/* En-tête large */}
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="p-1.5 rounded-[var(--radius-sm)] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <Calculator className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                 <span>Calculatrice Avancée & Ruban de Calcul</span>
               </div>
               <div className="text-[10px] text-zinc-400">Opérations rapides, racine carrée et historique persistant</div>
@@ -164,7 +164,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
               setCalcInput('0');
               setHistory([]);
             }}
-            className="text-[10px] font-medium px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
+ className="text-[10px] font-medium px-2 py-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] dark:hover:bg-zinc-700 text-[var(--text-secondary)] transition-colors flex items-center gap-1 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Effacer tout</span>
@@ -175,7 +175,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
           {/* Gauche : Pavé complet */}
           <div>
-            <div className="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-right font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400 truncate shadow-inner mb-2">
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-zinc-100 dark:bg-zinc-950 border border-[var(--border-default)] text-right font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400 truncate shadow-inner mb-2">
               {calcInput}
             </div>
 
@@ -184,7 +184,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
                 <button
                   key={b}
                   onClick={() => handleBtn(b)}
-                  className="p-1.5 rounded-lg bg-zinc-200/70 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold transition-colors"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-zinc-200/70 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[var(--text-primary)] font-semibold transition-colors"
                 >
                   {b === 'sqrt' ? '√x' : b}
                 </button>
@@ -193,7 +193,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
                 <button
                   key={b}
                   onClick={() => handleBtn(b)}
-                  className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)] transition-colors"
                 >
                   {b}
                 </button>
@@ -202,7 +202,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
                 <button
                   key={b}
                   onClick={() => handleBtn(b)}
-                  className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)] transition-colors"
                 >
                   {b}
                 </button>
@@ -211,7 +211,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
                 <button
                   key={b}
                   onClick={() => handleBtn(b)}
-                  className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)] transition-colors"
                 >
                   {b}
                 </button>
@@ -220,10 +220,10 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
                 <button
                   key={b}
                   onClick={() => handleBtn(b)}
-                  className={`p-1.5 rounded-lg font-bold transition-colors ${
+ className={`p-1.5 rounded-[var(--radius-sm)] font-bold transition-colors ${
                     b === '='
-                      ? 'bg-purple-600 hover:bg-purple-500 text-white'
-                      : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800'
+                      ? 'bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)]'
+                      : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)]'
                   }`}
                 >
                   {b === 'sq' ? 'x²' : b}
@@ -233,8 +233,8 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
           </div>
 
           {/* Droite : Ruban d'historique */}
-          <div className="flex flex-col justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5 border-b border-zinc-200 dark:border-zinc-800 pb-1">
+          <div className="flex flex-col justify-between p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5 border-b border-[var(--border-default)] pb-1">
               <History className="w-3 h-3 text-emerald-500" />
               <span>Historique des résultats</span>
             </div>
@@ -251,7 +251,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
                       const res = h.split('=')[1]?.trim();
                       if (res) setCalcInput(res);
                     }}
-                    className="p-1 rounded hover:bg-zinc-200/50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer flex justify-between"
+ className="p-1 rounded hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] cursor-pointer flex justify-between"
                     title="Cliquer pour réutiliser le résultat"
                   >
                     <span>{h}</span>
@@ -273,7 +273,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
   // ==========================================
   return (
     <div className="flex flex-col h-full justify-between p-3 select-none">
-      <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5">
           <Calculator className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
           <span>Calculatrice rapide</span>
@@ -282,7 +282,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
       </div>
 
       <div className="grid grid-cols-2 gap-3 my-auto items-center">
-        <div className="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-center">
+        <div className="p-3 rounded-[var(--radius-md)] bg-zinc-100 dark:bg-zinc-950 border border-[var(--border-default)] flex flex-col justify-center">
           <span className="text-[9px] font-mono text-zinc-400 uppercase">Affichage</span>
           <div className="text-right font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400 truncate mt-1">
             {calcInput}
@@ -294,7 +294,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className="p-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800"
+ className="p-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)]"
             >
               {b}
             </button>
@@ -303,7 +303,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className="p-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800"
+ className="p-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)]"
             >
               {b}
             </button>
@@ -312,7 +312,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className="p-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800"
+ className="p-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)] border border-[var(--border-default)]"
             >
               {b}
             </button>
@@ -321,12 +321,12 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
             <button
               key={b}
               onClick={() => handleBtn(b)}
-              className={`p-1 rounded-lg font-bold transition-colors ${
+ className={`p-1 rounded-[var(--radius-sm)] font-bold transition-colors ${
                 b === '='
-                  ? 'bg-purple-600 text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                   : b === 'C'
                   ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200'
+                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-primary)]'
               }`}
             >
               {b}

@@ -102,14 +102,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-150"
+ className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 animate-in fade-in duration-150"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <form
         onSubmit={handleConfirm}
-        className={`w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden ${
+ className={`w-full max-w-md rounded-[var(--radius-md)] border shadow-2xl overflow-hidden ${
           isDark
             ? 'bg-zinc-950 border-zinc-800 text-zinc-100'
             : 'bg-white border-zinc-200 text-zinc-900'
@@ -117,16 +117,16 @@ export const FolderModal: React.FC<FolderModalProps> = ({
       >
         {/* Header */}
         <div
-          className={`flex items-center justify-between px-5 py-4 border-b ${
+ className={`flex items-center justify-between px-5 py-4 border-b ${
             isDark ? 'border-zinc-800/80' : 'border-zinc-200'
           }`}
         >
           <div className="flex items-center gap-2.5">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center border"
+ className="w-9 h-9 rounded-[var(--radius-md)] flex items-center justify-center border"
               style={{
                 backgroundColor: `${color}1f`,
-                borderColor: `${color}45`,
+ borderColor: `${color}45`,
                 color,
               }}
             >
@@ -148,7 +148,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+ className={`p-1.5 rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
               isDark
                 ? 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
                 : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
@@ -162,17 +162,17 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         <div className="p-5 space-y-4">
           {/* Aperçu en direct */}
           <div
-            className={`flex items-center gap-3 p-3 rounded-xl border ${
+ className={`flex items-center gap-3 p-3 rounded-[var(--radius-md)] border ${
               isDark
                 ? 'bg-zinc-900/60 border-zinc-800'
                 : 'bg-zinc-50 border-zinc-200'
             }`}
           >
             <div
-              className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 border transition-colors"
+ className="w-11 h-11 rounded-[var(--radius-md)] flex items-center justify-center text-xl flex-shrink-0 border transition-colors"
               style={{
                 backgroundColor: `${color}20`,
-                borderColor: `${color}45`,
+ borderColor: `${color}45`,
                 color,
               }}
             >
@@ -193,7 +193,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           {/* Nom */}
           <div>
             <label
-              className={`block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${
+ className={`block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${
                 isDark ? 'text-zinc-400' : 'text-zinc-500'
               }`}
             >
@@ -205,7 +205,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Physique, Projets 2027, Lectures..."
-              className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none transition-colors ${
+ className={`w-full px-3.5 py-2.5 rounded-[var(--radius-md)] border text-sm outline-none transition-colors ${
                 isDark
                   ? 'bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:border-[var(--accent-primary,#6366f1)]'
                   : 'bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 focus:border-[var(--accent-primary,#6366f1)]'
@@ -217,7 +217,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label
-                className={`text-[11px] font-semibold uppercase tracking-wider ${
+ className={`text-[11px] font-semibold uppercase tracking-wider ${
                   isDark ? 'text-zinc-400' : 'text-zinc-500'
                 }`}
               >
@@ -227,7 +227,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIcon('')}
-                  className="text-[11px] text-[var(--accent-text,#818cf8)] hover:underline cursor-pointer"
+ className="text-[11px] text-[var(--accent-text,#818cf8)] hover:underline cursor-pointer"
                 >
                   Icône par défaut
                 </button>
@@ -241,7 +241,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                     key={emoji}
                     type="button"
                     onClick={() => setIcon(selected ? '' : emoji)}
-                    className={`h-9 rounded-lg text-base flex items-center justify-center border transition-all cursor-pointer ${
+ className={`h-9 rounded-[var(--radius-sm)] text-base flex items-center justify-center border transition-all cursor-pointer ${
                       selected
                         ? 'scale-105 border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.14))]'
                         : isDark
@@ -260,7 +260,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           {/* Couleur */}
           <div>
             <label
-              className={`block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${
+ className={`block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${
                 isDark ? 'text-zinc-400' : 'text-zinc-500'
               }`}
             >
@@ -275,7 +275,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                     type="button"
                     onClick={() => setColor(c.color)}
                     title={c.name}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+ className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                       selected ? 'scale-110 ring-2 ring-offset-2 ring-offset-transparent' : 'opacity-80 hover:opacity-100'
                     }`}
                     style={{
@@ -293,7 +293,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           {/* Dossier parent */}
           <div>
             <label
-              className={`block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${
+ className={`block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${
                 isDark ? 'text-zinc-400' : 'text-zinc-500'
               }`}
             >
@@ -302,7 +302,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
             <select
               value={parentId}
               onChange={(e) => setParentId(e.target.value)}
-              className={`w-full px-3 py-2.5 rounded-xl border text-sm outline-none transition-colors cursor-pointer ${
+ className={`w-full px-3 py-2.5 rounded-[var(--radius-md)] border text-sm outline-none transition-colors cursor-pointer ${
                 isDark
                   ? 'bg-zinc-900 border-zinc-800 text-zinc-100 focus:border-[var(--accent-primary,#6366f1)]'
                   : 'bg-white border-zinc-300 text-zinc-900 focus:border-[var(--accent-primary,#6366f1)]'
@@ -322,14 +322,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
         {/* Footer */}
         <div
-          className={`flex items-center justify-end gap-2 px-5 py-3.5 border-t ${
+ className={`flex items-center justify-end gap-2 px-5 py-3.5 border-t ${
             isDark ? 'border-zinc-800/80 bg-zinc-900/30' : 'border-zinc-200 bg-zinc-50'
           }`}
         >
           <button
             type="button"
             onClick={onClose}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+ className={`px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold transition-colors cursor-pointer ${
               isDark
                 ? 'text-zinc-300 hover:bg-zinc-800'
                 : 'text-zinc-700 hover:bg-zinc-200'
@@ -340,7 +340,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <button
             type="submit"
             disabled={!name.trim() || submitting}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-white transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+ className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-bold text-white transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
             style={{ backgroundColor: 'var(--accent-primary, #6366f1)' }}
           >
             {editingFolder ? 'Enregistrer' : 'Créer le dossier'}

@@ -308,7 +308,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* En-tête Super-Admin Banner */}
       <div
-        className={`p-6 rounded-3xl border relative overflow-hidden transition-all ${
+ className={`p-6 rounded-[var(--radius-md)] border relative overflow-hidden transition-all ${
           isDark
             ? 'bg-gradient-to-br from-amber-950/30 via-zinc-900/70 to-purple-950/20 border-amber-500/40 shadow-xl shadow-amber-500/5'
             : 'bg-gradient-to-br from-amber-50/80 via-white to-purple-50/60 border-amber-300 shadow-md'
@@ -316,7 +316,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-500 dark:text-amber-300 shadow-lg">
+            <div className="p-3 rounded-[var(--radius-md)] bg-amber-500/20 border border-amber-500/40 text-amber-500 dark:text-amber-300 shadow-lg">
               <Crown className="w-7 h-7 animate-pulse" />
             </div>
             <div>
@@ -335,7 +335,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4" />
               Droits Root Actifs
             </span>
@@ -343,7 +343,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               href="https://github.com/Neysann/second-brain-os"
               target="_blank"
               rel="noopener noreferrer"
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-all transform hover:scale-[1.02] active:scale-[0.98] ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center gap-1.5 transition-all transform hover:scale-[1.02] active:scale-[0.98] ${
                 isDark
                   ? 'bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 border-zinc-700 shadow-sm'
                   : 'bg-white hover:bg-zinc-50 text-zinc-800 border-zinc-300 shadow-sm'
@@ -360,7 +360,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               href="https://console.firebase.google.com/project/second-brain-os-e6a83/overview"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-sm"
+ className="px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-sm"
               title="Ouvrir la console Google Cloud Firebase du projet"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -371,7 +371,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             </a>
             <button
               onClick={handleDownloadDiagnostic}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-500/10 hover:bg-zinc-500/20 text-zinc-400 dark:text-zinc-300 border border-zinc-500/30 flex items-center gap-1.5 cursor-pointer transition-colors"
+ className="px-3.5 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-zinc-500/10 hover:bg-zinc-500/20 text-zinc-400 dark:text-zinc-300 border border-zinc-500/30 flex items-center gap-1.5 cursor-pointer transition-colors"
               title="Exporter les métriques et configurations"
             >
               <Download className="w-3.5 h-3.5" />
@@ -390,33 +390,33 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               <span>Télémétrie Cloud Firestore & Métriques Actives</span>
             </h3>
             <span className="text-[11px] font-mono text-zinc-500">
-              Projet: <code className="text-purple-400">second-brain-os</code>
+              Projet: <code className="text-[var(--accent-text)]">second-brain-os</code>
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className={`p-4 rounded-2xl border ${
+            <div className={`p-4 rounded-[var(--radius-md)] border ${
               isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
             }`}>
               <span className="text-[11px] text-zinc-500 block">Notes totales</span>
-              <span className="text-xl font-black text-purple-500 mt-1 block">{notes.length}</span>
+              <span className="text-xl font-black text-[var(--accent-text)] mt-1 block">{notes.length}</span>
               <span className="text-[10px] text-zinc-500 mt-0.5 block">documents Firestore</span>
             </div>
-            <div className={`p-4 rounded-2xl border ${
+            <div className={`p-4 rounded-[var(--radius-md)] border ${
               isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
             }`}>
               <span className="text-[11px] text-zinc-500 block">Tâches enregistrées</span>
               <span className="text-xl font-black text-blue-500 mt-1 block">{tasks.length}</span>
               <span className="text-[10px] text-zinc-500 mt-0.5 block">documents Firestore</span>
             </div>
-            <div className={`p-4 rounded-2xl border ${
+            <div className={`p-4 rounded-[var(--radius-md)] border ${
               isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
             }`}>
               <span className="text-[11px] text-zinc-500 block">Projets PARA</span>
               <span className="text-xl font-black text-emerald-500 mt-1 block">{projects.length}</span>
               <span className="text-[10px] text-zinc-500 mt-0.5 block">dossiers maîtres</span>
             </div>
-            <div className={`p-4 rounded-2xl border ${
+            <div className={`p-4 rounded-[var(--radius-md)] border ${
               isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
             }`}>
               <span className="text-[11px] text-zinc-500 block">État Système</span>
@@ -448,14 +448,14 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                 href="https://github.com/Neysann/second-brain-os"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 group ${
+ className={`p-4 rounded-[var(--radius-md)] border transition-all flex items-center justify-between gap-4 group ${
                   isDark
                     ? 'bg-zinc-900/80 hover:bg-zinc-800/80 border-zinc-700/60 hover:border-zinc-500 shadow-sm'
                     : 'bg-white hover:bg-zinc-50 border-zinc-200 hover:border-zinc-300 shadow-xs'
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-zinc-800 text-white border border-zinc-700 flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm">
+                  <div className="p-2.5 rounded-[var(--radius-md)] bg-zinc-800 text-white border border-zinc-700 flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm">
                     <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                       <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                     </svg>
@@ -465,7 +465,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                       <span className={`text-xs font-bold truncate ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
                         Dépôt GitHub du Projet
                       </span>
-                      <span className="px-1.5 py-0.2 rounded text-[9px] font-mono bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                      <span className="px-1.5 py-0.2 rounded text-[9px] font-mono bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                         main
                       </span>
                     </div>
@@ -474,7 +474,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-xs text-purple-400 font-semibold flex-shrink-0 group-hover:translate-x-0.5 transition-transform">
+                <div className="flex items-center gap-1 text-xs text-[var(--accent-text)] font-semibold flex-shrink-0 group-hover:translate-x-0.5 transition-transform">
                   <span>Accéder</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </div>
@@ -485,14 +485,14 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                 href="https://console.firebase.google.com/project/second-brain-os-e6a83/overview"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 group ${
+ className={`p-4 rounded-[var(--radius-md)] border transition-all flex items-center justify-between gap-4 group ${
                   isDark
                     ? 'bg-zinc-900/80 hover:bg-zinc-800/80 border-amber-500/30 hover:border-amber-500/60 shadow-sm'
                     : 'bg-white hover:bg-amber-50/50 border-amber-200 hover:border-amber-300 shadow-xs'
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/40 flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm">
+                  <div className="p-2.5 rounded-[var(--radius-md)] bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/40 flex-shrink-0 group-hover:scale-105 transition-transform shadow-sm">
                     <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                       <path d="M3.89 15.672L6.255.472A.538.538 0 0 1 7.27.28l3.536 6.621zm16.768 2.634L18.42 4.544a.539.539 0 0 0-.979-.187l-2.738 5.163zm-8.874-4.834l2.133-4.02 2.664 5.024zm9.32 6.551L18.89 4.882a.539.539 0 0 0-.962-.178L3.24 19.988l8.28 4.665a1.08 1.08 0 0 0 1.056 0z"/>
                     </svg>
@@ -525,19 +525,19 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
       {/* 2. MOTEUR DESKTOP NATIVE WINDOWS & TÉLÉCHARGEMENT */}
       {/* ======================================================== */}
       <div
-        className={`p-6 sm:p-8 rounded-3xl border relative overflow-hidden transition-all shadow-xl ${
+ className={`p-6 sm:p-8 rounded-[var(--radius-md)] border relative overflow-hidden transition-all shadow-xl ${
           isDark
-            ? 'bg-gradient-to-br from-zinc-900/90 via-zinc-950 to-purple-950/30 border-purple-500/40 shadow-purple-950/20'
-            : 'bg-gradient-to-br from-purple-50/70 via-white to-zinc-50 border-purple-300 shadow-md'
+            ? 'bg-gradient-to-br from-zinc-900/90 via-zinc-950 to-purple-950/30 border-[var(--accent-border)]'
+            : 'bg-gradient-to-br from-purple-50/70 via-white to-zinc-50 border-[var(--accent-border)] shadow-md'
         }`}
       >
         {/* Lueur néon ambiante */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--accent-soft)] rounded-full blur-3xl pointer-events-none" />
 
         {/* En-tête de la carte */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="flex items-start gap-4">
-            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30 flex-shrink-0">
+            <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--accent)] text-[var(--accent-fg)] shadow-lg flex-shrink-0">
               <Laptop className="w-7 h-7" />
             </div>
             <div className="space-y-1">
@@ -545,7 +545,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                 <h3 className={`text-lg font-black tracking-tight ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>
                   Application Desktop Native Windows (v{appVersion})
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-600 dark:text-purple-300 border border-purple-500/40 uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] uppercase tracking-wider">
                   Desktop Engine
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/40 uppercase tracking-wider flex items-center gap-1">
@@ -560,7 +560,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold border flex items-center gap-1.5 ${
+            <span className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-mono font-semibold border flex items-center gap-1.5 ${
               isDesktopApp
                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                 : 'bg-zinc-800 text-zinc-400 border-zinc-700'
@@ -572,15 +572,15 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
         </div>
 
         {/* Section Téléchargement Principal de l'Exécutable */}
-        <div className={`mt-6 p-5 sm:p-6 rounded-2xl border relative overflow-hidden transition-all ${
+        <div className={`mt-6 p-5 sm:p-6 rounded-[var(--radius-md)] border relative overflow-hidden transition-all ${
           isDark
-            ? 'bg-zinc-950/80 border-purple-500/30 shadow-inner'
-            : 'bg-white border-purple-200 shadow-sm'
+            ? 'bg-zinc-950/80 border-[var(--accent-border)] shadow-inner'
+            : 'bg-white border-[var(--accent-border)] shadow-sm'
         }`}>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-400" />
+                <Sparkles className="w-4 h-4 text-[var(--accent-text)]" />
                 <h4 className={`text-sm font-bold ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
                   Package d'Installation Officiel Windows (.exe)
                 </h4>
@@ -604,18 +604,18 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               <button
                 type="button"
                 onClick={() => handleDownloadDesktopSetup('exe')}
-                className="px-6 py-3.5 rounded-xl text-xs font-black tracking-wide bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white shadow-xl shadow-purple-600/30 flex items-center justify-center gap-2.5 cursor-pointer transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+ className="px-6 py-3.5 rounded-[var(--radius-md)] text-xs font-black tracking-wide bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:bg-[var(--accent-hover)] text-white shadow-xl flex items-center justify-center gap-2.5 cursor-pointer transition-all transform hover:scale-[1.02] active:scale-[0.98]"
               >
                 <Download className="w-4 h-4" />
                 <span>Télécharger Syntropy-OS-Setup-{appVersion}.exe</span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-purple-950/60 border border-purple-400/40 font-mono text-purple-200">
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-[var(--accent-soft)] border border-[var(--accent-border)] font-mono text-purple-200">
                   Admin Only
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => handleDownloadDesktopSetup('zip')}
-                className="px-4 py-3.5 rounded-xl text-xs font-bold border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 flex items-center justify-center gap-2 cursor-pointer transition-all"
+ className="px-4 py-3.5 rounded-[var(--radius-md)] text-xs font-bold border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center gap-2 cursor-pointer transition-all"
                 title="Télécharger l'installateur sous forme d'archive .zip officielle"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -626,11 +626,11 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
         </div>
 
         {/* Information : Paramètres Application Desktop Centralisés */}
-        <div className={`mt-6 p-4 rounded-2xl border transition-colors ${
+        <div className={`mt-6 p-4 rounded-[var(--radius-md)] border transition-colors ${
           isDark ? 'bg-cyan-950/20 border-cyan-800/40 text-cyan-200' : 'bg-cyan-50 border-cyan-200 text-cyan-900'
         } flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
+            <div className="w-9 h-9 rounded-[var(--radius-md)] bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
               <Laptop className="w-5 h-5" />
             </div>
             <div>
@@ -644,7 +644,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
       </div>
 
       {/* 3. Historique des Comptes Connectés & Accès Direct Firebase */}
-      <div className={`p-6 rounded-3xl border space-y-5 transition-colors ${
+      <div className={`p-6 rounded-[var(--radius-md)] border space-y-5 transition-colors ${
         isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
       }`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -669,7 +669,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               href="https://console.firebase.google.com/project/second-brain-os-e6a83/authentication/users"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1.5 transition-all cursor-pointer shadow-sm shadow-amber-500/10"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1.5 transition-all cursor-pointer shadow-sm shadow-amber-500/10"
               title="Ouvrir la gestion des utilisateurs dans la console Firebase Auth"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -680,7 +680,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               href="https://console.firebase.google.com/project/second-brain-os-e6a83/firestore"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center gap-1.5 transition-all cursor-pointer shadow-sm shadow-purple-500/10"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
               title="Ouvrir la base de données Cloud Firestore"
             >
               <Database className="w-3.5 h-3.5" />
@@ -691,10 +691,10 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
               type="button"
               onClick={fetchUsers}
               disabled={isLoadingUsers}
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+ className="px-3 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Rafraîchir la liste des connexions"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingUsers ? 'animate-spin text-purple-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingUsers ? 'animate-spin text-[var(--accent-text)]' : ''}`} />
               <span className="hidden sm:inline">Actualiser</span>
             </button>
           </div>
@@ -708,7 +708,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             placeholder="Rechercher par adresse email, nom ou UID..."
             value={userSearch}
             onChange={(e) => setUserSearch(e.target.value)}
-            className={`w-full pl-10 pr-4 py-2 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors ${
+ className={`w-full pl-10 pr-4 py-2 rounded-[var(--radius-md)] border text-xs focus:outline-none focus:ring-2 focus:ring-[var(--accent-border)] transition-colors ${
               isDark
                 ? 'bg-zinc-950 border-zinc-800 text-zinc-100 placeholder:text-zinc-600'
                 : 'bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 shadow-xs'
@@ -717,7 +717,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
         </div>
 
         {/* Tableau des utilisateurs connectés */}
-        <div className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-zinc-950/60">
+        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-zinc-800/80 bg-zinc-950/60">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-zinc-800 bg-zinc-900/80 text-zinc-400 font-semibold text-[11px] uppercase tracking-wider">
@@ -747,8 +747,8 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                   return (
                     <tr
                       key={u.uid}
-                      className={`hover:bg-zinc-900/50 transition-colors ${
-                        isCurrent ? 'bg-purple-500/5' : ''
+ className={`hover:bg-zinc-900/50 transition-colors ${
+                        isCurrent ? 'bg-[var(--accent-soft)]' : ''
                       }`}
                     >
                       {/* Avatar & Nom */}
@@ -758,10 +758,10 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                             <img
                               src={u.photoURL}
                               alt=""
-                              className="w-8 h-8 rounded-full border border-zinc-700 object-cover"
+ className="w-8 h-8 rounded-full border border-zinc-700 object-cover"
                             />
                           ) : (
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xs uppercase shadow-xs">
+                            <div className="w-8 h-8 rounded-full bg-[var(--accent)] flex items-center justify-center text-[var(--accent-fg)] font-bold text-xs uppercase shadow-xs">
                               {u.email ? u.email[0] : 'U'}
                             </div>
                           )}
@@ -769,7 +769,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                             <div className="font-bold text-zinc-200 flex items-center gap-1.5 truncate">
                               <span className="truncate">{u.displayName || u.email?.split('@')[0] || 'Utilisateur'}</span>
                               {isCurrent && (
-                                <span className="px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[9px] border border-purple-500/40 font-mono">
+                                <span className="px-1.5 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-text)] text-[9px] border border-[var(--accent-border)] font-mono">
                                   Votre compte
                                 </span>
                               )}
@@ -789,7 +789,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                             <span>Super-Admin Root</span>
                           </span>
                         ) : isAdmin ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                             <span>🛡️</span>
                             <span>Administrateur</span>
                           </span>
@@ -834,7 +834,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                               setTimeout(() => setCopiedUid(null), 1500);
                               onNotification('UID utilisateur copié !');
                             }}
-                            className="p-1 rounded text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+ className="p-1 rounded text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                             title="Copier le Firebase UID"
                           >
                             {copiedUid === u.uid ? (
@@ -863,20 +863,20 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
       </div>
 
       {/* 3. Gestion des Rôles & Comptes Administrateurs */}
-      <div className={`p-6 rounded-3xl border space-y-5 transition-colors ${
+      <div className={`p-6 rounded-[var(--radius-md)] border space-y-5 transition-colors ${
         isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
       }`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className={`text-base font-bold flex items-center gap-2 ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>
-              <Users className="w-4 h-4 text-purple-500" />
+              <Users className="w-4 h-4 text-[var(--accent-text)]" />
               <span>Gestion des Accréditations & Administrateurs</span>
             </h3>
             <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
               Attribuez ou retirez les privilèges administrateur pour l'accès aux données globales et aux outils de gestion.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20 w-fit">
+          <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] w-fit">
             {adminEmails.length} administrateur{adminEmails.length > 1 ? 's' : ''}
           </span>
         </div>
@@ -888,7 +888,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             placeholder="nouvel-administrateur@example.com"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            className={`w-full sm:max-w-md px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors ${
+ className={`w-full sm:max-w-md px-4 py-2.5 rounded-[var(--radius-md)] border text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-border)] transition-colors ${
               isDark
                 ? 'bg-zinc-950 border-zinc-800 text-zinc-100 placeholder:text-zinc-600'
                 : 'bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 shadow-sm'
@@ -896,7 +896,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
           />
           <button
             type="submit"
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-purple-600/20 self-stretch sm:self-auto justify-center"
+ className="px-4 py-2.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-md self-stretch sm:self-auto justify-center"
           >
             <Plus className="w-4 h-4" />
             <span>Accréditer Administrateur</span>
@@ -910,7 +910,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             return (
               <div
                 key={email}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+ className={`p-3.5 rounded-[var(--radius-md)] border flex items-center justify-between gap-3 ${
                   isRoot
                     ? isDark
                       ? 'bg-amber-950/20 border-amber-500/30'
@@ -921,10 +921,10 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
+                  <div className={`w-8 h-8 rounded-[var(--radius-md)] flex items-center justify-center font-bold text-xs ${
                     isRoot
                       ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                      : 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                      : 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
                   }`}>
                     {isRoot ? '👑' : '🛡️'}
                   </div>
@@ -941,7 +941,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                 {!isRoot && (
                   <button
                     onClick={() => handleRemoveAdmin(email)}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer flex-shrink-0"
+ className="p-1.5 rounded-[var(--radius-sm)] text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer flex-shrink-0"
                     title="Révoquer cet administrateur"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -954,7 +954,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
       </div>
 
       {/* 3. Maintenance de la Base de Données & Réparation */}
-      <div className={`p-6 rounded-3xl border space-y-5 transition-colors ${
+      <div className={`p-6 rounded-[var(--radius-md)] border space-y-5 transition-colors ${
         isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
       }`}>
         <div>
@@ -969,7 +969,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Action 1: Resynchronisation forcée */}
-          <div className={`p-4 rounded-2xl border flex flex-col justify-between gap-3 ${
+          <div className={`p-4 rounded-[var(--radius-md)] border flex flex-col justify-between gap-3 ${
             isDark ? 'bg-zinc-950/60 border-zinc-800/80' : 'bg-zinc-50 border-zinc-200'
           }`}>
             <div>
@@ -983,7 +983,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             <button
               onClick={handleForceResync}
               disabled={isResyncing}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+ className={`px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 isResyncing
                   ? 'bg-zinc-800 text-zinc-500'
                   : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20'
@@ -995,7 +995,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
           </div>
 
           {/* Action 2: Purge orphelins */}
-          <div className={`p-4 rounded-2xl border flex flex-col justify-between gap-3 ${
+          <div className={`p-4 rounded-[var(--radius-md)] border flex flex-col justify-between gap-3 ${
             isDark ? 'bg-zinc-950/60 border-zinc-800/80' : 'bg-zinc-50 border-zinc-200'
           }`}>
             <div>
@@ -1009,10 +1009,10 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             <button
               onClick={handlePurgeOrphans}
               disabled={isCleaning}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+ className={`px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 isCleaning
                   ? 'bg-zinc-800 text-zinc-500'
-                  : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20'
+                  : 'bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-md'
               }`}
             >
               <Wrench className="w-3.5 h-3.5" />
@@ -1023,7 +1023,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
       </div>
 
       {/* 4. Contrôles Système & Drapeaux de Fonctionnalités (Feature Flags) */}
-      <div className={`p-6 rounded-3xl border space-y-5 transition-colors ${
+      <div className={`p-6 rounded-[var(--radius-md)] border space-y-5 transition-colors ${
         isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
       }`}>
         <div>
@@ -1038,7 +1038,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Flag: Mode Maintenance */}
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+          <div className={`p-3.5 rounded-[var(--radius-md)] border flex items-center justify-between gap-3 ${
             systemFlags.maintenanceMode
               ? 'bg-rose-500/10 border-rose-500/30'
               : isDark
@@ -1055,7 +1055,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             </div>
             <button
               onClick={() => handleToggleFlag('maintenanceMode')}
-              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+ className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
                 systemFlags.maintenanceMode ? 'bg-rose-600 justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
               }`}
             >
@@ -1064,7 +1064,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
           </div>
 
           {/* Flag: Mode Stylet / Ink Notes */}
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+          <div className={`p-3.5 rounded-[var(--radius-md)] border flex items-center justify-between gap-3 ${
             isDark ? 'bg-zinc-950/60 border-zinc-800/80' : 'bg-zinc-50 border-zinc-200'
           }`}>
             <div>
@@ -1077,8 +1077,8 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             </div>
             <button
               onClick={() => handleToggleFlag('enableInkNotes')}
-              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
-                systemFlags.enableInkNotes ? 'bg-purple-600 justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
+ className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+                systemFlags.enableInkNotes ? 'bg-[var(--accent)] justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
               }`}
             >
               <div className="w-4 h-4 rounded-full bg-white shadow-md" />
@@ -1086,7 +1086,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
           </div>
 
           {/* Flag: Rendu LaTeX */}
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+          <div className={`p-3.5 rounded-[var(--radius-md)] border flex items-center justify-between gap-3 ${
             isDark ? 'bg-zinc-950/60 border-zinc-800/80' : 'bg-zinc-50 border-zinc-200'
           }`}>
             <div>
@@ -1099,7 +1099,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             </div>
             <button
               onClick={() => handleToggleFlag('enableLatex')}
-              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+ className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
                 systemFlags.enableLatex ? 'bg-cyan-600 justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
               }`}
             >
@@ -1108,7 +1108,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
           </div>
 
           {/* Flag: Debug Console Logs */}
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+          <div className={`p-3.5 rounded-[var(--radius-md)] border flex items-center justify-between gap-3 ${
             isDark ? 'bg-zinc-950/60 border-zinc-800/80' : 'bg-zinc-50 border-zinc-200'
           }`}>
             <div>
@@ -1121,7 +1121,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             </div>
             <button
               onClick={() => handleToggleFlag('enableDebugLogs')}
-              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+ className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
                 systemFlags.enableDebugLogs ? 'bg-amber-600 justify-end' : isDark ? 'bg-zinc-800 justify-start' : 'bg-zinc-300 justify-start'
               }`}
             >
@@ -1132,7 +1132,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
       </div>
 
       {/* 5. Console d'Audit & Journal des Événements */}
-      <div className={`p-6 rounded-3xl border space-y-4 transition-colors ${
+      <div className={`p-6 rounded-[var(--radius-md)] border space-y-4 transition-colors ${
         isDark ? 'bg-zinc-900/50 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
       }`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1155,7 +1155,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
                   onNotification('Journal d\'audit réinitialisé.');
                 }
               }}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-colors cursor-pointer"
+ className="px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-colors cursor-pointer"
             >
               Vider le journal
             </button>
@@ -1173,7 +1173,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
             <button
               key={f.id}
               onClick={() => setAuditFilter(f.id as typeof auditFilter)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex-shrink-0 ${
+ className={`px-3 py-1 rounded-[var(--radius-sm)] text-xs font-semibold transition-all cursor-pointer flex-shrink-0 ${
                 auditFilter === f.id
                   ? 'bg-amber-500 text-black font-bold shadow-xs'
                   : isDark
@@ -1187,7 +1187,7 @@ export default function AdminControlPanel({ isDark, onNotification }: AdminContr
         </div>
 
         {/* Tableau d'audit */}
-        <div className={`rounded-2xl border overflow-hidden ${
+        <div className={`rounded-[var(--radius-md)] border overflow-hidden ${
           isDark ? 'bg-zinc-950/80 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
         }`}>
           {filteredLogs.length === 0 ? (

@@ -31,11 +31,11 @@ const CATEGORY_INFO: Record<Habit['category'], { label: string; badgeClass: stri
   },
   productivity: {
     label: 'Productivité',
-    badgeClass: 'text-indigo-700 bg-indigo-500/10 border-indigo-500/30 dark:text-indigo-400',
+    badgeClass: 'text-[var(--accent-text)] bg-[var(--accent-soft)] border-[var(--accent-border)] ',
   },
   mindset: {
     label: 'Mindset & Esprit',
-    badgeClass: 'text-purple-700 bg-purple-500/10 border-purple-500/30 dark:text-purple-400',
+    badgeClass: 'text-[var(--accent-text)] bg-[var(--accent-soft)] border-[var(--accent-border)] ',
   },
   learning: {
     label: 'Apprentissage',
@@ -110,7 +110,7 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
 
   return (
     <div
-      className={`p-4 sm:p-6 rounded-2xl border transition-all space-y-5 select-none ${
+ className={`p-4 sm:p-6 rounded-[var(--radius-md)] border transition-all space-y-5 select-none ${
         theme === 'dark'
           ? 'bg-zinc-900/60 border-zinc-800/80 shadow-lg'
           : 'bg-white border-zinc-200 shadow-sm'
@@ -120,17 +120,17 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-inherit">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+            <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-text)] ">
               <Sparkles className="w-4 h-4" />
             </div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
               Rituels & Habitudes Quotidiens
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 font-semibold font-mono">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] font-semibold font-mono">
                 {habits.length} habitudes
               </span>
             </h2>
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
             Validez vos habitudes en un clic et observez votre régularité sur les 7 derniers jours.
           </p>
         </div>
@@ -140,7 +140,7 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
             <button
               type="button"
               onClick={handleCheckAllToday}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 shadow-xs"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 shadow-xs"
               title="Valider toutes les habitudes affichées pour aujourd'hui"
             >
               <CheckCheck className="w-3.5 h-3.5" />
@@ -151,7 +151,7 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
           <button
             type="button"
             onClick={onAddHabitClick}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 dark:bg-purple-600 dark:hover:bg-purple-500 text-white shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 dark:bg-[var(--accent)] dark:hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nouvelle Habitude</span>
@@ -165,10 +165,10 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
               selectedCategory === 'all'
                 ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-zinc-900 dark:border-white shadow-xs'
-                : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
+                : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-secondary)] border-[var(--border-default)]'
             }`}
           >
             Toutes ({habits.length})
@@ -184,10 +184,10 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
                     isSelected
                       ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-zinc-900 dark:border-white shadow-xs'
-                      : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
+                      : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-secondary)] border-[var(--border-default)]'
                   }`}
                 >
                   {CATEGORY_INFO[cat].label} ({count})
@@ -198,9 +198,9 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
         </div>
 
         {/* Badge récapitulatif du jour */}
-        <div className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        <div className="text-xs font-medium text-[var(--text-secondary)]">
           Aujourd'hui :{' '}
-          <strong className="text-zinc-900 dark:text-white font-bold">
+          <strong className="text-[var(--text-primary)] font-bold">
             {completedTodayCount} / {habits.length}
           </strong>{' '}
           complétées
@@ -209,15 +209,15 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
 
       {/* 3. Liste des Cartes d'Habitudes */}
       {filteredHabits.length === 0 ? (
-        <div className="p-8 text-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/30 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-zinc-200/60 dark:bg-zinc-900 flex items-center justify-center text-zinc-500 mx-auto">
+        <div className="p-8 text-center rounded-[var(--radius-md)] border border-dashed border-[var(--border-default)] bg-[var(--bg-canvas)] space-y-3">
+          <div className="w-12 h-12 rounded-[var(--radius-md)] bg-zinc-200/60 dark:bg-zinc-900 flex items-center justify-center text-zinc-500 mx-auto">
             <Target className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
               Aucune habitude trouvée
             </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-sm mx-auto">
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto">
               {searchQuery || selectedCategory !== 'all'
                 ? 'Aucune habitude ne correspond à vos filtres actuels.'
                 : 'Commencez par ajouter vos routines quotidiennes pour suivre votre progression.'}
@@ -226,7 +226,7 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
           <button
             type="button"
             onClick={onAddHabitClick}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 dark:bg-purple-600 dark:hover:bg-purple-500 text-white shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+ className="px-4 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 dark:bg-[var(--accent)] dark:hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Créer ma première habitude</span>
@@ -242,24 +242,24 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
             return (
               <div
                 key={habit.id}
-                className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 group ${
+ className={`p-3.5 sm:p-4 rounded-[var(--radius-md)] border transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 group ${
                   theme === 'dark'
                     ? 'bg-zinc-900/40 hover:bg-zinc-900/70 border-zinc-800/80 hover:border-zinc-700/80'
                     : 'bg-white hover:bg-zinc-50/80 border-zinc-200 hover:border-zinc-300 shadow-xs'
                 }`}
                 style={{
-                  borderLeftWidth: '4px',
-                  borderLeftColor: habit.color || '#a855f7',
+ borderLeftWidth: '4px',
+ borderLeftColor: habit.color || '#a855f7',
                 }}
               >
                 {/* Section Gauche : Identité & Description */}
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   {/* Icône personnalisée */}
                   <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-xs transition-transform group-hover:scale-105"
+ className="w-12 h-12 rounded-[var(--radius-md)] flex items-center justify-center text-2xl shrink-0 shadow-xs transition-transform group-hover:scale-105"
                     style={{
                       backgroundColor: `${habit.color}15`,
-                      border: `1px solid ${habit.color}35`,
+ border: `1px solid ${habit.color}35`,
                     }}
                   >
                     {habit.icon || '✨'}
@@ -268,11 +268,11 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
                   {/* Nom, objectif & catégorie */}
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-white truncate">
+                      <h3 className="font-bold text-sm sm:text-base text-[var(--text-primary)] truncate">
                         {habit.name}
                       </h3>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${
+ className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${
                           CATEGORY_INFO[habit.category]?.badgeClass || 'text-zinc-600'
                         }`}
                       >
@@ -281,13 +281,13 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
                     </div>
 
                     {habit.goalDescription && (
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium truncate">
+                      <p className="text-xs text-[var(--text-secondary)] font-medium truncate">
                         {habit.goalDescription}
                       </p>
                     )}
 
                     {/* Statistiques rapides (streak & adhésion) */}
-                    <div className="flex items-center gap-3 pt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center gap-3 pt-0.5 text-xs text-[var(--text-muted)]">
                       <span className="flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
                         <Flame className="w-3.5 h-3.5" />
                         <span>{stats.streak} j d'affilée</span>
@@ -307,7 +307,7 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
                 {/* Section Droite : Bouton du jour + Strip des 7 derniers jours + Supprimer */}
                 <div className="flex items-center justify-between lg:justify-end gap-3.5 shrink-0 flex-wrap">
                   {/* Strip des 7 derniers jours (du plus ancien à aujourd'hui) */}
-                  <div className="flex items-center gap-1 bg-zinc-100/80 dark:bg-zinc-950/60 p-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800">
+                  <div className="flex items-center gap-1 bg-zinc-100/80 dark:bg-zinc-950/60 p-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)]">
                     {last7Days.map((d) => {
                       const isDone = !!habitMap[d.dateStr];
                       return (
@@ -315,25 +315,25 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
                           key={d.dateStr}
                           type="button"
                           onClick={() => toggleHabitDate(habit.id, d.dateStr)}
-                          className={`flex flex-col items-center justify-center w-8 sm:w-9 py-1 rounded-lg transition-all cursor-pointer relative ${
+ className={`flex flex-col items-center justify-center w-8 sm:w-9 py-1 rounded-[var(--radius-sm)] transition-all cursor-pointer relative ${
                             d.isToday
-                              ? 'ring-2 ring-purple-500 dark:ring-purple-400 bg-white dark:bg-zinc-900 shadow-xs'
+                              ? 'ring-2 ring-[var(--accent-border)] dark:ring-[var(--accent-border)] bg-[var(--bg-surface)] shadow-xs'
                               : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-900'
                           }`}
                           title={`${d.dateStr} (${d.dayName}) : ${
                             isDone ? 'Validé (cliquer pour décocher)' : 'Cliquer pour valider'
                           }`}
                         >
-                          <span className="text-[9px] font-bold text-zinc-500 dark:text-zinc-400">
+                          <span className="text-[9px] font-bold text-[var(--text-muted)]">
                             {d.isToday ? 'Auj' : d.dayName}
                           </span>
                           <div
-                            className={`w-4 h-4 rounded-full mt-1 flex items-center justify-center transition-all ${
-                              isDone ? 'text-white shadow-xs' : 'border border-zinc-300 dark:border-zinc-700'
+ className={`w-4 h-4 rounded-full mt-1 flex items-center justify-center transition-all ${
+                              isDone ? 'text-white shadow-xs' : 'border border-[var(--border-strong)]'
                             }`}
                             style={{
                               backgroundColor: isDone ? habit.color : 'transparent',
-                              borderColor: isDone ? habit.color : undefined,
+ borderColor: isDone ? habit.color : undefined,
                             }}
                           >
                             {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -347,10 +347,10 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
                   <button
                     type="button"
                     onClick={() => toggleHabitDate(habit.id, todayStr)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-xs ${
+ className={`px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-xs ${
                       isTodayDone
                         ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
-                        : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200'
+                        : 'bg-zinc-100 hover:bg-[var(--bg-subtle)] dark:hover:bg-zinc-700 border border-[var(--border-default)] text-[var(--text-primary)]'
                     }`}
                     title={isTodayDone ? "Décocher aujourd'hui" : "Valider aujourd'hui"}
                   >
@@ -377,7 +377,7 @@ export const HabitsTrackerView: React.FC<HabitsTrackerViewProps> = ({ onAddHabit
                         deleteHabit(habit.id);
                       }
                     }}
-                    className="p-2 rounded-xl text-zinc-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+ className="p-2 rounded-[var(--radius-md)] text-zinc-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
                     title="Supprimer cette habitude"
                   >
                     <Trash2 className="w-4 h-4" />

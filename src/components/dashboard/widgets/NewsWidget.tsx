@@ -244,14 +244,14 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
     return (
       <div className="flex flex-col h-full justify-between p-3 select-none">
         {/* Header */}
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5">
             <Newspaper className="w-3.5 h-3.5 text-blue-500" />
             <span>À la Une</span>
           </span>
           <button
             onClick={refreshNews}
-            className={`p-1 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer ${isLoading ? 'animate-spin' : ''}`}
+ className={`p-1 rounded-md hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer ${isLoading ? 'animate-spin' : ''}`}
             title="Rafraîchir les actualités"
           >
             <RefreshCw className="w-3 h-3 text-zinc-400" />
@@ -263,7 +263,7 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
           href={topItem.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="group block p-2.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-blue-500/50 transition-all cursor-pointer relative overflow-hidden"
+ className="group block p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-blue-500/50 transition-all cursor-pointer relative overflow-hidden"
         >
           <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">
             <Flame className="w-2.5 h-2.5 text-rose-500 animate-pulse" />
@@ -271,11 +271,11 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
             <span className="text-zinc-400">•</span>
             <span className="text-zinc-400 font-mono lowercase">{formatRelativeTime(topItem.pubDate)}</span>
           </div>
-          <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-3 leading-snug group-hover:text-blue-500 transition-colors">
+          <h4 className="text-xs font-bold text-[var(--text-primary)] line-clamp-3 leading-snug group-hover:text-blue-500 transition-colors">
             {topItem.title}
           </h4>
           <div className="mt-2 flex items-center justify-between text-[10px] text-zinc-500">
-            <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold uppercase">
+            <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-[var(--bg-subtle)] text-[var(--text-secondary)] font-semibold uppercase">
               {topItem.category}
             </span>
             <span className="flex items-center gap-0.5 text-blue-500 font-medium group-hover:translate-x-0.5 transition-transform">
@@ -317,10 +317,10 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+ className={`px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
                   selectedCategory === cat
                     ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                    : 'bg-[var(--bg-elevated)] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }`}
               >
                 {cat === 'all' ? 'Tout' : cat === 'tech' ? 'Tech' : cat === 'science' ? 'Sciences' : 'Général'}
@@ -329,7 +329,7 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
             <button
               onClick={refreshNews}
               disabled={isLoading}
-              className={`p-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer ${isLoading ? 'animate-spin' : ''}`}
+ className={`p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer ${isLoading ? 'animate-spin' : ''}`}
               title="Actualiser les flux"
             >
               <RefreshCw className="w-3 h-3" />
@@ -345,7 +345,7 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
               href={item.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 rounded-xl bg-zinc-50/90 dark:bg-zinc-900/50 hover:bg-zinc-100/90 dark:hover:bg-zinc-800/70 border border-zinc-200/80 dark:border-zinc-800/60 transition-all flex items-center justify-between gap-3 group cursor-pointer"
+ className="p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] transition-all flex items-center justify-between gap-3 group cursor-pointer"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-[9px] text-zinc-500 mb-0.5 font-mono">
@@ -353,7 +353,7 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
                   <span>•</span>
                   <span>{formatRelativeTime(item.pubDate)}</span>
                 </div>
-                <h5 className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 line-clamp-1 group-hover:text-blue-500 transition-colors">
+                <h5 className="text-xs font-semibold text-[var(--text-primary)] line-clamp-1 group-hover:text-blue-500 transition-colors">
                   {item.title}
                 </h5>
               </div>
@@ -363,7 +363,7 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1.5 border-t border-zinc-200 dark:border-zinc-800/60 font-mono mt-1">
+        <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1.5 border-t border-[var(--border-default)] font-mono mt-1">
           <span>Actualisé {formatRelativeTime(lastUpdated.toISOString())}</span>
           <span className="text-zinc-500">7 flux certifiés</span>
         </div>
@@ -377,9 +377,9 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
   return (
     <div className="flex flex-col h-full p-4 select-none space-y-3">
       {/* Header avec Barre de Recherche & Thèmes */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[var(--border-default)]">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-blue-500/10 text-blue-500 border border-blue-500/20">
+          <div className="p-2 rounded-[var(--radius-md)] bg-blue-500/10 text-blue-500 border border-blue-500/20">
             <Newspaper className="w-4 h-4" />
           </div>
           <div>
@@ -404,14 +404,14 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher une dépêche..."
-              className="pl-7 pr-3 py-1 rounded-xl text-xs bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-1 focus:ring-blue-500 w-36 sm:w-48 text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-500"
+ className="pl-7 pr-3 py-1 rounded-[var(--radius-md)] text-xs bg-[var(--bg-elevated)] border border-[var(--border-default)] focus:outline-none focus:ring-1 focus:ring-blue-500 w-36 sm:w-48 text-[var(--text-primary)] placeholder:text-zinc-500"
             />
           </div>
 
           <button
             onClick={refreshNews}
             disabled={isLoading}
-            className={`p-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer ${isLoading ? 'animate-spin' : ''}`}
+ className={`p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer ${isLoading ? 'animate-spin' : ''}`}
             title="Actualiser les flux"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -434,10 +434,10 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
             <button
               key={tab.id}
               onClick={() => setSelectedCategory(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+ className={`flex items-center gap-1.5 px-3 py-1 rounded-[var(--radius-md)] text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 isSelected
                   ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-zinc-100 dark:bg-zinc-900/60 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 border border-zinc-200/80 dark:border-zinc-800/60'
+                  : 'bg-[var(--bg-elevated)] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 border border-[var(--border-default)]'
               }`}
             >
               <Icon className="w-3 h-3" />
@@ -455,7 +455,7 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
             href={item.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 hover:border-blue-500/50 hover:bg-zinc-100/80 dark:hover:bg-zinc-850/60 transition-all flex flex-col justify-between group cursor-pointer"
+ className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-blue-500/50 hover:bg-zinc-100/80 dark:hover:bg-zinc-850/60 transition-all flex flex-col justify-between group cursor-pointer"
           >
             <div>
               <div className="flex items-center justify-between text-[10px] text-zinc-400 mb-1 font-mono">
@@ -465,18 +465,18 @@ export const NewsWidget: React.FC<NewsWidgetProps> = ({ size = 'medium' }) => {
                   {formatRelativeTime(item.pubDate)}
                 </span>
               </div>
-              <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-snug group-hover:text-blue-500 transition-colors">
+              <h4 className="text-xs font-bold text-[var(--text-primary)] line-clamp-2 leading-snug group-hover:text-blue-500 transition-colors">
                 {item.title}
               </h4>
               {item.snippet && (
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
+                <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-1 leading-relaxed">
                   {item.snippet}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-between pt-2 mt-2 border-t border-zinc-200/60 dark:border-zinc-800/60 text-[10px]">
-              <span className="px-2 py-0.5 rounded-md bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold uppercase text-[9px]">
+            <div className="flex items-center justify-between pt-2 mt-2 border-t border-[var(--border-default)] text-[10px]">
+              <span className="px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] text-[var(--text-secondary)] font-semibold uppercase text-[9px]">
                 {item.category}
               </span>
               <span className="flex items-center gap-1 text-blue-500 font-semibold group-hover:translate-x-0.5 transition-transform">

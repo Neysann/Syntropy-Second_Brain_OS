@@ -153,7 +153,7 @@ export const EventModal: React.FC<EventModalProps> = ({
     }
   };
 
-  const inputClasses = `w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-500 transition-colors ${
+  const inputClasses = `w-full px-3.5 py-2.5 rounded-[var(--radius-md)] border text-sm focus:outline-none focus:border-[var(--accent-border)] transition-colors ${
     theme === 'dark'
       ? 'border-zinc-700/80 bg-zinc-950/50 text-zinc-100 placeholder:text-zinc-500'
       : 'border-zinc-300 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400'
@@ -164,9 +164,9 @@ export const EventModal: React.FC<EventModalProps> = ({
   }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-150">
       <div
-        className={`w-full max-w-lg rounded-2xl shadow-2xl border overflow-hidden
+ className={`w-full max-w-lg rounded-[var(--radius-md)] shadow-2xl border overflow-hidden
           ${
             theme === 'dark'
               ? 'bg-zinc-900 border-zinc-800 text-zinc-100 shadow-zinc-950/80'
@@ -177,7 +177,7 @@ export const EventModal: React.FC<EventModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b border-inherit">
           <div className="flex items-center gap-2">
             <div
-              className="w-3.5 h-3.5 rounded-full ring-2 ring-white/20"
+ className="w-3.5 h-3.5 rounded-full ring-2 ring-white/20"
               style={{ backgroundColor: color }}
             />
             <h2 className="text-base font-semibold">
@@ -186,7 +186,7 @@ export const EventModal: React.FC<EventModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
+ className="p-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-elevated)] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -202,15 +202,15 @@ export const EventModal: React.FC<EventModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Rendez-vous client, Anniversaire, Séance sport..."
-              className={inputClasses}
+ className={inputClasses}
               autoFocus
             />
           </div>
 
           {/* Option Journée entière */}
-          <div className="flex items-center justify-between p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/30">
+          <div className="flex items-center justify-between p-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)]">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-indigo-500" />
+              <Clock className="w-4 h-4 text-[var(--accent-text)]" />
               <span className="text-sm font-medium">Toute la journée</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
@@ -218,9 +218,9 @@ export const EventModal: React.FC<EventModalProps> = ({
                 type="checkbox"
                 checked={allDay}
                 onChange={(e) => setAllDay(e.target.checked)}
-                className="sr-only peer"
+ className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-zinc-300 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-zinc-600 peer-checked:bg-indigo-600"></div>
+              <div className="w-11 h-6 bg-zinc-300 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-zinc-600 peer-checked:bg-[var(--accent)]"></div>
             </label>
           </div>
 
@@ -239,7 +239,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                       setEndDate(e.target.value);
                     }
                   }}
-                  className={inputClasses}
+ className={inputClasses}
                 />
               </div>
 
@@ -250,7 +250,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className={inputClasses}
+ className={inputClasses}
                   />
                 </div>
               ) : (
@@ -261,7 +261,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                     value={endDate}
                     min={startDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className={inputClasses}
+ className={inputClasses}
                   />
                 </div>
               )}
@@ -276,7 +276,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                     value={endDate}
                     min={startDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className={inputClasses}
+ className={inputClasses}
                   />
                 </div>
                 <div>
@@ -285,7 +285,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className={inputClasses}
+ className={inputClasses}
                   />
                 </div>
               </div>
@@ -302,7 +302,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Ex: Bureau, Zoom, Paris..."
-                className={`${inputClasses} pl-10`}
+ className={`${inputClasses} pl-10`}
               />
             </div>
           </div>
@@ -319,9 +319,9 @@ export const EventModal: React.FC<EventModalProps> = ({
                     type="button"
                     title={preset.label}
                     onClick={() => setColor(preset.value)}
-                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
+ className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
                       isSelected
-                        ? 'ring-2 ring-offset-2 ring-indigo-500 scale-110 shadow-sm'
+                        ? 'ring-2 ring-offset-2 ring-[var(--accent-border)] scale-110 shadow-sm'
                         : 'hover:scale-105 opacity-80 hover:opacity-100'
                     }`}
                     style={{ backgroundColor: preset.value }}
@@ -341,7 +341,7 @@ export const EventModal: React.FC<EventModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Détails, ordre du jour, contacts ou liens..."
-              className={`${inputClasses} resize-none`}
+ className={`${inputClasses} resize-none`}
             />
           </div>
 
@@ -351,7 +351,7 @@ export const EventModal: React.FC<EventModalProps> = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl transition-colors"
+ className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-[var(--radius-md)] transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>Supprimer</span>
@@ -364,7 +364,7 @@ export const EventModal: React.FC<EventModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className={`px-4 py-2 text-sm font-medium rounded-xl border transition-colors ${
+ className={`px-4 py-2 text-sm font-medium rounded-[var(--radius-md)] border transition-colors ${
                   theme === 'dark'
                     ? 'border-zinc-700 hover:bg-zinc-800 text-zinc-300'
                     : 'border-zinc-300 hover:bg-zinc-100 text-zinc-700'
@@ -375,7 +375,7 @@ export const EventModal: React.FC<EventModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg shadow-indigo-600/20 disabled:opacity-50 transition-all flex items-center gap-2"
+ className="px-5 py-2 text-sm font-semibold text-[var(--accent-fg)] bg-[var(--accent)] hover:bg-[var(--accent)] rounded-[var(--radius-md)] shadow-lg disabled:opacity-50 transition-all flex items-center gap-2"
               >
                 {isSubmitting ? (
                   <span>Enregistrement...</span>

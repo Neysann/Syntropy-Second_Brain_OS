@@ -85,7 +85,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`group relative flex items-center gap-3.5 p-3.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer select-none ${
+ className={`group relative flex items-center gap-3.5 p-3.5 rounded-[var(--radius-md)] border text-left transition-all duration-150 cursor-pointer select-none ${
         isDragOver
           ? 'scale-[1.02] shadow-lg'
           : isDark
@@ -95,7 +95,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
       style={
         isDragOver
           ? {
-              borderColor: color,
+ borderColor: color,
               backgroundColor: `${color}18`,
               boxShadow: `0 0 0 2px ${color}40`,
             }
@@ -104,10 +104,10 @@ export const FolderCard: React.FC<FolderCardProps> = ({
     >
       {/* Badge icône / couleur */}
       <div
-        className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 border transition-transform group-hover:scale-105"
+ className="w-11 h-11 rounded-[var(--radius-md)] flex items-center justify-center text-xl flex-shrink-0 border transition-transform group-hover:scale-105"
         style={{
           backgroundColor: `${color}1c`,
-          borderColor: `${color}3a`,
+ borderColor: `${color}3a`,
           color,
         }}
       >
@@ -118,7 +118,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
       <div className="min-w-0 flex-1">
         <div className="font-semibold text-sm truncate">{folder.name}</div>
         <div
-          className={`text-[11px] mt-0.5 flex items-center gap-1.5 ${
+ className={`text-[11px] mt-0.5 flex items-center gap-1.5 ${
             isDark ? 'text-zinc-400' : 'text-zinc-500'
           }`}
         >
@@ -139,7 +139,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
       {/* Indicateur drop */}
       {isDragOver && (
         <span
-          className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white flex-shrink-0"
+ className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white flex-shrink-0"
           style={{ backgroundColor: color }}
         >
           Déposer
@@ -150,13 +150,13 @@ export const FolderCard: React.FC<FolderCardProps> = ({
       {!isDragOver && (
         <div
           ref={menuRef}
-          className="relative flex-shrink-0"
+ className="relative flex-shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+ className={`p-1.5 rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
               isDark
                 ? 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
                 : 'text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100'
@@ -169,7 +169,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
 
           {menuOpen && (
             <div
-              className={`absolute right-0 top-full mt-1 w-48 rounded-xl border p-1 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-100 ${
+ className={`absolute right-0 top-full mt-1 w-48 rounded-[var(--radius-md)] border p-1 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-100 ${
                 isDark
                   ? 'bg-zinc-900 border-zinc-700/80 text-zinc-200'
                   : 'bg-white border-zinc-200 text-zinc-800'
@@ -181,7 +181,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
                   setMenuOpen(false);
                   onCreateSubfolder(folder.id);
                 }}
-                className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+ className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium cursor-pointer transition-colors ${
                   isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                 }`}
               >
@@ -195,7 +195,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
                   setMenuOpen(false);
                   onEdit(folder);
                 }}
-                className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+ className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium cursor-pointer transition-colors ${
                   isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                 }`}
               >
@@ -211,7 +211,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
                   setMenuOpen(false);
                   onDelete(folder);
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-red-500 hover:bg-red-500/10 cursor-pointer transition-colors"
+ className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium text-red-500 hover:bg-red-500/10 cursor-pointer transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Supprimer</span>

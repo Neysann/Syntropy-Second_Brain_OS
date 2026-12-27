@@ -92,7 +92,7 @@ const MODE_THEME: Record<
       'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(99, 102, 241, 0.18), transparent 65%), radial-gradient(ellipse 60% 45% at 85% 95%, rgba(34, 211, 238, 0.12), transparent 65%)',
     lightBg:
       'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(99, 102, 241, 0.12), transparent 65%), radial-gradient(ellipse 60% 45% at 85% 95%, rgba(34, 211, 238, 0.08), transparent 65%)',
-    activePill: 'bg-indigo-500/25 text-indigo-300 border border-indigo-400/50 shadow-xs',
+    activePill: 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] shadow-xs',
     topLine: 'linear-gradient(90deg, #6366f1 0%, #22d3ee 100%)',
   },
   fast: {
@@ -159,7 +159,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded-md bg-black/25 border border-white/10 font-mono text-[12px] text-cyan-300"
+ className="px-1.5 py-0.5 rounded-md bg-black/25 border border-white/10 font-mono text-[12px] text-cyan-300"
         >
           {part.slice(1, -1)}
         </code>
@@ -218,8 +218,6 @@ export const EvrisHub: React.FC = () => {
   const { currentStreak } = useDailyLife();
 
   const isDark = theme === 'dark';
-  const isNothing = settings.uiStyle === 'nothing';
-  const isCyberpunk = settings.uiStyle === 'cyberpunk';
 
   const [isDesktopApp, setIsDesktopApp] = useState<boolean | null>(null);
 
@@ -1214,19 +1212,13 @@ export const EvrisHub: React.FC = () => {
   const filteredLogs =
     logLevelFilter === 'ALL' ? logs : logs.filter((l) => l.level === logLevelFilter);
 
-  const surfacePanel = isNothing
-    ? 'bg-[#09090b] border-white/15'
-    : isCyberpunk
-    ? 'bg-[#0a1020]/90 border-[#FCEE0A]/25'
-    : isDark
-    ? 'bg-zinc-900/55 border-zinc-800/80 backdrop-blur-xl'
-    : 'bg-white/85 border-zinc-200 shadow-xs backdrop-blur-xl';
+  const surfacePanel = 'bg-[var(--bg-surface)] border-[var(--border-default)]';
 
   if (isDesktopApp === false) {
     return (
       <div className="flex flex-col flex-1 h-full min-h-0 w-full items-center justify-center p-6 overflow-y-auto">
         <div
-          className={`w-full max-w-lg p-8 rounded-3xl border text-center space-y-6 ${surfacePanel}`}
+ className={`w-full max-w-lg p-8 rounded-[var(--radius-md)] border text-center space-y-6 ${surfacePanel}`}
         >
           <div className="flex justify-center">
             <EvrisArcCore state="sleep" size={168} brightness={arcBrightness} framed />
@@ -1237,11 +1229,7 @@ export const EvrisHub: React.FC = () => {
               <Laptop className="w-3.5 h-3.5" />
               Application Desktop uniquement
             </span>
-            <h1
-              className={`text-xl sm:text-2xl font-extrabold tracking-tight ${
-                isNothing ? 'font-ndot tracking-wider' : ''
-              }`}
-            >
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               E.V.R.I.S. n&apos;est pas disponible sur navigateur pour le moment
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-md mx-auto">
@@ -1256,13 +1244,7 @@ export const EvrisHub: React.FC = () => {
               href="https://github.com/Neysann/second-brain-os/releases/latest"
               target="_blank"
               rel="noopener noreferrer"
-              className={`px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-all ${
-                isNothing
-                  ? 'bg-white text-black hover:bg-zinc-200'
-                  : isCyberpunk
-                  ? 'bg-[#FCEE0A] text-black'
-                  : 'bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-600/25'
-              }`}
+ className="px-5 py-2.5 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
             >
               <Download className="w-4 h-4" />
               <span>Télécharger l&apos;application Windows (v{APP_VERSION})</span>
@@ -1277,7 +1259,7 @@ export const EvrisHub: React.FC = () => {
 
   return (
     <div
-      className="relative flex flex-col flex-1 h-full min-h-0 w-full overflow-hidden transition-all duration-700"
+ className="relative flex flex-col flex-1 h-full min-h-0 w-full overflow-hidden transition-all duration-700"
       style={{
         backgroundImage: isDark ? modeTheme.darkBg : modeTheme.lightBg,
       }}
@@ -1285,33 +1267,29 @@ export const EvrisHub: React.FC = () => {
     >
       {/* Ligne supérieure dynamique aux couleurs du mode actif (comme sur le terminal) */}
       <div
-        className="h-[2px] w-full flex-shrink-0 transition-all duration-500"
+ className="h-[2px] w-full flex-shrink-0 transition-all duration-500"
         style={{ background: modeTheme.topLine }}
       />
       {/* BARRE SUPÉRIEURE ÉPURÉE (1 seule ligne, zéro surcharge) */}
       <header
-        className={`flex items-center justify-between gap-2 px-3 sm:px-5 h-13 border-b flex-shrink-0 min-w-0 ${
+ className={`flex items-center justify-between gap-2 px-3 sm:px-5 h-13 border-b flex-shrink-0 min-w-0 ${
           isDark ? 'border-zinc-800/70 bg-zinc-950/60' : 'border-zinc-200/80 bg-white/80'
-        } backdrop-blur-xl`}
+        }`}
       >
         {/* Identité + État temps réel du noyau */}
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className="w-2.5 h-2.5 rounded-full flex-shrink-0 transition-all duration-300"
+ className="w-2.5 h-2.5 rounded-full flex-shrink-0 transition-all duration-300"
             style={{
               backgroundColor: coreMeta.color,
               boxShadow: `0 0 10px ${coreMeta.color}`,
             }}
           />
-          <span
-            className={`text-sm font-black tracking-[0.2em] uppercase ${
-              isNothing ? 'font-ndot' : isCyberpunk ? 'font-mono text-[#FCEE0A]' : ''
-            }`}
-          >
+          <span className="text-sm font-bold tracking-[0.18em] uppercase font-mono text-[var(--text-primary)]">
             E.V.R.I.S.
           </span>
           <span
-            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+ className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
               isDark
                 ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300'
                 : 'bg-zinc-100 border-zinc-200 text-zinc-700'
@@ -1321,7 +1299,7 @@ export const EvrisHub: React.FC = () => {
             <span>{coreMeta.name}</span>
           </span>
           <span
-            className={`hidden md:inline-flex items-center gap-1 text-[10px] font-mono ${
+ className={`hidden md:inline-flex items-center gap-1 text-[10px] font-mono ${
               backendConnected ? 'text-emerald-400' : 'text-zinc-500'
             }`}
           >
@@ -1334,7 +1312,7 @@ export const EvrisHub: React.FC = () => {
         <div className="flex items-center gap-2">
           {/* Sélecteur compact des 4 modes */}
           <div
-            className={`hidden sm:inline-flex items-center p-0.5 rounded-xl border gap-0.5 ${
+ className={`hidden sm:inline-flex items-center p-0.5 rounded-[var(--radius-md)] border gap-0.5 ${
               isDark ? 'bg-zinc-900/80 border-zinc-800' : 'bg-zinc-100 border-zinc-200'
             }`}
           >
@@ -1345,14 +1323,10 @@ export const EvrisHub: React.FC = () => {
                   key={m.id}
                   type="button"
                   onClick={() => applyMode(m.id)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
+ className={`px-2.5 py-1 rounded-[var(--radius-sm)] text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
                     active
-                      ? isNothing
-                        ? 'bg-white text-black'
-                        : isCyberpunk
-                        ? 'bg-[#FCEE0A] text-black'
-                        : MODE_THEME[m.id].activePill
-                      : 'border border-transparent text-zinc-500 hover:text-zinc-200'
+                      ? MODE_THEME[m.id].activePill
+                      : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                   title={m.modelHint}
                 >
@@ -1367,7 +1341,7 @@ export const EvrisHub: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveApproval(approvals[0])}
-              className="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border bg-amber-500/20 border-amber-500/45 text-amber-300 animate-pulse flex items-center gap-1.5 cursor-pointer"
+ className="px-2.5 py-1.5 rounded-[var(--radius-md)] text-[11px] font-semibold border bg-amber-500/20 border-amber-500/45 text-amber-300 animate-pulse flex items-center gap-1.5 cursor-pointer"
             >
               <Bell className="w-3.5 h-3.5" />
               <span>{approvals.length}</span>
@@ -1382,7 +1356,7 @@ export const EvrisHub: React.FC = () => {
                 setMessages([]);
                 resetSleepTimer();
               }}
-              className={`p-2 rounded-xl border transition-all cursor-pointer ${
+ className={`p-2 rounded-[var(--radius-md)] border transition-all cursor-pointer ${
                 isDark
                   ? 'bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-zinc-100'
                   : 'bg-white border-zinc-200 text-zinc-600 hover:text-zinc-900'
@@ -1397,14 +1371,10 @@ export const EvrisHub: React.FC = () => {
           <button
             type="button"
             onClick={() => setDrawerOpen((v) => !v)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
               drawerOpen
-                ? isNothing
-                  ? 'bg-white text-black border-white'
-                  : 'bg-purple-600 text-white border-purple-600'
-                : isDark
-                ? 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:text-white'
-                : 'bg-white border-zinc-200 text-zinc-700 hover:text-zinc-950'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-transparent'
+                : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
             title="Noyau ARC, Télémétrie, Mémoires, Logs & Connexion"
           >
@@ -1419,7 +1389,7 @@ export const EvrisHub: React.FC = () => {
         {/* Colonne de Présence continue (visible sur desktop dès qu'une conversation est active) */}
         {messages.length > 0 && (
           <aside
-            className={`hidden lg:flex flex-col items-center justify-between w-56 flex-shrink-0 p-4 border-r overflow-y-auto ${
+ className={`hidden lg:flex flex-col items-center justify-between w-56 flex-shrink-0 p-4 border-r overflow-y-auto ${
               isDark ? 'border-zinc-800/70 bg-zinc-950/35' : 'border-zinc-200/80 bg-zinc-50/60'
             }`}
           >
@@ -1452,16 +1422,10 @@ export const EvrisHub: React.FC = () => {
                 type="button"
                 onClick={handleToggleEvrisConnection}
                 disabled={isCheckingBackend}
-                className={`w-full px-3 py-2.5 rounded-xl border text-[11px] font-semibold flex items-center justify-between transition-all cursor-pointer disabled:opacity-60 ${
+ className={`w-full px-3 py-2.5 rounded-[var(--radius-md)] border text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer disabled:opacity-60 ${
                   backendConnected
-                    ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400 hover:bg-rose-500/15 hover:border-rose-500/35 hover:text-rose-300'
-                    : isNothing
-                    ? 'bg-white text-black border-white hover:bg-zinc-200'
-                    : isCyberpunk
-                    ? 'bg-[#FCEE0A] text-black border-[#FCEE0A]'
-                    : isDark
-                    ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25'
-                    : 'bg-cyan-50 border-cyan-300 text-cyan-700 hover:bg-cyan-100'
+                    ? 'bg-[#16A34A]/15 border-[#16A34A]/35 text-[#16A34A] dark:text-[#4ade80] hover:bg-[#DC2626]/15 hover:border-[#DC2626]/35 hover:text-[#DC2626]'
+                    : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]'
                 }`}
                 title={
                   backendConnected
@@ -1483,7 +1447,7 @@ export const EvrisHub: React.FC = () => {
               </button>
 
               <div
-                className={`px-3 py-2 rounded-xl border text-[10px] font-mono space-y-1 ${
+ className={`px-3 py-2 rounded-[var(--radius-md)] border text-[10px] font-mono space-y-1 ${
                   isDark
                     ? 'bg-zinc-900/40 border-zinc-800/70 text-zinc-400'
                     : 'bg-white border-zinc-200 text-zinc-600'
@@ -1513,7 +1477,7 @@ export const EvrisHub: React.FC = () => {
           {/* Mini bandeau ARC sur mobile/tablette quand la conversation est active */}
           {messages.length > 0 && (
             <div
-              className={`flex lg:hidden items-center gap-3 px-4 py-2 border-b flex-shrink-0 ${
+ className={`flex lg:hidden items-center gap-3 px-4 py-2 border-b flex-shrink-0 ${
                 isDark ? 'border-zinc-800/60 bg-zinc-950/40' : 'border-zinc-200 bg-zinc-50/70'
               }`}
             >
@@ -1534,7 +1498,7 @@ export const EvrisHub: React.FC = () => {
 
           {/* Flux scrollable */}
           <div
-            className={`flex-1 overflow-y-auto px-4 sm:px-8 ${
+ className={`flex-1 overflow-y-auto px-4 sm:px-8 ${
               messages.length === 0
                 ? 'flex flex-col items-center justify-center py-6'
                 : 'py-6 space-y-5'
@@ -1551,11 +1515,7 @@ export const EvrisHub: React.FC = () => {
                 />
 
                 <div className="space-y-1.5">
-                  <h2
-                    className={`text-xl sm:text-2xl font-bold tracking-tight ${
-                      isNothing ? 'font-ndot tracking-wider' : ''
-                    }`}
-                  >
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                     {coreMeta.title}
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-500 max-w-md mx-auto">
@@ -1568,14 +1528,10 @@ export const EvrisHub: React.FC = () => {
                   type="button"
                   onClick={handleToggleEvrisConnection}
                   disabled={isCheckingBackend}
-                  className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${
+ className={`px-5 py-2.5 rounded-[var(--radius-md)] text-xs sm:text-sm font-semibold border inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60 ${
                     backendConnected
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-300'
-                      : isNothing
-                      ? 'bg-white text-black border-white hover:bg-zinc-200'
-                      : isCyberpunk
-                      ? 'bg-[#FCEE0A] text-black border-[#FCEE0A]'
-                      : 'bg-cyan-500/15 border-cyan-500/45 text-cyan-300 hover:bg-cyan-500/25 shadow-lg shadow-cyan-500/10'
+                      ? 'bg-[#16A34A]/15 border-[#16A34A]/40 text-[#16A34A] dark:text-[#4ade80] hover:bg-[#DC2626]/15 hover:border-[#DC2626]/40 hover:text-[#DC2626]'
+                      : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border-transparent'
                   }`}
                 >
                   <Power className={`w-4 h-4 ${isCheckingBackend ? 'animate-spin' : ''}`} />
@@ -1595,7 +1551,7 @@ export const EvrisHub: React.FC = () => {
                       key={q.label}
                       type="button"
                       onClick={() => handleSend(q.prompt)}
-                      className={`px-3.5 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+ className={`px-3.5 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
                         isDark
                           ? 'bg-zinc-900/60 border-zinc-800 text-zinc-300 hover:border-cyan-500/45 hover:text-white'
                           : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:text-zinc-950'
@@ -1614,7 +1570,7 @@ export const EvrisHub: React.FC = () => {
                   return (
                     <div
                       key={msg.id}
-                      className={`group flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+ className={`group flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                     >
                       {/* Outils exécutés (badges discrets au-dessus de la réponse) */}
                       {!isUser && msg.executedTools && msg.executedTools.length > 0 && (
@@ -1622,7 +1578,7 @@ export const EvrisHub: React.FC = () => {
                           {msg.executedTools.map((t, i) => (
                             <span
                               key={`${msg.id}-tool-${i}`}
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border ${
+ className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border ${
                                 isDark
                                   ? 'bg-cyan-500/10 border-cyan-500/25 text-cyan-300'
                                   : 'bg-cyan-50 border-cyan-200 text-cyan-700'
@@ -1637,13 +1593,9 @@ export const EvrisHub: React.FC = () => {
 
                       {/* Bulle de message */}
                       <div
-                        className={`max-w-[88%] sm:max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words ${
+ className={`max-w-[88%] sm:max-w-[82%] rounded-[var(--radius-md)] px-4 py-3 text-sm leading-relaxed break-words ${
                           isUser
-                            ? isNothing
-                              ? 'bg-white text-black font-medium'
-                              : isCyberpunk
-                              ? 'bg-[#FCEE0A] text-black font-semibold'
-                              : 'bg-purple-600 text-white'
+                            ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-medium'
                             : `${surfacePanel} border`
                         }`}
                       >
@@ -1678,7 +1630,7 @@ export const EvrisHub: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleCopyMessage(msg)}
-                              className="p-1 rounded hover:bg-zinc-800/40 cursor-pointer"
+ className="p-1 rounded hover:bg-zinc-800/40 cursor-pointer"
                               title="Copier"
                             >
                               {copiedId === msg.id ? (
@@ -1690,7 +1642,7 @@ export const EvrisHub: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleSaveReplyToNote(msg)}
-                              className="px-1.5 py-0.5 rounded hover:bg-zinc-800/40 inline-flex items-center gap-1 cursor-pointer"
+ className="px-1.5 py-0.5 rounded hover:bg-zinc-800/40 inline-flex items-center gap-1 cursor-pointer"
                               title="Enregistrer en Note Syntropy OS"
                             >
                               <FileText className="w-3 h-3" />
@@ -1699,7 +1651,7 @@ export const EvrisHub: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleSaveReplyToTask(msg)}
-                              className="px-1.5 py-0.5 rounded hover:bg-zinc-800/40 inline-flex items-center gap-1 cursor-pointer"
+ className="px-1.5 py-0.5 rounded hover:bg-zinc-800/40 inline-flex items-center gap-1 cursor-pointer"
                               title="Créer une Tâche Syntropy OS"
                             >
                               <CheckSquare className="w-3 h-3" />
@@ -1720,7 +1672,7 @@ export const EvrisHub: React.FC = () => {
           <div className="px-4 sm:px-8 pb-4 pt-2 flex-shrink-0">
             <div className="max-w-3xl mx-auto">
               <div
-                className={`flex items-end gap-2 p-2 pl-4 rounded-2xl border transition-all ${
+ className={`flex items-end gap-2 p-2 pl-4 rounded-[var(--radius-md)] border transition-all ${
                   isDark
                     ? 'bg-zinc-900/80 border-zinc-800 focus-within:border-cyan-500/50'
                     : 'bg-white border-zinc-200 shadow-sm focus-within:border-zinc-400'
@@ -1738,20 +1690,14 @@ export const EvrisHub: React.FC = () => {
                     }
                   }}
                   placeholder="Parlez à E.V.R.I.S. ou tapez /tasks, /notes, /help..."
-                  className="flex-1 bg-transparent resize-none outline-none text-sm py-2 max-h-36 placeholder:text-zinc-500"
+ className="flex-1 bg-transparent resize-none outline-none text-sm py-2 max-h-36 placeholder:text-zinc-500"
                 />
 
                 <button
                   type="button"
                   onClick={() => handleSend()}
                   disabled={!input.trim() || isSending}
-                  className={`h-9 w-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
-                    isNothing
-                      ? 'bg-white text-black'
-                      : isCyberpunk
-                      ? 'bg-[#FCEE0A] text-black'
-                      : 'bg-purple-600 text-white hover:bg-purple-500'
-                  }`}
+ className="h-9 w-9 rounded-[var(--radius-md)] flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
                   title="Envoyer (Entrée)"
                 >
                   <Send className="w-4 h-4" />
@@ -1774,11 +1720,11 @@ export const EvrisHub: React.FC = () => {
       {drawerOpen && (
         <div className="fixed inset-0 z-40 flex justify-end">
           <div
-            className="absolute inset-0 bg-black/45 backdrop-blur-xs"
+ className="absolute inset-0 bg-black/45 backdrop-blur-xs"
             onClick={() => setDrawerOpen(false)}
           />
           <aside
-            className={`relative z-10 w-full max-w-md h-full flex flex-col border-l shadow-2xl ${
+ className={`relative z-10 w-full max-w-md h-full flex flex-col border-l shadow-2xl ${
               isDark
                 ? 'bg-zinc-950 border-zinc-800 text-zinc-100'
                 : 'bg-white border-zinc-200 text-zinc-900'
@@ -1793,7 +1739,7 @@ export const EvrisHub: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-zinc-800/50 cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] hover:bg-zinc-800/50 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1816,12 +1762,10 @@ export const EvrisHub: React.FC = () => {
                     key={t.id}
                     type="button"
                     onClick={() => setDrawerTab(t.id)}
-                    className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1 transition-all cursor-pointer ${
+ className={`py-2 px-2 rounded-[var(--radius-sm)] flex items-center justify-center gap-1 transition-colors cursor-pointer ${
                       active
-                        ? isNothing
-                          ? 'bg-white text-black'
-                          : 'bg-purple-600 text-white'
-                        : 'text-zinc-500 hover:text-zinc-200'
+                        ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -1836,7 +1780,7 @@ export const EvrisHub: React.FC = () => {
               {drawerTab === 'core' && (
                 <>
                   {/* Contrôle Luminosité LED */}
-                  <div className={`p-4 rounded-2xl border space-y-3 ${surfacePanel}`}>
+                  <div className={`p-4 rounded-[var(--radius-md)] border space-y-3 ${surfacePanel}`}>
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="flex items-center gap-1.5">
                         <Sun className="w-3.5 h-3.5 text-cyan-400" />
@@ -1850,19 +1794,19 @@ export const EvrisHub: React.FC = () => {
                       max={100}
                       value={arcBrightness}
                       onChange={(e) => setArcBrightness(Number(e.target.value))}
-                      className="w-full accent-cyan-400 cursor-pointer"
+ className="w-full accent-cyan-400 cursor-pointer"
                     />
                   </div>
 
                   {/* Testeur des 8 états du noyau */}
-                  <div className={`p-4 rounded-2xl border space-y-3 ${surfacePanel}`}>
+                  <div className={`p-4 rounded-[var(--radius-md)] border space-y-3 ${surfacePanel}`}>
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold">Aperçu des 8 états ARC</span>
                       {manualPreviewState && (
                         <button
                           type="button"
                           onClick={() => setManualPreviewState(null)}
-                          className="text-[11px] text-cyan-400 hover:underline cursor-pointer"
+ className="text-[11px] text-cyan-400 hover:underline cursor-pointer"
                         >
                           Retour auto
                         </button>
@@ -1879,7 +1823,7 @@ export const EvrisHub: React.FC = () => {
                             onClick={() =>
                               setManualPreviewState((prev) => (prev === st ? null : st))
                             }
-                            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+ className={`p-2.5 rounded-[var(--radius-md)] border text-left transition-all cursor-pointer ${
                               selected
                                 ? 'border-cyan-400/60 bg-cyan-500/10'
                                 : isDark
@@ -1903,20 +1847,20 @@ export const EvrisHub: React.FC = () => {
                   </div>
 
                   {/* Télémétrie Workstation */}
-                  <div className={`p-4 rounded-2xl border space-y-3 ${surfacePanel}`}>
+                  <div className={`p-4 rounded-[var(--radius-md)] border space-y-3 ${surfacePanel}`}>
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span>Workstation ({telemetry.hostname})</span>
                       <button
                         type="button"
                         onClick={() => syncBackend(apiUrl, false)}
-                        className="text-[11px] text-zinc-400 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+ className="text-[11px] text-zinc-400 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                       >
                         <RefreshCw className={`w-3 h-3 ${isCheckingBackend ? 'animate-spin' : ''}`} />
                         Sync
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-2.5 text-xs">
-                      <div className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800/70">
+                      <div className="p-3 rounded-[var(--radius-md)] bg-zinc-900/50 border border-zinc-800/70">
                         <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                           <Cpu className="w-3.5 h-3.5 text-cyan-400" />
                           CPU
@@ -1925,7 +1869,7 @@ export const EvrisHub: React.FC = () => {
                           {telemetry.cpu_percent}%
                         </div>
                       </div>
-                      <div className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800/70">
+                      <div className="p-3 rounded-[var(--radius-md)] bg-zinc-900/50 border border-zinc-800/70">
                         <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                           <HardDrive className="w-3.5 h-3.5 text-amber-400" />
                           RAM libre
@@ -1951,7 +1895,7 @@ export const EvrisHub: React.FC = () => {
                       <select
                         value={newMemCategory}
                         onChange={(e) => setNewMemCategory(e.target.value)}
-                        className={`px-2.5 py-2 rounded-xl border text-xs ${
+ className={`px-2.5 py-2 rounded-[var(--radius-md)] border text-xs ${
                           isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
                         }`}
                       >
@@ -1964,13 +1908,13 @@ export const EvrisHub: React.FC = () => {
                         value={newMemContent}
                         onChange={(e) => setNewMemContent(e.target.value)}
                         placeholder="Ajouter un fait mémorisé..."
-                        className={`flex-1 px-3 py-2 rounded-xl border text-xs outline-none ${
+ className={`flex-1 px-3 py-2 rounded-[var(--radius-md)] border text-xs outline-none ${
                           isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
                         }`}
                       />
                       <button
                         type="submit"
-                        className="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold cursor-pointer"
+ className="px-3 py-2 rounded-[var(--radius-md)] bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -1984,7 +1928,7 @@ export const EvrisHub: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteMemory('all')}
-                          className="text-rose-400 hover:underline cursor-pointer"
+ className="text-rose-400 hover:underline cursor-pointer"
                         >
                           Tout effacer
                         </button>
@@ -1993,7 +1937,7 @@ export const EvrisHub: React.FC = () => {
                     {memories.map((m) => (
                       <div
                         key={m.id}
-                        className={`p-3 rounded-xl border flex items-start justify-between gap-2 text-xs ${surfacePanel}`}
+ className={`p-3 rounded-[var(--radius-md)] border flex items-start justify-between gap-2 text-xs ${surfacePanel}`}
                       >
                         <div className="space-y-1 min-w-0">
                           <span className="inline-block px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-mono text-[10px]">
@@ -2004,7 +1948,7 @@ export const EvrisHub: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteMemory(m.id)}
-                          className="p-1 text-zinc-500 hover:text-rose-400 cursor-pointer"
+ className="p-1 text-zinc-500 hover:text-rose-400 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -2024,9 +1968,9 @@ export const EvrisHub: React.FC = () => {
                           key={lvl}
                           type="button"
                           onClick={() => setLogLevelFilter(lvl)}
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
+ className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
                             logLevelFilter === lvl
-                              ? 'bg-purple-600 text-white'
+                              ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                               : 'text-zinc-500 hover:text-zinc-200'
                           }`}
                         >
@@ -2039,11 +1983,11 @@ export const EvrisHub: React.FC = () => {
                     {filteredLogs.slice().reverse().map((l) => (
                       <div
                         key={l.id}
-                        className="p-2 rounded-lg bg-zinc-900/50 border border-zinc-800/60"
+ className="p-2 rounded-[var(--radius-sm)] bg-zinc-900/50 border border-zinc-800/60"
                       >
                         <span className="text-zinc-500">{l.timestamp}</span>{' '}
                         <span
-                          className={
+ className={
                             l.level === 'ERROR'
                               ? 'text-rose-400'
                               : l.level === 'WARN'
@@ -2066,7 +2010,7 @@ export const EvrisHub: React.FC = () => {
                       {EVRIS_TOOL_CATALOG.map((t) => (
                         <div
                           key={t.name}
-                          className="p-2.5 rounded-xl bg-zinc-900/40 border border-zinc-800/60 text-xs"
+ className="p-2.5 rounded-[var(--radius-md)] bg-zinc-900/40 border border-zinc-800/60 text-xs"
                         >
                           <div className="font-mono text-cyan-400 text-[11px]">{t.name}</div>
                           <div className="text-[11px] text-zinc-500 mt-0.5">{t.description}</div>
@@ -2079,13 +2023,13 @@ export const EvrisHub: React.FC = () => {
 
               {drawerTab === 'settings' && (
                 <>
-                  <div className={`p-4 rounded-2xl border space-y-3 ${surfacePanel}`}>
+                  <div className={`p-4 rounded-[var(--radius-md)] border space-y-3 ${surfacePanel}`}>
                     <label className="text-xs font-semibold block">URL Backend FastAPI</label>
                     <div className="flex gap-2">
                       <input
                         value={apiUrlDraft}
                         onChange={(e) => setApiUrlDraft(e.target.value)}
-                        className={`flex-1 px-3 py-2 rounded-xl border text-xs font-mono outline-none ${
+ className={`flex-1 px-3 py-2 rounded-[var(--radius-md)] border text-xs font-mono outline-none ${
                           isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
                         }`}
                       />
@@ -2096,14 +2040,14 @@ export const EvrisHub: React.FC = () => {
                           setApiUrl(apiUrlDraft);
                           syncBackend(apiUrlDraft, false);
                         }}
-                        className="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold cursor-pointer"
+ className="px-3 py-2 rounded-[var(--radius-md)] bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
                       >
                         Tester
                       </button>
                     </div>
                   </div>
 
-                  <div className={`p-4 rounded-2xl border space-y-3 text-xs ${surfacePanel}`}>
+                  <div className={`p-4 rounded-[var(--radius-md)] border space-y-3 text-xs ${surfacePanel}`}>
                     {[
                       {
                         label: 'Activer modèle PRO (9B)',
@@ -2123,14 +2067,14 @@ export const EvrisHub: React.FC = () => {
                     ].map((row) => (
                       <label
                         key={row.label}
-                        className="flex items-center justify-between gap-2 cursor-pointer"
+ className="flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <span>{row.label}</span>
                         <input
                           type="checkbox"
                           checked={row.val}
                           onChange={row.onToggle}
-                          className="accent-cyan-400 w-4 h-4"
+ className="accent-cyan-400 w-4 h-4"
                         />
                       </label>
                     ))}
@@ -2151,7 +2095,7 @@ export const EvrisHub: React.FC = () => {
                         onChange={(e) =>
                           applySettingToggle('pro_min_free_ram_gb', parseFloat(e.target.value))
                         }
-                        className="w-full accent-cyan-400 cursor-pointer"
+ className="w-full accent-cyan-400 cursor-pointer"
                       />
                     </div>
                   </div>
@@ -2162,7 +2106,7 @@ export const EvrisHub: React.FC = () => {
                       setDrawerOpen(false);
                       triggerDemoApproval();
                     }}
-                    className="w-full py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold cursor-pointer hover:bg-amber-500/20"
+ className="w-full py-2.5 rounded-[var(--radius-md)] border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold cursor-pointer hover:bg-amber-500/20"
                   >
                     Simuler une alerte ApprovalBell [Y]/[N]
                   </button>
@@ -2179,12 +2123,12 @@ export const EvrisHub: React.FC = () => {
       {activeApproval && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div
-            className={`w-full max-w-md p-6 rounded-3xl border space-y-4 shadow-2xl ${
+ className={`w-full max-w-md p-6 rounded-[var(--radius-md)] border space-y-4 shadow-2xl ${
               isDark ? 'bg-zinc-950 border-amber-500/40' : 'bg-white border-amber-400'
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
+              <div className="w-10 h-10 rounded-[var(--radius-md)] bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
@@ -2192,7 +2136,7 @@ export const EvrisHub: React.FC = () => {
                 <p className="text-xs text-zinc-500">{activeApproval.createdAt}</p>
               </div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-1.5 text-xs">
+            <div className="p-3.5 rounded-[var(--radius-md)] bg-zinc-900/60 border border-zinc-800 space-y-1.5 text-xs">
               <div>
                 <span className="text-zinc-500">Outil : </span>
                 <span className="font-mono text-amber-300">{activeApproval.tool}</span>
@@ -2207,14 +2151,14 @@ export const EvrisHub: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleApprovalDecision(activeApproval, false)}
-                className="py-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300 text-xs font-bold cursor-pointer hover:bg-rose-500/20"
+ className="py-2.5 rounded-[var(--radius-md)] border border-rose-500/40 bg-rose-500/10 text-rose-300 text-xs font-bold cursor-pointer hover:bg-rose-500/20"
               >
                 Refuser [N]
               </button>
               <button
                 type="button"
                 onClick={() => handleApprovalDecision(activeApproval, true)}
-                className="py-2.5 rounded-xl bg-emerald-500 text-black text-xs font-bold cursor-pointer hover:bg-emerald-400"
+ className="py-2.5 rounded-[var(--radius-md)] bg-emerald-500 text-black text-xs font-bold cursor-pointer hover:bg-emerald-400"
               >
                 Autoriser [Y]
               </button>

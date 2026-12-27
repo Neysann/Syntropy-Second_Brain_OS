@@ -26,7 +26,7 @@ import { searchBooks } from '@/lib/integrations/bookSearch';
 
 const STATUS_META: Record<BookStatus, { label: string; chip: string }> = {
   to_read: { label: 'À lire', chip: 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30' },
-  reading: { label: 'En cours', chip: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30' },
+  reading: { label: 'En cours', chip: 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-border)]' },
   done: { label: 'Terminé', chip: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
   dropped: { label: 'Abandonné', chip: 'bg-rose-500/15 text-rose-400 border-rose-500/30' },
 };
@@ -57,13 +57,13 @@ function Cover({ book, className = '' }: { book: Pick<Book, 'title' | 'coverUrl'
         alt={book.title}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={`object-cover ${className}`}
+ className={`object-cover ${className}`}
       />
     );
   }
   return (
     <div
-      className={`flex items-center justify-center bg-gradient-to-br from-indigo-600/30 via-purple-600/20 to-zinc-800 text-zinc-300 ${className}`}
+ className={`flex items-center justify-center bg-gradient-to-br from-indigo-600/30 via-purple-600/20 to-zinc-800 text-zinc-300 ${className}`}
     >
       <span className="text-3xl select-none">{book.kind === 'manga' ? '📚' : book.kind === 'novel' ? '📜' : '📖'}</span>
     </div>
@@ -175,11 +175,11 @@ export default function ReadingPage() {
           onKeyDown={(e) => e.key === 'Enter' && handleLog(b)}
           placeholder={b.unit === 'percent' ? '+ %' : b.unit === 'chapters' ? '+ chapitres' : '+ pages'}
           aria-label={`Pages lues aujourd'hui pour ${b.title}`}
-          className={`w-full min-w-0 px-2 py-1 rounded-lg border text-xs outline-none focus:border-indigo-500 ${inputCls}`}
+ className={`w-full min-w-0 px-2 py-1 rounded-[var(--radius-sm)] border text-xs outline-none focus:border-[var(--accent-border)] ${inputCls}`}
         />
         <button
           onClick={() => handleLog(b)}
-          className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer"
           aria-label="Enregistrer la lecture"
           title="Enregistrer"
         >
@@ -194,7 +194,7 @@ export default function ReadingPage() {
         <button
           onClick={() => setStatus(b.id, 'reading')}
           title="Commencer"
-          className="p-1.5 rounded-lg text-indigo-400 hover:bg-indigo-500/15 cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] text-[var(--accent-text)] hover:bg-[var(--accent-soft)] cursor-pointer"
         >
           <BookMarked className="w-4 h-4" />
         </button>
@@ -203,7 +203,7 @@ export default function ReadingPage() {
         <button
           onClick={() => setStatus(b.id, 'done')}
           title="Marquer comme terminé"
-          className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] text-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
         >
           <CheckCircle2 className="w-4 h-4" />
         </button>
@@ -212,7 +212,7 @@ export default function ReadingPage() {
         <button
           onClick={() => setStatus(b.id, 'dropped')}
           title="Abandonner"
-          className="p-1.5 rounded-lg text-amber-400 hover:bg-amber-500/15 cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] text-amber-400 hover:bg-amber-500/15 cursor-pointer"
         >
           <Ban className="w-4 h-4" />
         </button>
@@ -221,7 +221,7 @@ export default function ReadingPage() {
         <button
           onClick={() => setStatus(b.id, 'reading')}
           title="Reprendre"
-          className="p-1.5 rounded-lg text-indigo-400 hover:bg-indigo-500/15 cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] text-[var(--accent-text)] hover:bg-[var(--accent-soft)] cursor-pointer"
         >
           <BookOpen className="w-4 h-4" />
         </button>
@@ -229,7 +229,7 @@ export default function ReadingPage() {
       <button
         onClick={() => confirm(`Supprimer « ${b.title} » ?`) && deleteBook(b.id)}
         title="Supprimer"
-        className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/15 cursor-pointer"
+ className="p-1.5 rounded-[var(--radius-sm)] text-zinc-500 hover:text-rose-400 hover:bg-rose-500/15 cursor-pointer"
       >
         <Trash2 className="w-4 h-4" />
       </button>
@@ -241,7 +241,7 @@ export default function ReadingPage() {
       {/* En-tête */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+          <div className="w-11 h-11 rounded-[var(--radius-md)] bg-[var(--accent)] flex items-center justify-center shadow-lg">
             <Library className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -251,7 +251,7 @@ export default function ReadingPage() {
         </div>
         <button
           onClick={() => setIsAddOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold shadow-md shadow-indigo-600/30 transition-all cursor-pointer"
+ className="flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-sm font-semibold shadow-md transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" /> Ajouter une lecture
         </button>
@@ -260,7 +260,7 @@ export default function ReadingPage() {
       {/* Tableau de bord */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Streak */}
-        <div className={`rounded-2xl border p-4 ${card}`}>
+        <div className={`rounded-[var(--radius-md)] border p-4 ${card}`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Flame className={`w-4 h-4 ${readToday ? 'text-orange-400' : 'text-zinc-500'}`} /> Streak de lecture
@@ -275,7 +275,7 @@ export default function ReadingPage() {
             {lastDays.map((d) => (
               <div key={d.key} className="flex flex-col items-center gap-1 flex-1">
                 <div
-                  className={`w-full h-6 rounded-md ${
+ className={`w-full h-6 rounded-md ${
                     d.active ? 'bg-gradient-to-t from-orange-500 to-amber-400' : isDark ? 'bg-zinc-800' : 'bg-zinc-200'
                   }`}
                 />
@@ -289,10 +289,10 @@ export default function ReadingPage() {
         </div>
 
         {/* Objectif annuel */}
-        <div className={`rounded-2xl border p-4 ${card}`}>
+        <div className={`rounded-[var(--radius-md)] border p-4 ${card}`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <Target className="w-4 h-4 text-indigo-400" /> Objectif {year}
+              <Target className="w-4 h-4 text-[var(--accent-text)]" /> Objectif {year}
             </div>
             {editingGoal ? (
               <div className="flex items-center gap-1">
@@ -301,7 +301,7 @@ export default function ReadingPage() {
                   min={1}
                   value={goalInput}
                   onChange={(e) => setGoalInput(e.target.value)}
-                  className={`w-16 px-2 py-0.5 rounded-md border text-xs outline-none ${inputCls}`}
+ className={`w-16 px-2 py-0.5 rounded-md border text-xs outline-none ${inputCls}`}
                   aria-label="Objectif annuel de livres"
                 />
                 <button
@@ -309,7 +309,7 @@ export default function ReadingPage() {
                     setYearlyGoal(Number(goalInput));
                     setEditingGoal(false);
                   }}
-                  className="p-1 rounded-md bg-emerald-600 text-white cursor-pointer"
+ className="p-1 rounded-md bg-emerald-600 text-white cursor-pointer"
                   aria-label="Valider l'objectif"
                 >
                   <Check className="w-3 h-3" />
@@ -321,7 +321,7 @@ export default function ReadingPage() {
                   setGoalInput(String(yearlyGoal));
                   setEditingGoal(true);
                 }}
-                className={`p-1 rounded-md hover:bg-zinc-500/15 cursor-pointer ${muted}`}
+ className={`p-1 rounded-md hover:bg-zinc-500/15 cursor-pointer ${muted}`}
                 aria-label="Modifier l'objectif"
               >
                 <Pencil className="w-3.5 h-3.5" />
@@ -334,7 +334,7 @@ export default function ReadingPage() {
           </div>
           <div className={`mt-3 h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
+ className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
               style={{ width: `${goalPercent}%` }}
             />
           </div>
@@ -344,15 +344,15 @@ export default function ReadingPage() {
         </div>
 
         {/* Livres par mois */}
-        <div className={`rounded-2xl border p-4 ${card}`}>
+        <div className={`rounded-[var(--radius-md)] border p-4 ${card}`}>
           <div className="text-sm font-semibold">Livres terminés par mois</div>
           <div className="mt-3 flex items-end justify-between gap-1 h-24">
             {perMonth.map((n, i) => (
               <div key={MONTHS[i]} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
                 <span className={`text-[10px] ${n > 0 ? '' : 'opacity-0'}`}>{n}</span>
                 <div
-                  className={`w-full rounded-t-md transition-all duration-500 ${
-                    n > 0 ? 'bg-gradient-to-t from-indigo-600 to-purple-500' : isDark ? 'bg-zinc-800' : 'bg-zinc-200'
+ className={`w-full rounded-t-md transition-all duration-500 ${
+                    n > 0 ? 'bg-[var(--accent)]' : isDark ? 'bg-zinc-800' : 'bg-zinc-200'
                   }`}
                   style={{ height: n > 0 ? `${Math.max(12, (n / maxMonth) * 70)}%` : '6%' }}
                 />
@@ -371,28 +371,28 @@ export default function ReadingPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher un titre ou un auteur…"
-            className={`w-full pl-9 pr-3 py-2 rounded-xl border text-sm outline-none focus:border-indigo-500 ${inputCls}`}
+ className={`w-full pl-9 pr-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none focus:border-[var(--accent-border)] ${inputCls}`}
           />
         </div>
         <select
           value={kindFilter}
           onChange={(e) => setKindFilter(e.target.value as BookKind | 'all')}
           aria-label="Filtrer par type"
-          className={`px-3 py-2 rounded-xl border text-sm outline-none cursor-pointer ${inputCls}`}
+ className={`px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none cursor-pointer ${inputCls}`}
         >
           <option value="all">Livres &amp; manga</option>
           <option value="book">Livres</option>
           <option value="manga">Manga / BD</option>
           <option value="novel">Romans web</option>
         </select>
-        <div className={`flex rounded-xl border overflow-hidden ${card}`}>
+        <div className={`flex rounded-[var(--radius-md)] border overflow-hidden ${card}`}>
           {(['grid', 'list'] as const).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
               aria-label={v === 'grid' ? 'Vue grille' : 'Vue liste'}
-              className={`p-2.5 cursor-pointer transition-colors ${
-                view === v ? 'bg-indigo-600 text-white' : muted
+ className={`p-2.5 cursor-pointer transition-colors ${
+                view === v ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : muted
               }`}
             >
               {v === 'grid' ? <LayoutGrid className="w-4 h-4" /> : <ListIcon className="w-4 h-4" />}
@@ -408,10 +408,10 @@ export default function ReadingPage() {
             <button
               key={key}
               onClick={() => setStatusFilter(key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+ className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                 statusFilter === key
-                  ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/25'
-                  : `${card} ${muted} hover:border-indigo-500/50`
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent-border)] shadow-md'
+                  : `${card} ${muted} hover:border-[var(--accent-border)]`
               }`}
             >
               {label} <span className="opacity-70">{counts[key]}</span>
@@ -422,8 +422,8 @@ export default function ReadingPage() {
 
       {/* Contenu */}
       {filtered.length === 0 ? (
-        <div className={`rounded-2xl border border-dashed p-12 text-center ${card}`}>
-          <Library className="w-10 h-10 mx-auto text-indigo-400/60" />
+        <div className={`rounded-[var(--radius-md)] border border-dashed p-12 text-center ${card}`}>
+          <Library className="w-10 h-10 mx-auto text-[var(--accent-text)]/60" />
           <p className="mt-3 font-semibold">{books.length === 0 ? 'Ta bibliothèque est vide' : 'Aucun résultat'}</p>
           <p className={`text-sm ${muted}`}>
             {books.length === 0
@@ -436,12 +436,12 @@ export default function ReadingPage() {
           {filtered.map((b) => (
             <div
               key={b.id}
-              className={`group rounded-2xl border overflow-hidden flex flex-col transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-600/10 hover:border-indigo-500/40 ${card}`}
+ className={`group rounded-[var(--radius-md)] border overflow-hidden flex flex-col transition-all hover:-translate-y-0.5 hover:shadow-xl hover: hover:border-[var(--accent-border)] ${card}`}
             >
               <div className="relative aspect-[2/3] overflow-hidden">
                 <Cover book={b} className="w-full h-full" />
                 <span
-                  className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur ${STATUS_META[b.status].chip}`}
+ className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur ${STATUS_META[b.status].chip}`}
                 >
                   {STATUS_META[b.status].label}
                 </span>
@@ -461,7 +461,7 @@ export default function ReadingPage() {
                 <div>
                   <div className={`h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
+ className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
                       style={{ width: `${percentOf(b)}%` }}
                     />
                   </div>
@@ -479,8 +479,8 @@ export default function ReadingPage() {
       ) : (
         <div className="space-y-2">
           {filtered.map((b) => (
-            <div key={b.id} className={`rounded-2xl border p-3 flex items-center gap-3 flex-wrap md:flex-nowrap ${card}`}>
-              <Cover book={b} className="w-12 h-[72px] rounded-lg flex-shrink-0" />
+            <div key={b.id} className={`rounded-[var(--radius-md)] border p-3 flex items-center gap-3 flex-wrap md:flex-nowrap ${card}`}>
+              <Cover book={b} className="w-12 h-[72px] rounded-[var(--radius-sm)] flex-shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="font-bold text-sm truncate">{b.title}</div>
                 <div className={`text-xs truncate ${muted}`}>
@@ -493,7 +493,7 @@ export default function ReadingPage() {
               <div className="w-full md:w-48">
                 <div className={`h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+ className="h-full rounded-full bg-[var(--accent)]"
                     style={{ width: `${percentOf(b)}%` }}
                   />
                 </div>
@@ -597,19 +597,19 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+ className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-label="Ajouter une lecture"
-        className={`w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border shadow-2xl p-5 space-y-4 ${
+ className={`w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[var(--radius-md)] border shadow-2xl p-5 space-y-4 ${
           isDark ? 'bg-zinc-900 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
         }`}
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-black">Ajouter une lecture</h2>
-          <button onClick={onClose} aria-label="Fermer" className={`p-1.5 rounded-lg hover:bg-zinc-500/15 cursor-pointer ${muted}`}>
+          <button onClick={onClose} aria-label="Fermer" className={`p-1.5 rounded-[var(--radius-sm)] hover:bg-zinc-500/15 cursor-pointer ${muted}`}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -624,17 +624,17 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Titre, auteur, ISBN…"
-              className={`w-full pl-9 pr-9 py-2.5 rounded-xl border text-sm outline-none focus:border-indigo-500 ${inputCls}`}
+ className={`w-full pl-9 pr-9 py-2.5 rounded-[var(--radius-md)] border text-sm outline-none focus:border-[var(--accent-border)] ${inputCls}`}
             />
-            {searching && <Loader2 className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-indigo-400" />}
+            {searching && <Loader2 className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-[var(--accent-text)]" />}
           </div>
           {results.length > 0 && (
-            <div className={`mt-2 rounded-xl border max-h-60 overflow-y-auto divide-y ${isDark ? 'border-zinc-800 divide-zinc-800' : 'border-zinc-200 divide-zinc-200'}`}>
+            <div className={`mt-2 rounded-[var(--radius-md)] border max-h-60 overflow-y-auto divide-y ${isDark ? 'border-zinc-800 divide-zinc-800' : 'border-zinc-200 divide-zinc-200'}`}>
               {results.map((r, i) => (
                 <button
                   key={`${r.title}-${i}`}
                   onClick={() => pick(r)}
-                  className="w-full flex items-center gap-3 p-2 text-left hover:bg-indigo-500/10 cursor-pointer"
+ className="w-full flex items-center gap-3 p-2 text-left hover:bg-[var(--accent-soft)] cursor-pointer"
                 >
                   <Cover book={{ title: r.title, coverUrl: r.coverUrl, kind: 'book' }} className="w-9 h-14 rounded-md flex-shrink-0" />
                   <div className="min-w-0">
@@ -655,7 +655,7 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
                 href="https://world-novel.fr/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-indigo-400 underline"
+ className="text-[var(--accent-text)] underline"
               >
                 world-novel.fr
               </a>
@@ -672,7 +672,7 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
         {/* Formulaire */}
         <div className="flex gap-3">
           {(title || coverUrl) && (
-            <Cover book={{ title, coverUrl, kind }} className="w-16 h-24 rounded-lg flex-shrink-0" />
+            <Cover book={{ title, coverUrl, kind }} className="w-16 h-24 rounded-[var(--radius-sm)] flex-shrink-0" />
           )}
           <div className="flex-1 space-y-2">
             <input
@@ -680,14 +680,14 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Titre *"
               aria-label="Titre"
-              className={`w-full px-3 py-2 rounded-xl border text-sm outline-none focus:border-indigo-500 ${inputCls}`}
+ className={`w-full px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none focus:border-[var(--accent-border)] ${inputCls}`}
             />
             <input
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               placeholder="Auteur"
               aria-label="Auteur"
-              className={`w-full px-3 py-2 rounded-xl border text-sm outline-none focus:border-indigo-500 ${inputCls}`}
+ className={`w-full px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none focus:border-[var(--accent-border)] ${inputCls}`}
             />
           </div>
         </div>
@@ -697,7 +697,7 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
           onChange={(e) => setCoverUrl(e.target.value || undefined)}
           placeholder="URL de la couverture (optionnel)"
           aria-label="URL de la couverture"
-          className={`w-full px-3 py-2 rounded-xl border text-sm outline-none focus:border-indigo-500 ${inputCls}`}
+ className={`w-full px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none focus:border-[var(--accent-border)] ${inputCls}`}
         />
 
         <div className="grid grid-cols-2 gap-3">
@@ -706,7 +706,7 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
             <select
               value={kind}
               onChange={(e) => changeKind(e.target.value as BookKind)}
-              className={`w-full mt-1 px-3 py-2 rounded-xl border text-sm outline-none cursor-pointer ${inputCls}`}
+ className={`w-full mt-1 px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none cursor-pointer ${inputCls}`}
             >
               <option value="book">Livre</option>
               <option value="manga">Manga / BD</option>
@@ -718,7 +718,7 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
             <select
               value={status}
               onChange={(e) => setStatusValue(e.target.value as BookStatus)}
-              className={`w-full mt-1 px-3 py-2 rounded-xl border text-sm outline-none cursor-pointer ${inputCls}`}
+ className={`w-full mt-1 px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none cursor-pointer ${inputCls}`}
             >
               <option value="reading">En cours</option>
               <option value="to_read">À lire</option>
@@ -731,7 +731,7 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
             <select
               value={unit}
               onChange={(e) => setUnit(e.target.value as ProgressUnit)}
-              className={`w-full mt-1 px-3 py-2 rounded-xl border text-sm outline-none cursor-pointer ${inputCls}`}
+ className={`w-full mt-1 px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none cursor-pointer ${inputCls}`}
             >
               <option value="pages">En pages</option>
               <option value="chapters">En chapitres</option>
@@ -749,20 +749,20 @@ function AddBookModal({ onClose }: { onClose: () => void }) {
                 value={totalPages}
                 onChange={(e) => setTotalPages(e.target.value)}
                 placeholder="Inconnu"
-                className={`w-full mt-1 px-3 py-2 rounded-xl border text-sm outline-none focus:border-indigo-500 ${inputCls}`}
+ className={`w-full mt-1 px-3 py-2 rounded-[var(--radius-md)] border text-sm outline-none focus:border-[var(--accent-border)] ${inputCls}`}
               />
             </div>
           )}
         </div>
 
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onClose} className={`px-4 py-2 rounded-xl text-sm font-semibold hover:bg-zinc-500/15 cursor-pointer ${muted}`}>
+          <button onClick={onClose} className={`px-4 py-2 rounded-[var(--radius-md)] text-sm font-semibold hover:bg-zinc-500/15 cursor-pointer ${muted}`}>
             Annuler
           </button>
           <button
             onClick={submit}
             disabled={!title.trim()}
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+ className="px-5 py-2 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Ajouter
           </button>

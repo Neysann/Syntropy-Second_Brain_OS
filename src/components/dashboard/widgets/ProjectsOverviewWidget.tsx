@@ -50,31 +50,31 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
   if (size === 'small') {
     return (
       <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5">
-            <FolderGit2 className="w-3.5 h-3.5 text-purple-500" />
+            <FolderGit2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>Projets</span>
           </span>
-          <Link href="/tasks" className="text-zinc-400 hover:text-purple-400">
+          <Link href="/tasks" className="text-zinc-400 hover:text-[var(--accent-text)]">
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div className="flex items-center gap-3 my-auto">
-          <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex flex-col items-center justify-center flex-shrink-0">
-            <span className="text-base font-black font-mono leading-none text-purple-400">{averageProgress}%</span>
+          <div className="w-12 h-12 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex flex-col items-center justify-center flex-shrink-0">
+            <span className="text-base font-black font-mono leading-none text-[var(--accent-text)]">{averageProgress}%</span>
             <span className="text-[8px] font-semibold text-zinc-400 uppercase tracking-tighter mt-0.5">Global</span>
           </div>
           <div className="min-w-0 flex-1">
-            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block truncate">
+            <span className="text-xs font-bold text-[var(--text-primary)] block truncate">
               {displayProjects[0]?.title || 'Aucun projet'}
             </span>
             <span className="text-[10px] text-zinc-400 font-mono block mt-0.5">
               {displayProjects[0]?.done || 0}/{displayProjects[0]?.total || 0} tâches faites
             </span>
-            <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full mt-1.5 overflow-hidden">
+            <div className="w-full h-1.5 bg-[var(--bg-subtle)] rounded-full mt-1.5 overflow-hidden">
               <div
-                className="h-full rounded-full bg-purple-500 transition-all duration-300"
+ className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
                 style={{ width: `${displayProjects[0]?.progress || 0}%` }}
               />
             </div>
@@ -96,21 +96,21 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
     return (
       <div className="flex flex-col h-full justify-between p-3.5 select-none space-y-2">
         <div className="flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200">
-            <FolderGit2 className="w-4 h-4 text-purple-500" />
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+            <FolderGit2 className="w-4 h-4 text-[var(--accent-text)]" />
             <span>Projets & Objectifs</span>
-            <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-purple-500/15 text-purple-400 font-bold">
+            <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold">
               {projects.length} actifs
             </span>
           </div>
 
-          <Link href="/tasks" className="text-[11px] text-zinc-400 hover:text-purple-400 transition-colors flex items-center gap-0.5">
+          <Link href="/tasks" className="text-[11px] text-zinc-400 hover:text-[var(--accent-text)] transition-colors flex items-center gap-0.5">
             Voir tous <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
 
         {displayProjects.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/40 border border-dashed border-zinc-200 dark:border-zinc-800">
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-dashed border-[var(--border-default)]">
             <span className="text-xs text-zinc-400">Aucun projet en cours</span>
           </div>
         ) : (
@@ -119,17 +119,17 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
               <Link
                 key={proj.id}
                 href="/tasks"
-                className="p-2.5 rounded-xl bg-zinc-50/90 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/60 hover:border-purple-500/40 transition-all flex flex-col gap-1.5 group"
+ className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--accent-border)] transition-all flex flex-col gap-1.5 group"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-zinc-800 dark:text-zinc-200 truncate group-hover:text-purple-500 transition-colors">
+                  <span className="font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-text)] transition-colors">
                     {proj.title}
                   </span>
-                  <span className="text-[10px] font-mono text-purple-400 font-bold">{proj.progress}%</span>
+                  <span className="text-[10px] font-mono text-[var(--accent-text)] font-bold">{proj.progress}%</span>
                 </div>
-                <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-purple-500 transition-all duration-300"
+ className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
                     style={{ width: `${proj.progress}%` }}
                   />
                 </div>
@@ -150,15 +150,15 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
   // =========================================================================
   return (
     <div className="flex flex-col h-full p-4 select-none space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+          <div className="p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
             <FolderGit2 className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-sm font-bold flex items-center gap-1.5">
               <span>Vue d'ensemble des Projets</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-purple-500/15 text-purple-400 border border-purple-500/30 font-semibold">
+              <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] font-semibold">
                 Progression globale : {averageProgress}%
               </span>
             </h3>
@@ -167,7 +167,7 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
 
         <Link
           href="/tasks"
-          className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white transition-colors"
+ className="flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] transition-colors"
         >
           <span>Espace Projets & Kanban</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -179,22 +179,22 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
           <Link
             key={proj.id}
             href="/tasks"
-            className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between hover:border-purple-500/50 transition-all group"
+ className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between hover:border-[var(--accent-border)] transition-all group"
           >
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-bold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-purple-400 transition-colors">
+                <span className="font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-text)] transition-colors">
                   {proj.title}
                 </span>
-                <span className="font-mono text-purple-400 font-bold text-[11px]">{proj.progress}%</span>
+                <span className="font-mono text-[var(--accent-text)] font-bold text-[11px]">{proj.progress}%</span>
               </div>
               <p className="text-[10px] text-zinc-400 line-clamp-1">{proj.subtitle}</p>
             </div>
 
             <div className="mt-3 space-y-1.5">
-              <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-purple-500 transition-all duration-300"
+ className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
                   style={{ width: `${proj.progress}%` }}
                 />
               </div>

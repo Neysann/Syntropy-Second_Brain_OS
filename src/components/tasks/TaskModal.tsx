@@ -120,7 +120,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     }
   };
 
-  const inputClasses = `w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-indigo-500 transition-colors ${
+  const inputClasses = `w-full px-3.5 py-2.5 rounded-[var(--radius-md)] border text-sm focus:outline-none focus:border-[var(--accent-border)] transition-colors ${
     theme === 'dark'
       ? 'border-zinc-700/80 bg-zinc-950/50 text-zinc-100 placeholder:text-zinc-500'
       : 'border-zinc-300 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400'
@@ -131,9 +131,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-150">
       <div
-        className={`w-full max-w-lg rounded-2xl shadow-2xl border overflow-hidden
+ className={`w-full max-w-lg rounded-[var(--radius-md)] shadow-2xl border overflow-hidden
           ${
             theme === 'dark'
               ? 'bg-zinc-900 border-zinc-800 text-zinc-100 shadow-zinc-950/80'
@@ -143,14 +143,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-inherit">
           <div className="flex items-center gap-2">
-            <CheckSquare className="w-5 h-5 text-indigo-500 dark:text-indigo-400" />
+            <CheckSquare className="w-5 h-5 text-[var(--accent-text)] " />
             <h2 className="text-base font-semibold">
               {taskToEdit ? 'Modifier la tâche' : 'Nouvelle tâche'}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
+ className="p-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-elevated)] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -167,7 +167,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Rédiger le rapport d'étape..."
-              className={inputClasses}
+ className={inputClasses}
               autoFocus
             />
           </div>
@@ -181,7 +181,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Détails, liens ou contexte..."
-              className={`${inputClasses} resize-none`}
+ className={`${inputClasses} resize-none`}
             />
           </div>
 
@@ -193,7 +193,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                className={inputClasses}
+ className={inputClasses}
               >
                 <option value="todo">À faire</option>
                 <option value="in_progress">En cours</option>
@@ -208,7 +208,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className={inputClasses}
+ className={inputClasses}
               >
                 <option value="low">Basse</option>
                 <option value="medium">Moyenne</option>
@@ -226,7 +226,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ParaCategory)}
-                className={inputClasses}
+ className={inputClasses}
               >
                 <option value="project">Projet</option>
                 <option value="area">Domaine</option>
@@ -242,7 +242,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <select
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
-                className={inputClasses}
+ className={inputClasses}
               >
                 <option value="">Aucun projet lié</option>
                 {projects.map((p) => (
@@ -263,7 +263,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className={inputClasses}
+ className={inputClasses}
               />
             </div>
 
@@ -276,7 +276,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="dev, urgent, ui"
-                className={inputClasses}
+ className={inputClasses}
               />
             </div>
           </div>
@@ -286,7 +286,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex items-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 px-3 py-2 rounded-xl hover:bg-rose-500/10 transition-colors"
+ className="flex items-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 px-3 py-2 rounded-[var(--radius-md)] hover:bg-rose-500/10 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
                 Supprimer
@@ -299,14 +299,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+ className="px-4 py-2 rounded-[var(--radius-md)] text-sm font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || !title.trim()}
-                className="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition-all disabled:opacity-50"
+ className="px-5 py-2 rounded-[var(--radius-md)] text-sm font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] shadow-lg transition-all disabled:opacity-50"
               >
                 {isSubmitting ? 'Enregistrement...' : taskToEdit ? 'Mettre à jour' : 'Créer la tâche'}
               </button>

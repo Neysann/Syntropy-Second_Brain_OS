@@ -446,7 +446,7 @@ export default function DesktopSettingsSection({
     <div className="space-y-6">
       {/* Bannière Header Desktop */}
       <div
-        className={`p-6 rounded-3xl border transition-all ${
+ className={`p-6 rounded-[var(--radius-md)] border transition-all ${
           isDark
             ? 'bg-gradient-to-br from-zinc-900/90 via-cyan-950/20 to-zinc-900/90 border-cyan-500/20 shadow-xl shadow-cyan-950/10'
             : 'bg-gradient-to-br from-white via-cyan-50/40 to-white border-cyan-200 shadow-sm'
@@ -454,7 +454,7 @@ export default function DesktopSettingsSection({
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-inner flex-shrink-0">
+            <div className="w-12 h-12 rounded-[var(--radius-md)] bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-inner flex-shrink-0">
               <Laptop className="w-6 h-6" />
             </div>
             <div>
@@ -480,7 +480,7 @@ export default function DesktopSettingsSection({
             <button
               type="button"
               onClick={handleOpenDistFolder}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
+ className={`px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
                 isDark
                   ? 'bg-zinc-800/80 hover:bg-zinc-700 border-zinc-700 text-zinc-200'
                   : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-800'
@@ -493,7 +493,7 @@ export default function DesktopSettingsSection({
             <button
               type="button"
               onClick={handleQuitApp}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center gap-1.5 transition-all cursor-pointer"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center gap-1.5 transition-all cursor-pointer"
               title="Fermer et quitter complètement Syntropy OS"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -507,14 +507,14 @@ export default function DesktopSettingsSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Lancement au Démarrage de Windows */}
         <div
-          className={`p-5 rounded-2xl border transition-colors ${
+ className={`p-5 rounded-[var(--radius-md)] border transition-colors ${
             isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
           }`}
         >
           <div className="flex items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Monitor className="w-4 h-4 text-purple-400" />
+                <Monitor className="w-4 h-4 text-[var(--accent-text)]" />
                 <span className={`text-xs font-bold ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
                   Lancement au Démarrage de Windows
                 </span>
@@ -527,9 +527,9 @@ export default function DesktopSettingsSection({
             <button
               type="button"
               onClick={handleToggleAutoStart}
-              className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer flex-shrink-0 ${
+ className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer flex-shrink-0 ${
                 autoStartEnabled
-                  ? 'bg-purple-600 justify-end'
+                  ? 'bg-[var(--accent)] justify-end'
                   : isDark
                   ? 'bg-zinc-800 justify-start'
                   : 'bg-zinc-300 justify-start'
@@ -542,7 +542,7 @@ export default function DesktopSettingsSection({
           <div className="mt-3 pt-3 border-t border-zinc-800/40 flex items-center justify-between text-[11px]">
             <span className="text-zinc-500">Statut système :</span>
             <span
-              className={`font-mono font-semibold ${
+ className={`font-mono font-semibold ${
                 autoStartEnabled ? 'text-emerald-400' : 'text-zinc-500'
               }`}
             >
@@ -553,7 +553,7 @@ export default function DesktopSettingsSection({
 
         {/* Action de fermeture de la croix [X] */}
         <div
-          className={`p-5 rounded-2xl border transition-colors ${
+ className={`p-5 rounded-[var(--radius-md)] border transition-colors ${
             isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
           }`}
         >
@@ -577,16 +577,16 @@ export default function DesktopSettingsSection({
               <button
                 type="button"
                 onClick={() => handleToggleCloseToTray(true)}
-                className={`p-2 rounded-xl text-xs font-medium border text-left transition-all cursor-pointer ${
+ className={`p-2 rounded-[var(--radius-md)] text-xs font-medium border text-left transition-all cursor-pointer ${
                   closeToTray
-                    ? 'bg-purple-500/15 border-purple-500/40 text-purple-300 font-semibold'
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] font-semibold'
                     : isDark
                     ? 'bg-zinc-800/50 border-zinc-700/60 text-zinc-400 hover:text-zinc-200'
                     : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:text-zinc-900'
                 }`}
               >
                 <div className="flex items-center gap-1.5 mb-1">
-                  <Layers className="w-3.5 h-3.5 text-purple-400" />
+                  <Layers className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>Réduire au Tray</span>
                 </div>
                 <div className="text-[10px] text-zinc-500 leading-tight">
@@ -597,7 +597,7 @@ export default function DesktopSettingsSection({
               <button
                 type="button"
                 onClick={() => handleToggleCloseToTray(false)}
-                className={`p-2 rounded-xl text-xs font-medium border text-left transition-all cursor-pointer ${
+ className={`p-2 rounded-[var(--radius-md)] text-xs font-medium border text-left transition-all cursor-pointer ${
                   !closeToTray
                     ? 'bg-red-500/15 border-red-500/40 text-red-300 font-semibold'
                     : isDark
@@ -620,7 +620,7 @@ export default function DesktopSettingsSection({
 
       {/* SECTION 2 : PRISE DE NOTES RAPIDES (QUICK CAPTURE) */}
       <div
-        className={`p-5 rounded-2xl border transition-colors ${
+ className={`p-5 rounded-[var(--radius-md)] border transition-colors ${
           isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
         }`}
       >
@@ -644,7 +644,7 @@ export default function DesktopSettingsSection({
             <button
               type="button"
               onClick={handleTriggerQuickCapture}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
+ className="px-3.5 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Ouvrir immédiatement la fenêtre de capture rapide"
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -671,7 +671,7 @@ export default function DesktopSettingsSection({
                     handleApplyShortcut(val);
                   }
                 }}
-                className={`text-xs px-2.5 py-1.5 rounded-xl border font-mono outline-none transition-all cursor-pointer ${
+ className={`text-xs px-2.5 py-1.5 rounded-[var(--radius-md)] border font-mono outline-none transition-all cursor-pointer ${
                   isDark
                     ? 'bg-zinc-950 border-zinc-700 text-zinc-200 focus:border-cyan-500'
                     : 'bg-zinc-50 border-zinc-300 text-zinc-800 focus:border-cyan-600'
@@ -681,7 +681,7 @@ export default function DesktopSettingsSection({
                   <option
                     key={opt.id}
                     value={opt.id}
-                    className={isDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}
+ className={isDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}
                   >
                     {opt.label}
                   </option>
@@ -693,7 +693,7 @@ export default function DesktopSettingsSection({
                   type="button"
                   disabled={isUpdatingShortcut}
                   onClick={() => handleApplyShortcut('Alt+Space')}
-                  className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 flex items-center gap-1 transition-colors cursor-pointer"
+ className="px-2.5 py-1.5 rounded-[var(--radius-md)] text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 flex items-center gap-1 transition-colors cursor-pointer"
                   title="Réinitialiser sur Alt+Espace"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -705,7 +705,7 @@ export default function DesktopSettingsSection({
 
           {selectedShortcutOption === 'custom' && (
             <div
-              className={`p-2.5 rounded-xl border ${
+ className={`p-2.5 rounded-[var(--radius-md)] border ${
                 isDark ? 'bg-zinc-950/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
               } flex flex-col sm:flex-row items-stretch sm:items-center gap-2`}
             >
@@ -714,7 +714,7 @@ export default function DesktopSettingsSection({
                 value={customShortcutInput}
                 onChange={(e) => setCustomShortcutInput(e.target.value)}
                 placeholder="Ex: CommandOrControl+Shift+J ou Alt+F11"
-                className={`flex-1 text-xs px-3 py-1.5 rounded-lg border font-mono outline-none transition-all ${
+ className={`flex-1 text-xs px-3 py-1.5 rounded-[var(--radius-sm)] border font-mono outline-none transition-all ${
                   isDark
                     ? 'bg-zinc-900 border-zinc-700 text-zinc-100 focus:border-cyan-500'
                     : 'bg-white border-zinc-300 text-zinc-900 focus:border-cyan-600'
@@ -724,7 +724,7 @@ export default function DesktopSettingsSection({
                 type="button"
                 disabled={isUpdatingShortcut || !customShortcutInput.trim()}
                 onClick={() => handleApplyShortcut(customShortcutInput)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+ className="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Appliquer</span>
@@ -749,7 +749,7 @@ export default function DesktopSettingsSection({
           <button
             type="button"
             onClick={() => handleToggleQuickCaptureAutoClose(!quickCaptureAutoClose)}
-            className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer flex-shrink-0 ${
+ className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer flex-shrink-0 ${
               quickCaptureAutoClose
                 ? 'bg-cyan-500 justify-end'
                 : isDark
@@ -764,14 +764,14 @@ export default function DesktopSettingsSection({
 
       {/* SECTION 3 : BARRE DES TÂCHES & SYSTEM TRAY */}
       <div
-        className={`p-5 rounded-2xl border transition-colors ${
+ className={`p-5 rounded-[var(--radius-md)] border transition-colors ${
           isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
         }`}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)] animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(168,85,247,0.8)] animate-pulse" />
               <span className={`text-xs font-bold ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
                 Icône System Tray & Clic Gauche
               </span>
@@ -785,9 +785,9 @@ export default function DesktopSettingsSection({
             <button
               type="button"
               onClick={() => handleChangeTrayClickAction('toggle-app')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-medium border transition-all cursor-pointer ${
                 trayClickAction === 'toggle-app'
-                  ? 'bg-purple-500/20 border-purple-500/50 text-purple-300 font-semibold'
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] font-semibold'
                   : isDark
                   ? 'bg-zinc-800/60 border-zinc-700 text-zinc-400 hover:text-zinc-200'
                   : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:text-zinc-900'
@@ -798,7 +798,7 @@ export default function DesktopSettingsSection({
             <button
               type="button"
               onClick={() => handleChangeTrayClickAction('open-quick-capture')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-medium border transition-all cursor-pointer ${
                 trayClickAction === 'open-quick-capture'
                   ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 font-semibold'
                   : isDark
@@ -822,7 +822,7 @@ export default function DesktopSettingsSection({
 
       {/* SECTION 4 : PERFORMANCE, GPU & MAINTENANCE DU CACHE */}
       <div
-        className={`p-5 rounded-2xl border transition-colors ${
+ className={`p-5 rounded-[var(--radius-md)] border transition-colors ${
           isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
         }`}
       >
@@ -842,7 +842,7 @@ export default function DesktopSettingsSection({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Accélération matérielle GPU */}
             <div
-              className={`p-4 rounded-xl border ${
+ className={`p-4 rounded-[var(--radius-md)] border ${
                 isDark ? 'bg-zinc-950/40 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
               } flex flex-col justify-between gap-3`}
             >
@@ -857,7 +857,7 @@ export default function DesktopSettingsSection({
                   <button
                     type="button"
                     onClick={() => handleToggleHardwareAcceleration(!hardwareAcceleration)}
-                    className={`w-11 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${
+ className={`w-11 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer flex-shrink-0 ${
                       hardwareAcceleration
                         ? 'bg-amber-500 justify-end'
                         : isDark
@@ -874,7 +874,7 @@ export default function DesktopSettingsSection({
               </div>
 
               {hasGpuSettingChanged && (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2 text-[11px]">
+                <div className="p-2.5 rounded-[var(--radius-sm)] bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2 text-[11px]">
                   <span className="text-amber-400 flex items-center gap-1.5">
                     <Info className="w-3.5 h-3.5 flex-shrink-0" />
                     <span>Redémarrage requis</span>
@@ -882,7 +882,7 @@ export default function DesktopSettingsSection({
                   <button
                     type="button"
                     onClick={handleRelaunchApp}
-                    className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-black font-semibold text-[10px] transition-colors cursor-pointer"
+ className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-black font-semibold text-[10px] transition-colors cursor-pointer"
                   >
                     Redémarrer
                   </button>
@@ -892,7 +892,7 @@ export default function DesktopSettingsSection({
 
             {/* Vider le cache Desktop */}
             <div
-              className={`p-4 rounded-xl border ${
+ className={`p-4 rounded-[var(--radius-md)] border ${
                 isDark ? 'bg-zinc-950/40 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
               } flex flex-col justify-between gap-3`}
             >
@@ -913,7 +913,7 @@ export default function DesktopSettingsSection({
                   type="button"
                   disabled={isClearingCache}
                   onClick={handleClearDesktopCache}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
+ className={`px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
                     isDark
                       ? 'bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-cyan-300'
                       : 'bg-white hover:bg-zinc-100 border-zinc-300 text-cyan-700'
@@ -935,7 +935,7 @@ export default function DesktopSettingsSection({
 
       {/* SECTION 6 : NOTIFICATIONS NATIVES WINDOWS TOAST */}
       <div
-        className={`p-5 rounded-2xl border transition-colors ${
+ className={`p-5 rounded-[var(--radius-md)] border transition-colors ${
           isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
         }`}
       >
@@ -955,7 +955,7 @@ export default function DesktopSettingsSection({
           <button
             type="button"
             onClick={handleTriggerTestNotification}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0"
+ className="px-3.5 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0"
           >
             <BellRing className="w-3.5 h-3.5" />
             <span>Envoyer Toast de test</span>
@@ -969,7 +969,7 @@ export default function DesktopSettingsSection({
 
       {/* SECTION 7 : SYSTÈME DE FICHIERS LOCAL & SAUVEGARDES */}
       <div
-        className={`p-5 rounded-2xl border transition-colors ${
+ className={`p-5 rounded-[var(--radius-md)] border transition-colors ${
           isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-white border-zinc-200'
         }`}
       >
@@ -990,7 +990,7 @@ export default function DesktopSettingsSection({
               </p>
               <div className="flex items-center gap-2 pt-1">
                 <span className="text-[11px] text-zinc-500">Dossier cible :</span>
-                <code className="text-[11px] font-mono text-purple-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800 truncate max-w-sm">
+                <code className="text-[11px] font-mono text-[var(--accent-text)] bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800 truncate max-w-sm">
                   {localBackupFolder || 'Aucun dossier sélectionné (Cliquez sur Parcourir)'}
                 </code>
               </div>
@@ -1000,7 +1000,7 @@ export default function DesktopSettingsSection({
               <button
                 type="button"
                 onClick={handleSelectLocalFolder}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Folder className="w-3.5 h-3.5 text-zinc-400" />
                 <span>Parcourir...</span>
@@ -1010,7 +1010,7 @@ export default function DesktopSettingsSection({
                 type="button"
                 onClick={handleExportLocalJsonBackup}
                 disabled={isExportingLocal}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] flex items-center gap-1.5 transition-colors cursor-pointer"
                 title="Sauvegarder les données au format JSON dans le dossier local"
               >
                 <Database className="w-3.5 h-3.5" />
@@ -1021,7 +1021,7 @@ export default function DesktopSettingsSection({
                 type="button"
                 onClick={handleExportLocalNotesMarkdown}
                 disabled={isExportingLocal}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
+ className="px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
                 title="Exporter toutes les notes en fichiers Markdown (.md)"
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -1034,7 +1034,7 @@ export default function DesktopSettingsSection({
           <div className={`pt-3.5 border-t ${isDark ? 'border-zinc-800/60' : 'border-zinc-100'} flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
             <div>
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-purple-400" />
+                <Clock className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                 <span className={`text-xs font-semibold ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
                   Fréquence de sauvegarde automatique
                 </span>
@@ -1056,9 +1056,9 @@ export default function DesktopSettingsSection({
                   key={mode.id}
                   type="button"
                   onClick={() => handleChangeAutoBackupInterval(mode.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+ className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-medium border transition-all cursor-pointer ${
                     autoBackupInterval === mode.id
-                      ? 'bg-purple-600/20 border-purple-500/50 text-purple-300 font-semibold'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] font-semibold'
                       : isDark
                       ? 'bg-zinc-800/60 border-zinc-700 text-zinc-400 hover:text-zinc-200'
                       : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:text-zinc-900'

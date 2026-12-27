@@ -87,13 +87,13 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   const renderMenu = () => (
     <div
       ref={menuRef}
-      className="relative flex-shrink-0"
+ className="relative flex-shrink-0"
       onClick={(e) => e.stopPropagation()}
     >
       <button
         type="button"
         onClick={() => setMenuOpen((prev) => !prev)}
-        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+ className={`p-1.5 rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
           isDark
             ? 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
             : 'text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100'
@@ -106,7 +106,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
       {menuOpen && (
         <div
-          className={`absolute right-0 top-full mt-1 w-56 rounded-xl border p-1 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-100 ${
+ className={`absolute right-0 top-full mt-1 w-56 rounded-[var(--radius-md)] border p-1 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-100 ${
             isDark
               ? 'bg-zinc-900 border-zinc-700/80 text-zinc-200'
               : 'bg-white border-zinc-200 text-zinc-800'
@@ -120,7 +120,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   setMenuOpen(false);
                   onTogglePin(note);
                 }}
-                className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+ className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium cursor-pointer transition-colors ${
                   isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                 }`}
               >
@@ -131,7 +131,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowMoveList(true)}
-                className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+ className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium cursor-pointer transition-colors ${
                   isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
                 }`}
               >
@@ -147,7 +147,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   setMenuOpen(false);
                   onDelete(note.id);
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-red-500 hover:bg-red-500/10 cursor-pointer transition-colors"
+ className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium text-red-500 hover:bg-red-500/10 cursor-pointer transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Supprimer</span>
@@ -158,7 +158,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowMoveList(false)}
-                className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold mb-1 cursor-pointer ${
+ className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded-[var(--radius-sm)] text-[11px] font-semibold mb-1 cursor-pointer ${
                   isDark ? 'text-zinc-400 hover:bg-zinc-800' : 'text-zinc-500 hover:bg-zinc-100'
                 }`}
               >
@@ -172,7 +172,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   setMenuOpen(false);
                   onMoveToFolder(note.id, undefined);
                 }}
-                className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+ className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[var(--radius-sm)] text-xs cursor-pointer transition-colors ${
                   !note.folderId
                     ? 'bg-[var(--accent-subtle,rgba(99,102,241,0.14))] text-[var(--accent-text,#818cf8)] font-semibold'
                     : isDark
@@ -194,7 +194,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                       setMenuOpen(false);
                       onMoveToFolder(note.id, f.id);
                     }}
-                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+ className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[var(--radius-sm)] text-xs cursor-pointer transition-colors ${
                       isCurrent
                         ? 'bg-[var(--accent-subtle,rgba(99,102,241,0.14))] text-[var(--accent-text,#818cf8)] font-semibold'
                         : isDark
@@ -208,7 +208,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                         <span className="text-xs flex-shrink-0">{f.icon}</span>
                       ) : (
                         <Folder
-                          className="w-3 h-3 flex-shrink-0"
+ className="w-3 h-3 flex-shrink-0"
                           style={{ color: f.color || '#6366f1' }}
                         />
                       )}
@@ -241,7 +241,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             onOpen(note.id);
           }
         }}
-        className={`group flex items-center gap-3 px-3.5 py-3 rounded-xl border transition-all cursor-pointer ${
+ className={`group flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] border transition-all cursor-pointer ${
           isDragging ? 'opacity-40 scale-[0.98]' : ''
         } ${
           isDark
@@ -250,7 +250,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         }`}
       >
         <div
-          className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+ className="w-9 h-9 rounded-[var(--radius-md)] flex items-center justify-center flex-shrink-0"
           style={{
             backgroundColor: isInk ? 'rgba(168,85,247,0.14)' : 'var(--accent-subtle, rgba(99,102,241,0.12))',
             color: isInk ? '#c084fc' : 'var(--accent-text, #818cf8)',
@@ -274,7 +274,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
           {showFolderBadge && noteFolder && (
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium border ${
+ className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-[11px] font-medium border ${
                 isDark
                   ? 'border-zinc-800 bg-zinc-950/60 text-zinc-300'
                   : 'border-zinc-200 bg-zinc-50 text-zinc-600'
@@ -284,7 +284,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <span>{getFolderEmoji(noteFolder.icon)}</span>
               ) : (
                 <span
-                  className="w-2 h-2 rounded-full"
+ className="w-2 h-2 rounded-full"
                   style={{ backgroundColor: noteFolder.color || '#6366f1' }}
                 />
               )}
@@ -322,7 +322,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           onOpen(note.id);
         }
       }}
-      className={`group flex flex-col rounded-2xl border overflow-hidden transition-all duration-150 cursor-pointer h-full ${
+ className={`group flex flex-col rounded-[var(--radius-md)] border overflow-hidden transition-all duration-150 cursor-pointer h-full ${
         isDragging ? 'opacity-40 scale-[0.98]' : 'hover:-translate-y-0.5'
       } ${
         isDark
@@ -332,7 +332,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
     >
       {/* Zone d'aperçu */}
       <div
-        className={`relative h-28 p-3.5 overflow-hidden border-b ${
+ className={`relative h-28 p-3.5 overflow-hidden border-b ${
           isDark ? 'border-zinc-800/70' : 'border-zinc-100'
         }`}
         style={
@@ -350,16 +350,16 @@ export const NoteCard: React.FC<NoteCardProps> = ({
       >
         {isInk ? (
           <div className="h-full flex flex-col items-center justify-center gap-1.5">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center border border-purple-500/25">
+            <div className="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center border border-[var(--accent-border)]">
               <PenTool className="w-5 h-5" />
             </div>
-            <span className={`text-[10px] font-semibold tracking-wide uppercase ${isDark ? 'text-purple-300/80' : 'text-purple-600/80'}`}>
+            <span className={`text-[10px] font-semibold tracking-wide uppercase ${isDark ? 'text-[var(--accent-text)]/80' : 'text-[var(--accent-text)]/80'}`}>
               Manuscrit
             </span>
           </div>
         ) : (
           <p
-            className={`text-[12px] leading-relaxed line-clamp-4 ${
+ className={`text-[12px] leading-relaxed line-clamp-4 ${
               excerpt
                 ? isDark
                   ? 'text-zinc-300/90'
@@ -377,7 +377,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
           {note.isPinned && (
             <span
-              className="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center backdrop-blur-xs"
+ className="w-6 h-6 rounded-[var(--radius-sm)] bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center backdrop-blur-xs"
               title="Note épinglée"
             >
               <Pin className="w-3 h-3" />
@@ -385,7 +385,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           )}
           {inlineInkCount > 0 && !isInk && (
             <span
-              className="px-1.5 h-6 rounded-lg bg-purple-500/15 border border-purple-500/25 text-purple-400 flex items-center gap-1 text-[10px] font-semibold backdrop-blur-xs"
+ className="px-1.5 h-6 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-text)] flex items-center gap-1 text-[10px] font-semibold backdrop-blur-xs"
               title={`${inlineInkCount} bloc(s) manuscrit(s)`}
             >
               <PenTool className="w-2.5 h-2.5" />
@@ -423,7 +423,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <div className="flex items-center gap-1.5 flex-wrap">
             {showFolderBadge && noteFolder && (
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border ${
+ className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border ${
                   isDark
                     ? 'border-zinc-800 bg-zinc-950/60 text-zinc-300'
                     : 'border-zinc-200 bg-zinc-50 text-zinc-600'
@@ -433,7 +433,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   <span>{noteFolder.icon}</span>
                 ) : (
                   <span
-                    className="w-1.5 h-1.5 rounded-full"
+ className="w-1.5 h-1.5 rounded-full"
                     style={{ backgroundColor: noteFolder.color || '#6366f1' }}
                   />
                 )}
@@ -443,7 +443,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             {note.tags?.slice(0, 2).map((tag) => (
               <span
                 key={tag}
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium ${
+ className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium ${
                   isDark ? 'bg-zinc-800/80 text-zinc-400' : 'bg-zinc-100 text-zinc-600'
                 }`}
               >
