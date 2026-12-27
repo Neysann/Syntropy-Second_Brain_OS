@@ -2,6 +2,14 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.5.1] - 2026-12-27 (Correctif CI GitHub Actions : Node 22 & Capacitor 8.7.2)
+--------------------------------------------------------------------------------
+1. Correction de l'échec du build Android (`v3.5.0`) :
+- Alignement des 3 paquets Capacitor sur **`^8.7.2`** (`@capacitor/core`, `@capacitor/android`, `@capacitor/cli`), compatible **Node 22** en local comme en CI.
+- Passage de **`node-version: 20` → `node-version: 22`** sur `build-windows` et `build-android` dans `.github/workflows/release.yml`.
+- Installation préventive d'Android SDK **API 36** (`platforms;android-36`, `build-tools;36.0.0`) avant Gradle.
+- Résilience du job `publish-release` : publie les artifacts réussis même si l'une des deux plateformes rencontre une erreur.
+
 #### [V3.5.0] - 2026-12-27 (Application Android .apk via Capacitor & Onglet Application)
 --------------------------------------------------------------------------------
 1. Paramètres → Onglet « Application » (`src/app/settings/page.tsx`) :

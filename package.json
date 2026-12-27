@@ -1,6 +1,6 @@
 {
   "name": "syntropy-os",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -17,8 +17,8 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/core": "^9.2.1",
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
     "@tiptap/extension-color": "^3.35.3",
     "@tiptap/extension-highlight": "^3.35.3",
     "@tiptap/extension-image": "^3.35.3",

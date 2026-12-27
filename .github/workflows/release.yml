@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
@@ -58,7 +58,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Setup Java 21
@@ -78,6 +78,13 @@ jobs:
 
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
+
+      - name: Ensure Android SDK 36 installed
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" || true
+          fi
 
       - name: Decode Android Keystore (if configured)
         id: keystore
@@ -129,16 +136,19 @@ jobs:
   publish-release:
     name: Publish Unified GitHub Release
     needs: [build-windows, build-android]
+    if: always() && (needs.build-windows.result == 'success' || needs.build-android.result == 'success')
     runs-on: ubuntu-latest
 
     steps:
       - name: Download Windows artifacts
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: windows-release
           path: release-assets
 
       - name: Download Android artifact
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: android-release
@@ -152,6 +162,7 @@ jobs:
           draft: false
           prerelease: false
           generate_release_notes: true
+          fail_on_unmatched_files: false
           files: |
             release-assets/*.exe
             release-assets/latest.yml
