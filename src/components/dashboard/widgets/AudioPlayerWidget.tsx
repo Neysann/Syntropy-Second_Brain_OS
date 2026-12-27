@@ -21,6 +21,9 @@ import {
   ListMusic,
 } from 'lucide-react';
 import { AudioPlayerWidgetSettings, WidgetSize } from '@/types/dashboard';
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '@/lib/core/firebase';
+import { useAuth } from '@/context/AuthContext';
 
 interface PCMediaInfo {
   title?: string;
@@ -132,19 +135,77 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     };
   }, []);
 
-  // Charger les playlists depuis LocalStorage
+  const { user } = useAuth();
+  const lastPlaylistsSigRef = useRef<string>('');
+
+  // Charger les playlists depuis LocalStorage (cache instantané)
   useEffect(() => {
     try {
       const saved = localStorage.getItem('syntropy_user_playlists');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
+          lastPlaylistsSigRef.current = JSON.stringify(parsed);
           setPlaylists(parsed);
           setActivePlaylist(parsed[0]);
         }
       }
     } catch (_) {}
   }, []);
+
+  // Synchronisation temps réel Firestore des playlists audio
+  useEffect(() => {
+    if (!user || !isFirebaseConfigured || !db) return;
+    const ref = doc(db, 'users', user.uid, 'settings', 'audio_playlists');
+
+    const unsubscribe = onSnapshot(
+      ref,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as { playlists?: unknown };
+          if (Array.isArray(data.playlists)) {
+            const clean = JSON.parse(JSON.stringify(data.playlists)) as typeof playlists;
+            const sig = JSON.stringify(clean);
+            if (sig === lastPlaylistsSigRef.current) return;
+            lastPlaylistsSigRef.current = sig;
+            setPlaylists(clean);
+            setActivePlaylist((prev) => clean.find((p) => p.id === prev?.id) || clean[0] || prev);
+            try {
+              localStorage.setItem('syntropy_user_playlists', sig);
+            } catch (_) {}
+          }
+        } else {
+          try {
+            const saved = localStorage.getItem('syntropy_user_playlists');
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                const clean = JSON.parse(JSON.stringify(parsed));
+                lastPlaylistsSigRef.current = JSON.stringify(clean);
+                setDoc(ref, { playlists: clean, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+              }
+            }
+          } catch (_) {}
+        }
+      },
+      (err) => console.warn('Erreur sync playlists audio :', err)
+    );
+
+    return () => unsubscribe();
+  }, [user]);
+
+  const persistPlaylists = (updated: typeof playlists) => {
+    const clean = JSON.parse(JSON.stringify(updated)) as typeof playlists;
+    const sig = JSON.stringify(clean);
+    lastPlaylistsSigRef.current = sig;
+    try {
+      localStorage.setItem('syntropy_user_playlists', sig);
+    } catch (_) {}
+    if (user && isFirebaseConfigured && db) {
+      const ref = doc(db, 'users', user.uid, 'settings', 'audio_playlists');
+      setDoc(ref, { playlists: clean, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+    }
+  };
 
   // Contrôles média Windows (Play, Pause, Suivant, Précédent)
   const handleControlPcMedia = async (action: 'play' | 'pause' | 'toggle' | 'next' | 'previous') => {
@@ -296,9 +357,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     setNewPlaylistTitle('');
     setNewPlaylistUrl('');
     setIsAddingPlaylist(false);
-    try {
-      localStorage.setItem('syntropy_user_playlists', JSON.stringify(updated));
-    } catch (_) {}
+    persistPlaylists(updated);
   };
 
   const handleDeletePlaylist = (id: string, e: React.MouseEvent) => {
@@ -306,9 +365,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     const updated = playlists.filter((p) => p.id !== id);
     setPlaylists(updated);
     if (activePlaylist.id === id && updated.length > 0) setActivePlaylist(updated[0]);
-    try {
-      localStorage.setItem('syntropy_user_playlists', JSON.stringify(updated));
-    } catch (_) {}
+    persistPlaylists(updated);
   };
 
   // Déterminer le nom lisible de l'application PC active

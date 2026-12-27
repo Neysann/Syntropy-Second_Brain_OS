@@ -2,6 +2,17 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.5.3] - 2026-12-27 (Synchronisation Temps Réel du Tableau de Bord)
+--------------------------------------------------------------------------------
+1. Disposition & réglages des widgets synchronisés (`src/app/page.tsx`) :
+- Synchronisation temps réel via Firestore `onSnapshot` (`users/{uid}/settings/dashboard`) entre tous les navigateurs, **Windows `.exe`** et **Android `.apk`**.
+- Synchronise les widgets actifs, leur ordre, leurs tailles et leurs réglages internes (météo, horloge, etc.), avec migration automatique de la disposition locale lors de la 1ère connexion.
+- Cache local `localStorage` conservé pour un démarrage instantané et hors-ligne.
+
+2. Widgets Audio & Pomodoro synchronisés (`AudioPlayerWidget.tsx`, `FocusTimerWidget.tsx`) :
+- **Playlists Audio** : synchronisation temps réel (`users/{uid}/settings/audio_playlists`) + migration initiale automatique.
+- **Compteur Pomodoro quotidien** : synchronisation temps réel (`users/{uid}/settings/pomodoro`) avec réinitialisation propre chaque nouveau jour (`YYYY-MM-DD`).
+
 #### [V3.5.2] - 2026-12-27 (Release Android Signée avec Keystore Définitif)
 --------------------------------------------------------------------------------
 1. Première compilation Release signée de l'application Android (`.apk`) :

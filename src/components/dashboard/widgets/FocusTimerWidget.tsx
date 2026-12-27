@@ -3,6 +3,17 @@
 import React, { useState, useEffect } from 'react';
 import { Timer, Play, Pause, RotateCcw, Settings, Flame, Coffee, Zap } from 'lucide-react';
 import { FocusTimerWidgetSettings, WidgetSize } from '@/types/dashboard';
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '@/lib/core/firebase';
+import { useAuth } from '@/context/AuthContext';
+
+function getTodayKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 interface FocusTimerWidgetProps {
   size?: WidgetSize;
@@ -15,6 +26,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
   settings,
   onOpenSettings,
 }) => {
+  const { user } = useAuth();
   const focusMinutes = settings?.focusDuration || 25;
   const breakMinutes = settings?.breakDuration || 5;
   const soundAlert = settings?.soundAlert ?? true;
@@ -25,10 +37,45 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
   const [completedSessions, setCompletedSessions] = useState<number>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('syntropy_pomodoro_completed_today');
-      return saved ? parseInt(saved, 10) : 0;
+      return saved ? parseInt(saved, 10) || 0 : 0;
     }
     return 0;
   });
+
+  // Synchronisation temps réel Firestore du compteur Pomodoro quotidien
+  useEffect(() => {
+    if (!user || !isFirebaseConfigured || !db) return;
+    const today = getTodayKey();
+    const ref = doc(db, 'users', user.uid, 'settings', 'pomodoro');
+
+    const unsubscribe = onSnapshot(
+      ref,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as { date?: string; count?: number };
+          const cloudCount = data.date === today && typeof data.count === 'number' ? data.count : 0;
+          setCompletedSessions(cloudCount);
+          try {
+            localStorage.setItem('syntropy_pomodoro_completed_today', String(cloudCount));
+          } catch {
+            // ignore
+          }
+        } else {
+          try {
+            const saved = parseInt(localStorage.getItem('syntropy_pomodoro_completed_today') || '0', 10) || 0;
+            if (saved > 0) {
+              setDoc(ref, { date: today, count: saved, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+            }
+          } catch {
+            // ignore
+          }
+        }
+      },
+      (err) => console.warn('Erreur sync Pomodoro Firestore :', err)
+    );
+
+    return () => unsubscribe();
+  }, [user]);
 
   const totalTime = mode === 'focus' ? focusMinutes * 60 : breakMinutes * 60;
 
@@ -64,6 +111,14 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
         setCompletedSessions((prev) => {
           const next = prev + 1;
           if (typeof window !== 'undefined') localStorage.setItem('syntropy_pomodoro_completed_today', String(next));
+          if (user && isFirebaseConfigured && db) {
+            const ref = doc(db, 'users', user.uid, 'settings', 'pomodoro');
+            setDoc(
+              ref,
+              { date: getTodayKey(), count: next, updatedAt: new Date().toISOString() },
+              { merge: true }
+            ).catch(() => {});
+          }
           return next;
         });
         setMode('break');
@@ -76,7 +131,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [isRunning, timeLeft, mode, focusMinutes, breakMinutes, soundAlert]);
+  }, [isRunning, timeLeft, mode, focusMinutes, breakMinutes, soundAlert, user]);
 
   const handleModeChange = (newMode: 'focus' | 'break') => {
     setMode(newMode);

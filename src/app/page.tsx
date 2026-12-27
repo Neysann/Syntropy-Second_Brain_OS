@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { SlidersHorizontal, Search } from 'lucide-react';
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '@/lib/core/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import {
@@ -49,31 +51,105 @@ export default function DashboardPage() {
   const [selectedDrawerSize, setSelectedDrawerSize] = useState<WidgetSize>('small');
   const [saveToast, setSaveToast] = useState(false);
   const [activeSettingsConfig, setActiveSettingsConfig] = useState<DashboardWidgetConfig | null>(null);
+  const lastSyncedJsonRef = useRef<string>('');
+  const localHydratedRef = useRef<boolean>(false);
 
+  const serializeForFirestore = (list: DashboardWidgetConfig[]): DashboardWidgetConfig[] =>
+    JSON.parse(JSON.stringify(list)) as DashboardWidgetConfig[];
+
+  // 1. Chargement initial instantané depuis le cache local (hors-ligne / anti-clignotement)
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) setWidgets(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setWidgets(parsed);
+          lastSyncedJsonRef.current = JSON.stringify(parsed);
+        }
       }
     } catch (e) {
       console.warn('Erreur chargement widgets dashboard', e);
+    } finally {
+      localHydratedRef.current = true;
     }
   }, []);
 
-  const persistWidgets = (next: DashboardWidgetConfig[], showFeedback = false) => {
-    setWidgets(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  // 2. Synchronisation temps réel multi-appareils via Firestore (navigateurs, .exe, .apk)
+  useEffect(() => {
+    if (!user || !isFirebaseConfigured || !db) return;
+    const ref = doc(db, 'users', user.uid, 'settings', 'dashboard');
+
+    const unsubscribe = onSnapshot(
+      ref,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as { widgets?: unknown };
+          if (Array.isArray(data.widgets) && data.widgets.length > 0) {
+            const clean = serializeForFirestore(data.widgets as DashboardWidgetConfig[]);
+            const sig = JSON.stringify(clean);
+            if (sig === lastSyncedJsonRef.current) return;
+            lastSyncedJsonRef.current = sig;
+            setWidgets(clean);
+            try {
+              localStorage.setItem(STORAGE_KEY, sig);
+            } catch {
+              // ignore storage errors
+            }
+          }
+        } else if (localHydratedRef.current) {
+          // Première synchronisation : envoyer la disposition locale actuelle vers Firestore
+          let initial = DEFAULT_DASHBOARD_LAYOUT;
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                initial = parsed as DashboardWidgetConfig[];
+              }
+            }
+          } catch {
+            // keep default
+          }
+          const clean = serializeForFirestore(initial);
+          lastSyncedJsonRef.current = JSON.stringify(clean);
+          setDoc(ref, { widgets: clean, updatedAt: new Date().toISOString() }, { merge: true }).catch((err) => {
+            console.warn('Impossible d’initialiser le dashboard cloud :', err);
+          });
+        }
+      },
+      (err) => {
+        console.warn('Erreur écoute dashboard Firestore :', err);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user]);
+
+  const persistWidgets = useCallback(
+    (next: DashboardWidgetConfig[], showFeedback = false) => {
+      const clean = serializeForFirestore(next);
+      const sig = JSON.stringify(clean);
+      lastSyncedJsonRef.current = sig;
+      setWidgets(clean);
+      try {
+        localStorage.setItem(STORAGE_KEY, sig);
+      } catch (e) {
+        console.warn('Erreur sauvegarde locale widgets', e);
+      }
+      if (user && isFirebaseConfigured && db) {
+        const ref = doc(db, 'users', user.uid, 'settings', 'dashboard');
+        setDoc(ref, { widgets: clean, updatedAt: new Date().toISOString() }, { merge: true }).catch((err) => {
+          console.warn('Erreur synchronisation cloud widgets :', err);
+        });
+      }
       if (showFeedback) {
         setSaveToast(true);
         setTimeout(() => setSaveToast(false), 1800);
       }
-    } catch (e) {
-      console.warn('Erreur sauvegarde widgets', e);
-    }
-  };
+    },
+    [user]
+  );
 
   const handleSave = () => {
     persistWidgets(widgets, true);
