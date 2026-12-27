@@ -984,7 +984,7 @@ export const saveFolder = async (folder: NoteFolder, userId?: string): Promise<v
       await setDoc(doc(db, 'folders', folder.id), {
         name: folder.name,
         color: folder.color || '#6366f1',
-        icon: folder.icon || 'Folder',
+        icon: folder.icon || null,
         createdAt: folder.createdAt,
         userId: currentUserId,
         parentId: folder.parentId || null,

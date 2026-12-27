@@ -35,6 +35,7 @@ import {
   flattenFolderTree,
   formatRelativeDate,
   getFolderDescendantIds,
+  getFolderEmoji,
   getFolderPath,
   sortNotes,
   stripMarkdownPreview,
@@ -263,26 +264,33 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                   <span>Sans dossier</span>
                   {!note.folderId && <Check className="w-3.5 h-3.5" />}
                 </button>
-                {flattenedFolders.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => {
-                      setOpenNoteMenuId(null);
-                      onMoveNoteToFolder(note.id, f.id);
-                    }}
-                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
-                      isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
-                    }`}
-                    style={{ paddingLeft: `${10 + f.level * 12}px` }}
-                  >
-                    <span className="truncate">
-                      {f.icon ? `${f.icon} ` : ''}
-                      {f.name}
-                    </span>
-                    {note.folderId === f.id && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
-                  </button>
-                ))}
+                {flattenedFolders.map((f) => {
+                  const emoji = getFolderEmoji(f.icon);
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        setOpenNoteMenuId(null);
+                        onMoveNoteToFolder(note.id, f.id);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
+                        isDark ? 'hover:bg-zinc-800' : 'hover:bg-zinc-100'
+                      }`}
+                      style={{ paddingLeft: `${10 + f.level * 12}px` }}
+                    >
+                      <span className="flex items-center gap-1.5 truncate">
+                        {emoji ? (
+                          <span>{emoji}</span>
+                        ) : (
+                          <Folder className="w-3.5 h-3.5 flex-shrink-0" style={{ color: f.color || '#6366f1' }} />
+                        )}
+                        <span className="truncate">{f.name}</span>
+                      </span>
+                      {note.folderId === f.id && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -519,7 +527,7 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                       }}
                       onDragLeave={() => setDragOverTargetId(null)}
                       onDrop={(e) => handleDropOnFolder(e, f.id)}
-                      className={`px-2 py-1 rounded-md cursor-pointer transition-colors truncate max-w-[200px] ${
+                      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md cursor-pointer transition-colors truncate max-w-[200px] ${
                         dragOverTargetId === f.id
                           ? 'bg-[var(--accent-subtle,rgba(99,102,241,0.16))]'
                           : isLast
@@ -529,8 +537,15 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                           : 'text-zinc-500 hover:bg-zinc-200/70'
                       }`}
                     >
-                      {f.icon ? `${f.icon} ` : ''}
-                      {f.name}
+                      {(() => {
+                        const emoji = getFolderEmoji(f.icon);
+                        return emoji ? (
+                          <span>{emoji}</span>
+                        ) : (
+                          <Folder className="w-3.5 h-3.5 flex-shrink-0" style={{ color: f.color || '#6366f1' }} />
+                        );
+                      })()}
+                      <span className="truncate">{f.name}</span>
                     </button>
                   </React.Fragment>
                 );
@@ -538,25 +553,42 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
             </nav>
           )}
 
-          {/* Dossiers sobres */}
+          {/* Dossiers mis en avant */}
           {visibleFolders.length > 0 && (
-            <section className="space-y-2.5">
+            <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className={`text-xs font-medium ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  Dossiers
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className={`text-sm font-semibold tracking-tight ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
+                    {currentFolderId ? 'Sous-dossiers' : 'Dossiers'}
+                  </h2>
+                  <span
+                    className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
+                      isDark ? 'bg-zinc-800/80 text-zinc-400' : 'bg-zinc-200/70 text-zinc-600'
+                    }`}
+                  >
+                    {visibleFolders.length}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => onOpenCreateFolder(currentFolderId)}
-                  className={`sm:hidden text-xs font-medium opacity-70 hover:opacity-100 cursor-pointer`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    isDark
+                      ? 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                      : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
+                  }`}
                 >
-                  + Nouveau dossier
+                  <FolderPlus className="w-3.5 h-3.5" />
+                  <span>Nouveau dossier</span>
                 </button>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {visibleFolders.map((folder) => {
                   const isOver = dragOverTargetId === folder.id;
                   const count = folderCounts.get(folder.id) || 0;
+                  const subCount = folders.filter((sf) => sf.parentId === folder.id).length;
+                  const folderColor = folder.color || (isDark ? '#818cf8' : '#4f46e5');
+                  const emoji = getFolderEmoji(folder.icon);
                   return (
                     <div
                       key={folder.id}
@@ -581,27 +613,43 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                       }}
                       onDragLeave={() => setDragOverTargetId(null)}
                       onDrop={(e) => handleDropOnFolder(e, folder.id)}
-                      className={`group flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border transition-colors cursor-pointer select-none ${
+                      className={`group flex items-center justify-between gap-3 p-4 rounded-xl border transition-all cursor-pointer select-none ${
                         isOver
-                          ? 'border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.1))]'
+                          ? 'scale-[1.01] border-[var(--accent-primary,#6366f1)] bg-[var(--accent-subtle,rgba(99,102,241,0.1))]'
                           : isDark
-                          ? 'bg-[#15151a] border-zinc-800/80 hover:bg-zinc-800/70'
-                          : 'bg-white border-zinc-200 hover:bg-zinc-50'
+                          ? 'bg-[#16161c] border-zinc-800 hover:bg-[#1c1c24] hover:border-zinc-700'
+                          : 'bg-white border-zinc-200 hover:border-zinc-300 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-sm'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {folder.icon ? (
-                          <span className="text-base flex-shrink-0">{folder.icon}</span>
-                        ) : (
-                          <Folder
-                            className="w-4 h-4 flex-shrink-0"
-                            style={{ color: folder.color || (isDark ? '#a1a1aa' : '#52525b') }}
-                          />
-                        )}
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 border transition-transform group-hover:scale-105"
+                          style={{
+                            backgroundColor: `${folderColor}1a`,
+                            borderColor: `${folderColor}38`,
+                            color: folderColor,
+                          }}
+                        >
+                          {emoji ? (
+                            <span className="text-2xl leading-none">{emoji}</span>
+                          ) : (
+                            <Folder className="w-6 h-6" />
+                          )}
+                        </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-medium truncate">{folder.name}</div>
-                          <div className={`text-[11px] ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                            {count} doc{count > 1 ? 's' : ''}
+                          <div className="text-[15px] font-semibold truncate">{folder.name}</div>
+                          <div className={`text-xs mt-0.5 flex items-center gap-1.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                            <span>
+                              {count} document{count > 1 ? 's' : ''}
+                            </span>
+                            {subCount > 0 && (
+                              <>
+                                <span className="opacity-40">·</span>
+                                <span>
+                                  {subCount} sous-dossier{subCount > 1 ? 's' : ''}
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -823,8 +871,22 @@ export const NotesLibraryView: React.FC<NotesLibraryViewProps> = ({
                         )}
                       </div>
 
-                      <div className={`hidden sm:block text-xs truncate ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                        {noteFolder ? `${noteFolder.icon ? `${noteFolder.icon} ` : ''}${noteFolder.name}` : '—'}
+                      <div className={`hidden sm:flex items-center gap-1.5 text-xs truncate ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                        {noteFolder ? (
+                          <>
+                            {getFolderEmoji(noteFolder.icon) ? (
+                              <span>{getFolderEmoji(noteFolder.icon)}</span>
+                            ) : (
+                              <Folder
+                                className="w-3.5 h-3.5 flex-shrink-0"
+                                style={{ color: noteFolder.color || '#6366f1' }}
+                              />
+                            )}
+                            <span className="truncate">{noteFolder.name}</span>
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </div>
 
                       <div className={`hidden sm:block text-xs text-right ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>

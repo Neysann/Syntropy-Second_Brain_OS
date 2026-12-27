@@ -2,6 +2,24 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.0.8] - 2026-12-27 (Dossiers Mis en Avant, Correctif Icône « Folder », Listes Par Ligne & Défilement Menu /)
+--------------------------------------------------------------------------------
+1. Correctif Icône Littérale « Folder » (`src/lib/notes/folderUtils.ts`, `src/lib/core/dataService.ts`, composants Notes) :
+- Cause racine : `saveFolder` enregistrait `icon: folder.icon || 'Folder'` dans Firestore, ce qui affichait le mot **Folder** au lieu d'une icône de dossier.
+- Ajout de `getFolderEmoji()` qui ignore les anciens noms d'icônes ASCII (`"Folder"`, etc.) et affiche l'icône vectorielle `<Folder />` colorée partout (accueil, cartes, fil d'Ariane, modales et menus de déplacement).
+- `saveFolder` stocke désormais `null` si aucun emoji personnalisé n'est défini.
+
+2. Mise en Avant des Dossiers (`src/components/notes/library/NotesLibraryView.tsx`) :
+- Cartes de dossiers agrandies et mieux hiérarchisées (`p-4`, badge d'icône `w-12 h-12` teinté à la couleur du dossier, titre lisible, compteur de documents **et** de sous-dossiers, grille 1/2/3 colonnes confortable).
+- Bouton **`+ Nouveau dossier`** directement visible dans l'en-tête de section.
+
+3. Correctif Listes / Puces / Cases Appliquées à Toutes les Lignes (`src/lib/notes/richContentCodec.ts`, `src/components/notes/editor/DocsEditor.tsx`) :
+- Cause racine : `markdownToEditorHtml` concaténait plusieurs lignes consécutives avec `<br />` dans un seul paragraphe `<p>` — ProseMirror convertissait donc tout le bloc lorsqu'on cliquait sur liste, puce, case, titre ou alignement.
+- Chaque ligne Markdown est désormais émise en vrai `<p>` indépendant, et `normalizeHardBreaksToParagraphs()` découpe automatiquement les anciennes notes déjà sauvegardées avec `<br>` à l'ouverture.
+
+4. Défilement Automatique du Menu `/` (`src/components/notes/editor/DocsEditor.tsx`) :
+- L'élément surligné suit automatiquement la navigation `↑` / `↓` via `scrollIntoView({ block: 'nearest' })`.
+
 #### [V3.0.7] - 2026-12-27 (Correctifs Boutons Barre d'Outils, Liens, Menu /, Réactivité TipTap & Curseur Mode Clair)
 --------------------------------------------------------------------------------
 1. Popovers de la Barre d'Outils & Bouton Lien (`src/components/notes/editor/DocsToolbar.tsx`) :

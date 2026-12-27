@@ -20,6 +20,19 @@ export const FOLDER_ICONS = [
   '✍️', '🧠', '🎨', '📊', '📋', '🗂️', '⭐', '🔖',
 ];
 
+/**
+ * Retourne l'emoji personnalisé d'un dossier, ou null si la valeur est absente
+ * ou correspond à un ancien nom d'icône Lucide stocké en texte (ex: "Folder").
+ */
+export function getFolderEmoji(icon?: string | null): string | null {
+  if (!icon) return null;
+  const trimmed = icon.trim();
+  if (!trimmed) return null;
+  // Ignorer les noms ASCII d'anciennes icônes (ex: "Folder", "BookOpen", etc.)
+  if (/^[a-zA-Z0-9_-]+$/.test(trimmed)) return null;
+  return trimmed;
+}
+
 export interface FolderTreeNode extends NoteFolder {
   children: FolderTreeNode[];
   level: number;

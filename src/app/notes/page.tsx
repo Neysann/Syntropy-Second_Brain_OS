@@ -85,6 +85,7 @@ import {
   buildFolderTree,
   flattenFolderTree,
   getFolderDescendantIds,
+  getFolderEmoji,
   getFolderPath,
   isRealFolderId,
 } from '@/lib/notes/folderUtils';
@@ -1674,12 +1675,16 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
                   >
                     {(() => {
                       const currentF = folders.find((f) => f.id === folderId);
+                      const currentEmoji = getFolderEmoji(currentF?.icon);
                       return (
                         <>
-                          {currentF?.icon ? (
-                            <span className="text-xs flex-shrink-0">{currentF.icon}</span>
+                          {currentEmoji ? (
+                            <span className="text-xs flex-shrink-0">{currentEmoji}</span>
                           ) : (
-                            <Folder className="w-3.5 h-3.5 flex-shrink-0 opacity-70" />
+                            <Folder
+                              className="w-3.5 h-3.5 flex-shrink-0"
+                              style={{ color: currentF?.color || undefined }}
+                            />
                           )}
                           <span className="truncate">{currentF ? currentF.name : 'Sans dossier'}</span>
                           <ChevronDown className="w-3 h-3 opacity-50 flex-shrink-0" />
@@ -1738,9 +1743,16 @@ Basculez en mode **"Présentation"** ou **"Double"** en haut à droite pour admi
                           }`}
                           style={{ paddingLeft: `${10 + f.level * 12}px` }}
                         >
-                          <span className="truncate">
-                            {f.icon ? `${f.icon} ` : ''}
-                            {f.name}
+                          <span className="flex items-center gap-1.5 truncate">
+                            {getFolderEmoji(f.icon) ? (
+                              <span>{getFolderEmoji(f.icon)}</span>
+                            ) : (
+                              <Folder
+                                className="w-3.5 h-3.5 flex-shrink-0"
+                                style={{ color: f.color || '#6366f1' }}
+                              />
+                            )}
+                            <span className="truncate">{f.name}</span>
                           </span>
                           {folderId === f.id && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
                         </button>

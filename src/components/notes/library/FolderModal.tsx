@@ -10,6 +10,7 @@ import {
   buildFolderTree,
   flattenFolderTree,
   getFolderDescendantIds,
+  getFolderEmoji,
 } from '@/lib/notes/folderUtils';
 
 interface FolderModalProps {
@@ -50,7 +51,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
     if (editingFolder) {
       setName(editingFolder.name);
       setColor(editingFolder.color || FOLDER_COLORS[0].color);
-      setIcon(editingFolder.icon || '');
+      setIcon(getFolderEmoji(editingFolder.icon) || '');
       setParentId(editingFolder.parentId || '');
     } else {
       setName('');
@@ -311,7 +312,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               {parentOptions.map((f) => (
                 <option key={f.id} value={f.id}>
                   {'— '.repeat(f.level)}
-                  {f.icon ? `${f.icon} ` : ''}
+                  {getFolderEmoji(f.icon) ? `${getFolderEmoji(f.icon)} ` : ''}
                   {f.name}
                 </option>
               ))}

@@ -242,21 +242,44 @@ export function markdownToEditorHtml(markdown: string): string {
       continue;
     }
 
-    // Paragraphe standard
-    const paraLines: string[] = [trimmed];
+    // Paragraphe standard — chaque ligne devient son propre <p> pour que
+    // les listes, puces, titres et alignements ne s'appliquent qu'à la ligne courante
+    out.push(`<p>${convertInlineMarkdown(trimmed)}</p>`);
     i++;
-    while (
-      i < lines.length &&
-      lines[i].trim() &&
-      !/^(#{1,6}\s|```|\$\$|>|[-*+]\s|\d+\.\s|-{3,}$|\*{3,}$)/.test(lines[i].trim())
-    ) {
-      paraLines.push(lines[i].trim());
-      i++;
-    }
-    out.push(`<p>${paraLines.map((pl) => convertInlineMarkdown(pl)).join('<br />')}</p>`);
   }
 
   return out.join('') || '<p></p>';
+}
+
+/**
+ * Découpe les anciens paragraphes contenant des `<br>` (ex: notes converties en v3.0.6/3.0.7)
+ * en vrais `<p>` séparés afin que les listes / puces / titres ne ciblent que la ligne courante.
+ */
+export function normalizeHardBreaksToParagraphs(html: string): string {
+  if (typeof window === 'undefined' || !html || !/<br\s*\/?>/i.test(html)) {
+    return html;
+  }
+  const container = document.createElement('div');
+  container.innerHTML = html;
+
+  const splitTargets = Array.from(container.querySelectorAll('p'));
+  for (const p of splitTargets) {
+    // Ne pas toucher aux paragraphes vides ou sans <br>
+    if (!p.querySelector('br')) continue;
+    // Dans une cellule de tableau ou un bloc de citation / liste, laisser tel quel si imbriqué complexe
+    if (p.closest('li, td, th')) continue;
+    const parts = p.innerHTML.split(/<br\s*\/?>/i);
+    if (parts.length <= 1) continue;
+    const frag = document.createDocumentFragment();
+    for (const part of parts) {
+      const nextP = document.createElement('p');
+      if (p.getAttribute('style')) nextP.setAttribute('style', p.getAttribute('style')!);
+      nextP.innerHTML = part.trim() ? part : '';
+      frag.appendChild(nextP);
+    }
+    p.replaceWith(frag);
+  }
+  return container.innerHTML;
 }
 
 /**

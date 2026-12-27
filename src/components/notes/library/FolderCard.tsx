@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Folder, FolderPlus, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import type { NoteFolder } from '@/types';
 import { useTheme } from '@/context/ThemeContext';
+import { getFolderEmoji } from '@/lib/notes/folderUtils';
 
 interface FolderCardProps {
   folder: NoteFolder;
@@ -110,7 +111,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
           color,
         }}
       >
-        {folder.icon ? folder.icon : <Folder className="w-5 h-5" />}
+        {getFolderEmoji(folder.icon) ? getFolderEmoji(folder.icon) : <Folder className="w-5 h-5" />}
       </div>
 
       {/* Infos */}

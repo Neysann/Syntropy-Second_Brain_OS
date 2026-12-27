@@ -19,6 +19,7 @@ import {
   buildFolderTree,
   flattenFolderTree,
   formatRelativeDate,
+  getFolderEmoji,
   stripMarkdownPreview,
   countInlineInkBlocks,
 } from '@/lib/notes/folderUtils';
@@ -279,8 +280,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   : 'border-zinc-200 bg-zinc-50 text-zinc-600'
               }`}
             >
-              {noteFolder.icon ? (
-                <span>{noteFolder.icon}</span>
+              {getFolderEmoji(noteFolder.icon) ? (
+                <span>{getFolderEmoji(noteFolder.icon)}</span>
               ) : (
                 <span
                   className="w-2 h-2 rounded-full"

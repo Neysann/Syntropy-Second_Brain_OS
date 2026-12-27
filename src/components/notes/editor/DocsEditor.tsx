@@ -18,6 +18,7 @@ import {
   DocumentOutlineItem,
   editorHtmlToMarkdown,
   markdownToEditorHtml,
+  normalizeHardBreaksToParagraphs,
 } from '@/lib/notes/richContentCodec';
 import { MathInline, MathBlock } from './extensions/MathExtensions';
 import { Callout } from './extensions/CalloutExtension';
@@ -101,6 +102,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const slashItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Sync paper default when app theme changes (user can still override anytime)
   useEffect(() => {
@@ -109,7 +111,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
 
   const initialHtml = useMemo(() => {
     if (initialRichContent && initialRichContent.trim().length > 0) {
-      return initialRichContent;
+      return normalizeHardBreaksToParagraphs(initialRichContent);
     }
     return markdownToEditorHtml(initialContent || '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -265,6 +267,12 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
     });
   }, [editor, onRegisterInsertImage]);
 
+  // Défilement automatique du menu "/" lorsque l'utilisateur navigue avec ↑ / ↓
+  useEffect(() => {
+    if (!slash.open) return;
+    slashItemRefs.current[slash.selectedIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [slash.open, slash.selectedIndex]);
+
   // Fermer le menu "/" au clic extérieur
   useEffect(() => {
     if (!slash.open) return;
@@ -396,6 +404,9 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    slashItemRefs.current[idx] = el;
+                  }}
                   type="button"
                   onClick={() => executeSlashItem(editor, item)}
                   onMouseEnter={() => setSlash((prev) => ({ ...prev, selectedIndex: idx }))}

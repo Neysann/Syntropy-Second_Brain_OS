@@ -17,7 +17,7 @@ import type { InkBackground, InkPaperColor, NoteFolder } from '@/types';
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { PAPER_COLORS } from '@/lib/ink/ink';
-import { buildFolderTree, flattenFolderTree, isRealFolderId } from '@/lib/notes/folderUtils';
+import { buildFolderTree, flattenFolderTree, getFolderEmoji, isRealFolderId } from '@/lib/notes/folderUtils';
 
 export interface CreateNotePayload {
   format: 'text' | 'ink';
@@ -405,7 +405,7 @@ export const CreateNoteModal: React.FC<CreateNoteModalProps> = ({
                 {folderOptions.map((f) => (
                   <option key={f.id} value={f.id}>
                     {'— '.repeat(f.level)}
-                    {f.icon ? `${f.icon} ` : ''}
+                    {getFolderEmoji(f.icon) ? `${getFolderEmoji(f.icon)} ` : ''}
                     {f.name}
                   </option>
                 ))}
