@@ -176,6 +176,8 @@ export interface InkStroke {
   color: string;
   width: number; // en unités "monde"
   points: number[]; // [x, y, pressure, x, y, pressure, ...]
+  /** Tracé à segments droits et angles vifs (formes géométriques, flèches). */
+  sharp?: boolean;
 }
 
 export interface InkDocument {

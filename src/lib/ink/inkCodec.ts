@@ -16,7 +16,7 @@ import type {
 } from '@/types';
 import { uid } from '@/lib/ink/ink';
 
-type PackedStroke = [string, string, number, number[]]; // [outil, couleur, largeur×10, deltas xyp]
+type PackedStroke = [string, string, number, number[], number?]; // [outil, couleur, largeur×10, deltas xyp, sharp?]
 type PackedTextBlock = [string, string, number, number, string, number, number?]; // [id, text, x×10, y×10, color, fontSize, bold]
 interface Packed {
   v: 1;
@@ -80,7 +80,9 @@ function pack(doc: InkDocument): Packed {
         py = y;
         pp = p;
       }
-      return [TOOL_TO_CODE[st.tool], st.color, Math.round(st.width * 10), d];
+      return st.sharp
+        ? [TOOL_TO_CODE[st.tool], st.color, Math.round(st.width * 10), d, 1]
+        : [TOOL_TO_CODE[st.tool], st.color, Math.round(st.width * 10), d];
     });
   const packed: Packed = { v: 1, b: doc.background, pc: doc.paperColor || 'dark', s };
   if (doc.textBlocks && doc.textBlocks.length > 0) {
@@ -123,7 +125,7 @@ function unpack(raw: unknown): InkDocument | null {
   const strokes: InkStroke[] = [];
   for (const entry of o.s) {
     if (!Array.isArray(entry) || entry.length < 4) continue;
-    const [t, color, w10, d] = entry as PackedStroke;
+    const [t, color, w10, d, sharpFlag] = entry as PackedStroke;
     const tool = CODE_TO_TOOL[t];
     if (!tool || typeof color !== 'string' || !/^#[0-9a-fA-F]{3,8}$/.test(color)) continue;
     if (typeof w10 !== 'number' || !isFinite(w10) || !Array.isArray(d) || d.length < 3 || d.length % 3 !== 0) continue;
@@ -143,7 +145,14 @@ function unpack(raw: unknown): InkDocument | null {
       points.push(x / 10, y / 10, Math.max(0, Math.min(1, p / 100)));
     }
     if (!ok) continue;
-    strokes.push({ id: uid(), tool, color, width: Math.max(0.5, Math.min(200, w10 / 10)), points });
+    strokes.push({
+      id: uid(),
+      tool,
+      color,
+      width: Math.max(0.5, Math.min(200, w10 / 10)),
+      points,
+      ...(sharpFlag === 1 ? { sharp: true } : {}),
+    });
   }
   const textBlocks: InkTextBlock[] = [];
   if (Array.isArray(o.tb)) {

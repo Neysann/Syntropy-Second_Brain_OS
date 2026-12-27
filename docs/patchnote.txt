@@ -2,6 +2,13 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.4.1] - 2026-12-27 (Correctif : Angles Vifs sur Formes Géométriques & Flèches)
+--------------------------------------------------------------------------------
+1. Rendu net à segments droits (`src/types/index.ts`, `src/lib/ink/ink.ts`, `src/lib/ink/inkCodec.ts`) :
+- Ajout de la propriété optionnelle `sharp?: boolean` sur `InkStroke` (persistée en 5e élément optionnel dans le codec `v: 1`, 100 % rétrocompatible).
+- Toutes les formes polygonales (`Rectangle`, `Triangle`, `Losange`), `Ligne` et pointes de `Flèche` / `Double flèche` utilisent désormais `traceSharp()` (`moveTo` + `lineTo` + `closePath` avec `lineJoin = 'miter'`) au lieu du lissage Bézier quadratique (`traceSmooth()`), éliminant complètement l'effet goutte/arrondi sur Canvas 2D et dans les exports SVG/PDF.
+- Détection rétrocompatible `isSharpStroke()` : corrige aussi instantanément les rectangles, triangles et losanges déjà tracés dans `v3.4.0`.
+
 #### [V3.4.0] - 2026-12-27 (Outils Formes & Flèches + Zones de Texte Inline)
 --------------------------------------------------------------------------------
 1. Remplacement de la Plume dans la barre d'outils & la Trousse (`StylusCanvas.tsx`, `src/lib/ink/ink.ts`) :

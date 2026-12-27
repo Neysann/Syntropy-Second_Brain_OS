@@ -333,6 +333,7 @@ function arrowHeadStroke(
     tool: 'pen',
     color,
     width,
+    sharp: true,
     points: toTriplets([
       [x1, y1],
       [tipX, tipY],
@@ -373,17 +374,17 @@ export function buildShapeStrokes(
   if (Math.hypot(ex - x0, ey - y0) < 2) return [];
 
   if (kind === 'line') {
-    return [{ id: uid(), tool: 'pen', color, width, points: toTriplets([[x0, y0], [ex, ey]]) }];
+    return [{ id: uid(), tool: 'pen', color, width, sharp: true, points: toTriplets([[x0, y0], [ex, ey]]) }];
   }
   if (kind === 'arrow') {
     return [
-      { id: uid(), tool: 'pen', color, width, points: toTriplets([[x0, y0], [ex, ey]]) },
+      { id: uid(), tool: 'pen', color, width, sharp: true, points: toTriplets([[x0, y0], [ex, ey]]) },
       arrowHeadStroke(ex, ey, x0, y0, width, color),
     ];
   }
   if (kind === 'double_arrow') {
     return [
-      { id: uid(), tool: 'pen', color, width, points: toTriplets([[x0, y0], [ex, ey]]) },
+      { id: uid(), tool: 'pen', color, width, sharp: true, points: toTriplets([[x0, y0], [ex, ey]]) },
       arrowHeadStroke(ex, ey, x0, y0, width, color),
       arrowHeadStroke(x0, y0, ex, ey, width, color),
     ];
@@ -402,6 +403,7 @@ export function buildShapeStrokes(
       tool: 'pen',
       color,
       width,
+      sharp: true,
       points: toTriplets([
         [minX, minY],
         [maxX, minY],
@@ -417,6 +419,7 @@ export function buildShapeStrokes(
       tool: 'pen',
       color,
       width,
+      sharp: true,
       points: toTriplets([
         [midX, minY],
         [maxX, maxY],
@@ -431,6 +434,7 @@ export function buildShapeStrokes(
       tool: 'pen',
       color,
       width,
+      sharp: true,
       points: toTriplets([
         [midX, minY],
         [maxX, midY],
@@ -606,6 +610,30 @@ export function splitStrokeByCircle(s: InkStroke, cx: number, cy: number, r: num
 // -------------------------------------------------------------------
 // Rendu des tracés
 // -------------------------------------------------------------------
+function traceSharp(p: PathLike, xy: number[]) {
+  const n = xy.length / 2;
+  if (n === 0) return;
+  p.moveTo(xy[0], xy[1]);
+  const closed = n >= 4 && Math.hypot(xy[(n - 1) * 2] - xy[0], xy[(n - 1) * 2 + 1] - xy[1]) < 0.5;
+  const limit = closed ? n - 1 : n;
+  for (let i = 1; i < limit; i++) {
+    p.lineTo(xy[i * 2], xy[i * 2 + 1]);
+  }
+  if (closed) p.closePath();
+}
+
+function isSharpStroke(s: InkStroke): boolean {
+  if (s.sharp) return true;
+  // Rétrocompatibilité : polygones fermés à 4-5 sommets déjà enregistrés (triangle, rectangle, losange)
+  const n = s.points.length / 3;
+  if (n === 4 || n === 5) {
+    const dx = s.points[(n - 1) * 3] - s.points[0];
+    const dy = s.points[(n - 1) * 3 + 1] - s.points[1];
+    if (Math.hypot(dx, dy) < 0.5) return true;
+  }
+  return false;
+}
+
 function traceSmooth(p: PathLike, xy: number[], moveFirst: boolean) {
   const n = xy.length / 2;
   if (n === 0) return;
@@ -710,12 +738,15 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: InkStroke) {
       ctx.arc(s.points[0], s.points[1], s.width / 2, 0, Math.PI * 2);
       ctx.fill();
     } else {
+      const sharp = isSharpStroke(s);
       ctx.strokeStyle = s.color;
       ctx.lineWidth = s.width;
       ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      ctx.lineJoin = sharp ? 'miter' : 'round';
+      if (sharp) ctx.miterLimit = 6;
       ctx.beginPath();
-      traceSmooth(ctx, toXY(s.points), true);
+      if (sharp) traceSharp(ctx, toXY(s.points));
+      else traceSmooth(ctx, toXY(s.points), true);
       ctx.stroke();
     }
   }
@@ -935,9 +966,12 @@ function strokesToSvgMarkup(strokes: InkStroke[]): string {
         out.push(`<circle cx="${f2(s.points[0])}" cy="${f2(s.points[1])}" r="${f2(s.width / 2)}" fill="${color}"${op}/>`);
       } else {
         const sp = new SvgPath();
-        traceSmooth(sp, toXY(s.points), true);
+        const sharp = isSharpStroke(s);
+        if (sharp) traceSharp(sp, toXY(s.points));
+        else traceSmooth(sp, toXY(s.points), true);
+        const join = sharp ? 'miter' : 'round';
         out.push(
-          `<path d="${sp.d}" fill="none" stroke="${color}" stroke-width="${f2(s.width)}" stroke-linecap="round" stroke-linejoin="round"${op}/>`
+          `<path d="${sp.d}" fill="none" stroke="${color}" stroke-width="${f2(s.width)}" stroke-linecap="round" stroke-linejoin="${join}"${op}/>`
         );
       }
     }
@@ -1050,9 +1084,12 @@ export function inkToSvg(doc: InkDocument): string {
         );
       } else {
         const sp = new SvgPath();
-        traceSmooth(sp, toXY(s.points), true);
+        const sharp = isSharpStroke(s);
+        if (sharp) traceSharp(sp, toXY(s.points));
+        else traceSmooth(sp, toXY(s.points), true);
+        const join = sharp ? 'miter' : 'round';
         parts.push(
-          `<path d="${sp.d}" fill="none" stroke="${color}" stroke-width="${f2(s.width)}" stroke-linecap="round" stroke-linejoin="round"${op}/>`
+          `<path d="${sp.d}" fill="none" stroke="${color}" stroke-width="${f2(s.width)}" stroke-linecap="round" stroke-linejoin="${join}"${op}/>`
         );
       }
     }
