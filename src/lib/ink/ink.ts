@@ -12,6 +12,7 @@ import type {
   InkEraserWidthsMap,
   InkPageSize,
   InkPageOrientation,
+  InkStylusPreset,
 } from '@/types';
 
 export const BG_COLOR = '#09090b'; // zinc-950
@@ -75,6 +76,21 @@ export const DEFAULT_ERASER_WIDTHS: InkEraserWidthsMap = {
   medium: 16,
   thick: 30,
 };
+
+/** 6 stylets pré-enregistrés par défaut dans la Trousse (4 écriture + 2 surligneurs). */
+export const DEFAULT_INK_TOOL_PRESETS: InkStylusPreset[] = [
+  { id: 'preset-pen-main', name: 'Stylo fin', tool: 'pen', color: 'auto', width: 2.5, shapeAssist: false },
+  { id: 'preset-fountain-title', name: 'Plume indigo', tool: 'fountain', color: '#4f46e5', width: 5.5, shapeAssist: false },
+  { id: 'preset-pen-red', name: 'Correction', tool: 'pen', color: '#e11d48', width: 2.5, shapeAssist: false },
+  { id: 'preset-pen-green', name: 'Schéma', tool: 'pen', color: '#059669', width: 3.5, shapeAssist: true },
+  { id: 'preset-hl-yellow', name: 'Surligneur jaune', tool: 'highlighter', color: '#facc15', width: 20, shapeAssist: false },
+  { id: 'preset-hl-blue', name: 'Surligneur bleu', tool: 'highlighter', color: '#38bdf8', width: 20, shapeAssist: false },
+];
+
+export function resolvePresetColor(color: string, paper: InkPaperColor): string {
+  if (color === 'auto') return getDefaultPenColor(paper);
+  return /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : getDefaultPenColor(paper);
+}
 
 export const TOOL_WIDTH_RANGE: Record<InkPenTool | 'eraser', { min: number; max: number; step: number }> = {
   pen: { min: 1, max: 20, step: 0.5 },

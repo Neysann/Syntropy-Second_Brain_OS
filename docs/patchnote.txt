@@ -2,6 +2,26 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.3.1] - 2026-12-27 (Caisse à Outils « Trousse » de Stylets Enregistrés)
+--------------------------------------------------------------------------------
+1. Modèle & persistance synchronisée (`src/types/index.ts`, `src/lib/ink/ink.ts`, `src/context/SettingsContext.tsx`) :
+- Ajout de `InkStylusPreset` (`id`, `name`, `tool`, `color` hex ou `'auto'` adaptative au papier, `width`, `shapeAssist`) et du champ `inkToolPresets?: InkStylusPreset[]` dans `AppSettings` (Firestore, validation/sanitization dans `SettingsContext.tsx`, max 24 stylets).
+- **6 stylets pré-enregistrés par défaut** (`DEFAULT_INK_TOOL_PRESETS`) :
+  * *Stylo fin* (`pen`, couleur `'auto'` adaptative, `2.5 px`)
+  * *Plume indigo* (`fountain`, `#4f46e5`, `5.5 px`)
+  * *Correction* (`pen`, `#e11d48`, `2.5 px`)
+  * *Schéma* (`pen`, `#059669`, `3.5 px`, `Assistance formes` active)
+  * *Surligneur jaune* (`highlighter`, `#facc15`, `20 px`)
+  * *Surligneur bleu* (`highlighter`, `#38bdf8`, `20 px`)
+- Helper `resolvePresetColor(color, paper)` résolvant automatiquement les encres `'auto'` en fonction de la couleur de la feuille.
+
+2. Accès rapide & popover « Trousse » (`src/components/notes/ink/StylusCanvas.tsx`) :
+- **Barre d'outils** : accès rapide aux **4 premiers stylets** sur desktop (`hidden lg:flex`, icône d'outil + liseré de couleur + info-bulle complète) + bouton **`Trousse`** ouvrant le popover de gestion (`position: fixed`, anti-rognage, fermeture clic extérieur / `Escape`).
+- **Gestion complète inline** (sans `window.prompt` / `window.confirm`) :
+  * Clic sur un stylet → applique instantanément type, couleur résolue, épaisseur libre et assistance formes.
+  * Édition / création inline : nom, type (`Stylo` / `Plume` / `Surligneur`), nuancier adaptatif + mode **`Auto`** + couleur libre, slider d'épaisseur avec aperçu temps réel, toggle `Assistance formes`.
+  * Boutons **`+ Nouveau`**, **`Outil actuel`** (capture 1-clic de la configuration courante), suppression avec confirmation inline 2-étapes, et **`Réinitialiser la trousse`** (restaure les 6 stylets par défaut).
+
 #### [V3.3.0] - 2026-12-27 (Mode Pages façon Goodnotes pour les Notes Manuscrites)
 --------------------------------------------------------------------------------
 1. Architecture unifiée Pages + Tableau infini (`src/types/index.ts`, `src/lib/ink/inkCodec.ts`, `src/lib/ink/ink.ts`) :

@@ -29,6 +29,7 @@ export interface AppSettings {
   defaultInkPaperColor?: InkPaperColor;
   inkWidthPresets?: InkWidthPresetsMap;
   inkEraserWidths?: InkEraserWidthsMap;
+  inkToolPresets?: InkStylusPreset[];
   showWordCount: boolean;
   autoSaveDelay: AutoSaveDelay;
 
@@ -146,6 +147,17 @@ export type InkLayout = 'infinite' | 'pages';
 export type InkPageSize = 'a4' | 'a5' | 'letter';
 export type InkPageOrientation = 'portrait' | 'landscape';
 export type InkPageViewMode = 'vertical' | 'single';
+
+/** Stylet pré-enregistré dans la Trousse manuscrite (synchronisé dans AppSettings / Firestore). */
+export interface InkStylusPreset {
+  id: string;
+  name: string;
+  tool: InkPenTool;
+  /** Couleur hex (#RRGGBB) ou 'auto' pour s'adapter automatiquement au papier (noir sur clair / ivoire sur sombre). */
+  color: string;
+  width: number;
+  shapeAssist?: boolean;
+}
 
 export interface InkStroke {
   id: string;

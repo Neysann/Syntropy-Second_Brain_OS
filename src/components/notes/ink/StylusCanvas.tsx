@@ -38,6 +38,9 @@ import {
   ScrollText,
   Square,
   X,
+  Briefcase,
+  Pencil,
+  Check,
 } from 'lucide-react';
 import type {
   InkBackground,
@@ -50,6 +53,7 @@ import type {
   InkPageViewMode,
   InkPaperColor,
   InkPenTool,
+  InkStylusPreset,
   InkTool,
   InkWidthPreset,
   InkWidthPresetsMap,
@@ -57,6 +61,7 @@ import type {
 import { InkEngine, InkUiState } from '@/lib/ink/inkEngine';
 import {
   DEFAULT_ERASER_WIDTHS,
+  DEFAULT_INK_TOOL_PRESETS,
   DEFAULT_PEN_WIDTHS,
   HIGHLIGHTER_COLORS,
   INK_COLORS_DARK,
@@ -66,6 +71,8 @@ import {
   getDefaultPenColor,
   getPageDimensions,
   isLightPaper,
+  resolvePresetColor,
+  uid,
 } from '@/lib/ink/ink';
 import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -79,7 +86,7 @@ export interface StylusCanvasProps {
   height?: number;
 }
 
-type PopoverId = 'style' | 'paper' | 'actions' | null;
+type PopoverId = 'kit' | 'style' | 'paper' | 'actions' | null;
 
 const PRESET_LABELS: Record<InkWidthPreset, string> = {
   thin: 'Fin',
@@ -136,6 +143,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     onChangeRef.current = onChange;
   }, [onChange]);
 
+  const kitBtnRef = useRef<HTMLButtonElement>(null);
   const styleBtnRef = useRef<HTMLButtonElement>(null);
   const paperBtnRef = useRef<HTMLButtonElement>(null);
   const actionsBtnRef = useRef<HTMLButtonElement>(null);
@@ -160,6 +168,13 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   const [thumbsOpen, setThumbsOpen] = useState<boolean>(false);
   const [confirmDeletePage, setConfirmDeletePage] = useState<number | null>(null);
   const [thumbRevision, setThumbRevision] = useState<number>(0);
+
+  // État Trousse (stylets enregistrés)
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
+  const [editingPreset, setEditingPreset] = useState<InkStylusPreset | null>(null);
+  const [isNewPreset, setIsNewPreset] = useState<boolean>(false);
+  const [confirmDeletePresetId, setConfirmDeletePresetId] = useState<string | null>(null);
+  const [confirmResetKit, setConfirmResetKit] = useState<boolean>(false);
 
   const [uiState, setUiState] = useState<InkUiState>({
     canUndo: false,
@@ -188,6 +203,24 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     () => settings.inkEraserWidths || DEFAULT_ERASER_WIDTHS,
     [settings.inkEraserWidths]
   );
+  const toolPresets: InkStylusPreset[] = useMemo(
+    () => settings.inkToolPresets ?? DEFAULT_INK_TOOL_PRESETS,
+    [settings.inkToolPresets]
+  );
+  const isKitCustomized = useMemo(() => {
+    if (toolPresets.length !== DEFAULT_INK_TOOL_PRESETS.length) return true;
+    return toolPresets.some((p, idx) => {
+      const d = DEFAULT_INK_TOOL_PRESETS[idx];
+      return (
+        p.id !== d.id ||
+        p.name !== d.name ||
+        p.tool !== d.tool ||
+        p.color !== d.color ||
+        p.width !== d.width ||
+        Boolean(p.shapeAssist) !== Boolean(d.shapeAssist)
+      );
+    });
+  }, [toolPresets]);
 
   // Outil pertinent pour les réglages d'épaisseur (lasso hérite de pen en affichage discret)
   const widthToolKey: InkPenTool | 'eraser' =
@@ -215,6 +248,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
   // Ref stable pour le changement d'outil depuis les raccourcis clavier du moteur
   const handleSelectTool = useCallback(
     (newTool: InkTool) => {
+      setActivePresetId(null);
       setTool((prev) => {
         if (prev === newTool) return prev;
         if (newTool === 'highlighter') {
@@ -314,6 +348,7 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       const target = e.target as Node;
       if (popoverRef.current?.contains(target)) return;
       if (
+        kitBtnRef.current?.contains(target) ||
         styleBtnRef.current?.contains(target) ||
         paperBtnRef.current?.contains(target) ||
         actionsBtnRef.current?.contains(target)
@@ -322,16 +357,25 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       }
       setOpenPopover(null);
       setConfirmClear(false);
+      setEditingPreset(null);
+      setConfirmDeletePresetId(null);
+      setConfirmResetKit(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpenPopover(null);
         setConfirmClear(false);
+        setEditingPreset(null);
+        setConfirmDeletePresetId(null);
+        setConfirmResetKit(false);
       }
     };
     const onResize = () => {
       setOpenPopover(null);
       setConfirmClear(false);
+      setEditingPreset(null);
+      setConfirmDeletePresetId(null);
+      setConfirmResetKit(false);
     };
     document.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
@@ -347,14 +391,128 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
     if (openPopover === id) {
       setOpenPopover(null);
       setConfirmClear(false);
+      setEditingPreset(null);
+      setConfirmDeletePresetId(null);
+      setConfirmResetKit(false);
       return;
     }
-    const trigger = id === 'style' ? styleBtnRef.current : id === 'paper' ? paperBtnRef.current : actionsBtnRef.current;
-    const panelW = id === 'style' ? 276 : id === 'paper' ? 268 : 216;
+    const trigger =
+      id === 'kit'
+        ? kitBtnRef.current
+        : id === 'style'
+        ? styleBtnRef.current
+        : id === 'paper'
+        ? paperBtnRef.current
+        : actionsBtnRef.current;
+    const panelW = id === 'kit' ? 316 : id === 'style' ? 276 : id === 'paper' ? 278 : 236;
     setPopoverCoords(computePopoverCoords(trigger, panelW, id === 'actions' ? 'right' : 'left'));
     setConfirmClear(false);
+    setEditingPreset(null);
+    setConfirmDeletePresetId(null);
+    setConfirmResetKit(false);
     setOpenPopover(id);
   };
+
+  // Actions Trousse (stylets enregistrés -> AppSettings / Firestore)
+  const applyStylusPreset = useCallback(
+    (preset: InkStylusPreset) => {
+      setTool(preset.tool);
+      setColor(resolvePresetColor(preset.color, paperColor));
+      setCustomWidth(preset.width);
+      if (typeof preset.shapeAssist === 'boolean') {
+        setShapeAssist(preset.shapeAssist);
+      }
+      setActivePresetId(preset.id);
+    },
+    [paperColor]
+  );
+
+  const handleStartNewPreset = () => {
+    const baseTool: InkPenTool =
+      tool === 'fountain' || tool === 'highlighter' ? tool : 'pen';
+    setIsNewPreset(true);
+    setConfirmDeletePresetId(null);
+    setConfirmResetKit(false);
+    setEditingPreset({
+      id: `preset-${uid()}`,
+      name: '',
+      tool: baseTool,
+      color: baseTool === 'highlighter' ? '#facc15' : 'auto',
+      width: baseTool === 'highlighter' ? 20 : baseTool === 'fountain' ? 5.5 : 2.5,
+      shapeAssist: false,
+    });
+  };
+
+  const handleCaptureCurrentAsPreset = () => {
+    if (tool !== 'pen' && tool !== 'fountain' && tool !== 'highlighter') return;
+    const isDefaultAuto = color.toLowerCase() === getDefaultPenColor(paperColor).toLowerCase() && tool !== 'highlighter';
+    const nextName =
+      tool === 'highlighter'
+        ? 'Surligneur'
+        : tool === 'fountain'
+        ? 'Ma plume'
+        : 'Mon stylo';
+    setIsNewPreset(true);
+    setConfirmDeletePresetId(null);
+    setConfirmResetKit(false);
+    setEditingPreset({
+      id: `preset-${uid()}`,
+      name: nextName,
+      tool,
+      color: isDefaultAuto ? 'auto' : color,
+      width: Math.round(effectiveWidth * 2) / 2,
+      shapeAssist,
+    });
+  };
+
+  const handleSaveEditedPreset = () => {
+    if (!editingPreset) return;
+    const range = TOOL_WIDTH_RANGE[editingPreset.tool];
+    const clean: InkStylusPreset = {
+      ...editingPreset,
+      name: editingPreset.name.trim() || (editingPreset.tool === 'highlighter' ? 'Surligneur' : editingPreset.tool === 'fountain' ? 'Plume' : 'Stylo'),
+      width: Math.max(range.min, Math.min(range.max, Math.round(editingPreset.width * 2) / 2)),
+    };
+    const nextList = isNewPreset
+      ? [...toolPresets, clean]
+      : toolPresets.map((p) => (p.id === clean.id ? clean : p));
+    updateSetting('inkToolPresets', nextList);
+    if (activePresetId === clean.id || isNewPreset) {
+      applyStylusPreset(clean);
+    }
+    setEditingPreset(null);
+    setIsNewPreset(false);
+  };
+
+  const handleDeletePreset = (id: string) => {
+    if (confirmDeletePresetId !== id) {
+      setConfirmDeletePresetId(id);
+      return;
+    }
+    const nextList = toolPresets.filter((p) => p.id !== id);
+    updateSetting('inkToolPresets', nextList);
+    if (activePresetId === id) setActivePresetId(null);
+    setConfirmDeletePresetId(null);
+  };
+
+  const handleResetKit = () => {
+    if (!confirmResetKit) {
+      setConfirmResetKit(true);
+      return;
+    }
+    updateSetting('inkToolPresets', DEFAULT_INK_TOOL_PRESETS);
+    setActivePresetId(null);
+    setConfirmResetKit(false);
+  };
+
+  const renderToolMiniIcon = (t: InkPenTool, cls = 'w-3.5 h-3.5') =>
+    t === 'fountain' ? (
+      <Feather className={cls} />
+    ) : t === 'highlighter' ? (
+      <Highlighter className={cls} />
+    ) : (
+      <Pen className={cls} />
+    );
 
   // Remplacement d'un préréglage d'épaisseur -> sauvegardé dans AppSettings (Firestore)
   const handleSavePresetWidth = () => {
@@ -601,6 +759,57 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
 
           <div className="h-5 w-px bg-line mx-1 flex-shrink-0" />
 
+          {/* Accès rapide Trousse : 4 premiers stylets sur desktop */}
+          <div className="hidden lg:flex items-center gap-0.5 flex-shrink-0">
+            {toolPresets.slice(0, 4).map((preset) => {
+              const resolved = resolvePresetColor(preset.color, paperColor);
+              const isActive = activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyStylusPreset(preset)}
+                  title={`${preset.name} · ${formatWidth(preset.width)}px${preset.shapeAssist ? ' · Formes' : ''}`}
+                  aria-label={preset.name}
+                  aria-pressed={isActive}
+                  className={`anim-press relative flex items-center justify-center w-8 h-8 rounded-[var(--radius-sm)] border transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-accent-soft border-accent-border text-accent-text ring-1 ring-accent'
+                      : 'bg-elevated border-line text-fg-secondary hover:text-fg hover:bg-subtle'
+                  }`}
+                >
+                  {renderToolMiniIcon(preset.tool)}
+                  <span
+                    className="absolute bottom-1 left-1.5 right-1.5 h-[2.5px] rounded-full"
+                    style={{
+                      backgroundColor: resolved,
+                      opacity: preset.tool === 'highlighter' ? 0.75 : 1,
+                    }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Bouton Trousse (gestion complète des stylets) */}
+          <button
+            ref={kitBtnRef}
+            type="button"
+            onClick={() => togglePopover('kit')}
+            title="Caisse à outils : stylets enregistrés et personnalisables"
+            aria-label="Trousse de stylets"
+            className={`anim-press flex items-center gap-1.5 h-8 px-2.5 rounded-[var(--radius-sm)] border text-xs font-medium transition-colors cursor-pointer flex-shrink-0 ${
+              openPopover === 'kit'
+                ? 'bg-accent-soft border-accent-border text-accent-text'
+                : 'bg-elevated border-line text-fg hover:bg-subtle'
+            }`}
+          >
+            <Briefcase className="w-3.5 h-3.5 text-accent-text" />
+            <span className="hidden xl:inline">Trousse</span>
+          </button>
+
+          <div className="h-5 w-px bg-line mx-0.5 flex-shrink-0" />
+
           {/* Trigger Popover : Couleur & Épaisseur */}
           <button
             ref={styleBtnRef}
@@ -704,6 +913,371 @@ export const StylusCanvas: React.FC<StylusCanvasProps> = ({
       </div>
 
       {/* Popovers anti-rognage (position: fixed) */}
+      {openPopover === 'kit' && (
+        <div
+          ref={popoverRef}
+          style={{ top: popoverCoords.top, left: popoverCoords.left, width: 316 }}
+          className="fixed z-[150] p-3.5 rounded-[var(--radius-md)] bg-surface border border-line-strong shadow-[var(--shadow-modal)] space-y-3 anim-modal-in max-h-[75vh] overflow-y-auto scrollbar-thin"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs font-semibold text-fg">Trousse de stylets</div>
+              <div className="text-[10px] text-fg-muted">
+                Synchronisée avec votre compte · {toolPresets.length} enregistré{toolPresets.length > 1 ? 's' : ''}
+              </div>
+            </div>
+            {editingPreset && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingPreset(null);
+                  setIsNewPreset(false);
+                }}
+                className="p-1 rounded-[var(--radius-sm)] text-fg-muted hover:text-fg hover:bg-elevated cursor-pointer"
+                aria-label="Annuler l'édition"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {editingPreset ? (
+            <div className="space-y-3 pt-2 border-t border-line">
+              <div className="space-y-1">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Nom</label>
+                <input
+                  type="text"
+                  maxLength={32}
+                  value={editingPreset.name}
+                  onChange={(e) => setEditingPreset({ ...editingPreset, name: e.target.value })}
+                  placeholder="Ex : Stylo cours, Plume titre…"
+                  className="w-full h-8 px-2.5 rounded-[var(--radius-sm)] bg-elevated border border-line text-xs text-fg placeholder:text-fg-muted outline-none focus:border-accent"
+                  autoFocus
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Type de stylet</div>
+                <div className="grid grid-cols-3 gap-1 p-0.5 rounded-[var(--radius-sm)] bg-elevated border border-line">
+                  {([
+                    { id: 'pen' as InkPenTool, label: 'Stylo' },
+                    { id: 'fountain' as InkPenTool, label: 'Plume' },
+                    { id: 'highlighter' as InkPenTool, label: 'Surlign.' },
+                  ]).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        const r = TOOL_WIDTH_RANGE[opt.id];
+                        const clampedW = Math.max(r.min, Math.min(r.max, editingPreset.width));
+                        setEditingPreset({
+                          ...editingPreset,
+                          tool: opt.id,
+                          width: clampedW,
+                          color:
+                            opt.id === 'highlighter' && editingPreset.color === 'auto'
+                              ? '#facc15'
+                              : editingPreset.color,
+                        });
+                      }}
+                      className={`flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
+                        editingPreset.tool === opt.id
+                          ? 'bg-accent text-accent-fg'
+                          : 'text-fg-secondary hover:text-fg'
+                      }`}
+                    >
+                      {renderToolMiniIcon(opt.id, 'w-3 h-3')}
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Couleur</span>
+                  <label className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-text hover:underline cursor-pointer">
+                    <Plus className="w-3 h-3" />
+                    <span>Libre</span>
+                    <input
+                      type="color"
+                      value={resolvePresetColor(editingPreset.color, paperColor)}
+                      onChange={(e) => setEditingPreset({ ...editingPreset, color: e.target.value })}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {editingPreset.tool !== 'highlighter' && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingPreset({ ...editingPreset, color: 'auto' })}
+                      title="S'adapte automatiquement au papier (noir sur clair, ivoire sur sombre)"
+                      className={`h-7 px-2 rounded-[var(--radius-sm)] border text-[10px] font-semibold cursor-pointer ${
+                        editingPreset.color === 'auto'
+                          ? 'border-accent bg-accent-soft text-accent-text ring-1 ring-accent'
+                          : 'border-line bg-elevated text-fg-secondary hover:text-fg'
+                      }`}
+                    >
+                      Auto
+                    </button>
+                  )}
+                  {(editingPreset.tool === 'highlighter'
+                    ? HIGHLIGHTER_COLORS
+                    : isLightPaper(paperColor)
+                    ? INK_COLORS_LIGHT
+                    : INK_COLORS_DARK
+                  ).map((sw) => {
+                    const selected = editingPreset.color.toLowerCase() === sw.hex.toLowerCase();
+                    return (
+                      <button
+                        key={sw.hex}
+                        type="button"
+                        onClick={() => setEditingPreset({ ...editingPreset, color: sw.hex })}
+                        title={sw.label}
+                        className={`w-6 h-6 rounded-[var(--radius-sm)] border cursor-pointer ${
+                          selected
+                            ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface border-transparent'
+                            : 'border-line-strong'
+                        }`}
+                        style={{ backgroundColor: sw.hex }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Épaisseur</span>
+                  <span className="font-mono text-xs text-fg tabular-nums">{formatWidth(editingPreset.width)} px</span>
+                </div>
+                <div
+                  className="flex items-center justify-center h-9 rounded-[var(--radius-sm)] border border-line"
+                  style={{ backgroundColor: paperBg }}
+                >
+                  <div
+                    className="w-3/4 rounded-full"
+                    style={{
+                      height: Math.min(28, Math.max(1.5, editingPreset.width)),
+                      backgroundColor: resolvePresetColor(editingPreset.color, paperColor),
+                      opacity: editingPreset.tool === 'highlighter' ? 0.5 : 1,
+                    }}
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={TOOL_WIDTH_RANGE[editingPreset.tool].min}
+                  max={TOOL_WIDTH_RANGE[editingPreset.tool].max}
+                  step={TOOL_WIDTH_RANGE[editingPreset.tool].step}
+                  value={editingPreset.width}
+                  onChange={(e) => setEditingPreset({ ...editingPreset, width: parseFloat(e.target.value) })}
+                  className="w-full accent-[var(--accent)] cursor-pointer h-1.5"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setEditingPreset({ ...editingPreset, shapeAssist: !editingPreset.shapeAssist })}
+                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[var(--radius-sm)] border text-xs font-medium cursor-pointer ${
+                  editingPreset.shapeAssist
+                    ? 'bg-accent-soft border-accent-border text-accent-text'
+                    : 'bg-elevated border-line text-fg-secondary'
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Assistance formes
+                </span>
+                <span className="font-mono text-[10px]">{editingPreset.shapeAssist ? 'ON' : 'OFF'}</span>
+              </button>
+
+              <div className="flex items-center gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={handleSaveEditedPreset}
+                  className="anim-press flex-1 flex items-center justify-center gap-1.5 h-8 rounded-[var(--radius-sm)] bg-accent hover:bg-accent-hover text-accent-fg text-xs font-semibold cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{isNewPreset ? 'Ajouter' : 'Enregistrer'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingPreset(null);
+                    setIsNewPreset(false);
+                  }}
+                  className="h-8 px-3 rounded-[var(--radius-sm)] bg-elevated border border-line text-xs font-medium text-fg-secondary hover:text-fg cursor-pointer"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="space-y-1">
+                {toolPresets.length === 0 ? (
+                  <div className="py-5 text-center text-xs text-fg-muted border border-dashed border-line rounded-[var(--radius-sm)]">
+                    Aucun stylet enregistré.
+                  </div>
+                ) : (
+                  toolPresets.map((preset) => {
+                    const resolved = resolvePresetColor(preset.color, paperColor);
+                    const isActive = activePresetId === preset.id;
+                    const confirming = confirmDeletePresetId === preset.id;
+                    return (
+                      <div
+                        key={preset.id}
+                        className={`flex items-center gap-2 p-1.5 rounded-[var(--radius-sm)] border transition-colors ${
+                          isActive
+                            ? 'bg-accent-soft border-accent-border'
+                            : 'bg-elevated/60 border-line hover:bg-elevated'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            applyStylusPreset(preset);
+                            setOpenPopover(null);
+                          }}
+                          className="flex-1 flex items-center gap-2 min-w-0 text-left cursor-pointer"
+                        >
+                          <span
+                            className="relative flex items-center justify-center w-7 h-7 rounded-[var(--radius-sm)] border border-line-strong flex-shrink-0"
+                            style={{ backgroundColor: paperBg, color: resolved }}
+                          >
+                            {renderToolMiniIcon(preset.tool)}
+                            {preset.color === 'auto' && (
+                              <span className="absolute -top-1 -right-1 px-1 rounded-[3px] bg-surface border border-line text-[8px] font-mono text-fg-muted leading-tight">
+                                A
+                              </span>
+                            )}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1">
+                              <span className="text-xs font-medium text-fg truncate">{preset.name}</span>
+                              {preset.shapeAssist && (
+                                <Sparkles className="w-3 h-3 text-accent-text flex-shrink-0" />
+                              )}
+                            </div>
+                            <div className="font-mono text-[10px] text-fg-muted tabular-nums">
+                              {preset.tool === 'highlighter'
+                                ? 'Surligneur'
+                                : preset.tool === 'fountain'
+                                ? 'Plume'
+                                : 'Stylo'}{' '}
+                              · {formatWidth(preset.width)} px
+                            </div>
+                          </div>
+                        </button>
+
+                        {confirming ? (
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleDeletePreset(preset.id)}
+                              className="px-1.5 py-1 rounded-[var(--radius-sm)] bg-danger text-white text-[10px] font-semibold cursor-pointer"
+                            >
+                              Suppr.
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeletePresetId(null)}
+                              className="px-1.5 py-1 rounded-[var(--radius-sm)] bg-surface border border-line text-[10px] text-fg cursor-pointer"
+                            >
+                              Non
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-0.5 flex-shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsNewPreset(false);
+                                setConfirmDeletePresetId(null);
+                                setEditingPreset({ ...preset });
+                              }}
+                              title="Modifier ce stylet"
+                              className="p-1.5 rounded-[var(--radius-sm)] text-fg-muted hover:text-fg hover:bg-subtle cursor-pointer"
+                            >
+                              <Pencil className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeletePreset(preset.id)}
+                              title="Supprimer ce stylet"
+                              className="p-1.5 rounded-[var(--radius-sm)] text-fg-muted hover:text-danger hover:bg-danger/10 cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="space-y-1.5 pt-2 border-t border-line">
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleStartNewPreset}
+                    className="anim-press flex items-center justify-center gap-1 h-8 rounded-[var(--radius-sm)] bg-accent hover:bg-accent-hover text-accent-fg text-[11px] font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Nouveau</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={tool !== 'pen' && tool !== 'fountain' && tool !== 'highlighter'}
+                    onClick={handleCaptureCurrentAsPreset}
+                    title="Enregistrer le stylet actuellement configuré"
+                    className="anim-press flex items-center justify-center gap-1 h-8 rounded-[var(--radius-sm)] bg-elevated border border-line text-fg text-[11px] font-medium hover:bg-subtle disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Outil actuel</span>
+                  </button>
+                </div>
+
+                {isKitCustomized && (
+                  confirmResetKit ? (
+                    <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[var(--radius-sm)] bg-danger/10 border border-danger/30">
+                      <span className="text-[10px] font-medium text-danger">Restaurer les 6 par défaut ?</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={handleResetKit}
+                          className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-danger text-white text-[10px] font-semibold cursor-pointer"
+                        >
+                          Oui
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmResetKit(false)}
+                          className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-surface border border-line text-[10px] text-fg cursor-pointer"
+                        >
+                          Non
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmResetKit(true)}
+                      className="w-full flex items-center justify-center gap-1.5 py-1 text-[11px] text-fg-muted hover:text-fg transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Réinitialiser la trousse</span>
+                    </button>
+                  )
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
       {openPopover === 'style' && (
         <div
           ref={popoverRef}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { AppSettings, ThemeSetting, ThemeMode, AccentColor, InkWidthPresetsMap, InkEraserWidthsMap } from '@/types';
+import { AppSettings, ThemeSetting, ThemeMode, AccentColor, InkWidthPresetsMap, InkEraserWidthsMap, InkStylusPreset, InkPenTool } from '@/types';
 import { useAuth } from './AuthContext';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/lib/core/firebase';
@@ -83,6 +83,36 @@ function sanitizeInkEraserWidths(raw: unknown): InkEraserWidthsMap | undefined {
   };
 }
 
+const VALID_INK_PEN_TOOLS: InkPenTool[] = ['pen', 'fountain', 'highlighter'];
+
+function sanitizeInkToolPresets(raw: unknown): InkStylusPreset[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: InkStylusPreset[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const o = item as Partial<InkStylusPreset>;
+    if (typeof o.id !== 'string' || !o.id.trim()) continue;
+    const tool: InkPenTool = VALID_INK_PEN_TOOLS.includes(o.tool as InkPenTool) ? (o.tool as InkPenTool) : 'pen';
+    const color =
+      o.color === 'auto' || (typeof o.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(o.color))
+        ? o.color
+        : 'auto';
+    const min = tool === 'highlighter' ? 6 : tool === 'fountain' ? 1.5 : 1;
+    const max = tool === 'highlighter' ? 60 : tool === 'fountain' ? 24 : 20;
+    const fallback = tool === 'highlighter' ? 20 : tool === 'fountain' ? 5.5 : 2.5;
+    out.push({
+      id: o.id.slice(0, 60),
+      name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 32) : 'Stylet',
+      tool,
+      color,
+      width: sanitizeWidthNumber(o.width, fallback, min, max),
+      shapeAssist: Boolean(o.shapeAssist),
+    });
+    if (out.length >= 24) break;
+  }
+  return out;
+}
+
 function sanitizeSettings(raw: Partial<AppSettings> & Record<string, unknown>): Partial<AppSettings> {
   const {
     // Strip obsolete legacy UI & settings keys
@@ -98,16 +128,19 @@ function sanitizeSettings(raw: Partial<AppSettings> & Record<string, unknown>): 
     showQuotesWidget: _showQuotesWidget,
     inkWidthPresets: rawInkWidths,
     inkEraserWidths: rawEraserWidths,
+    inkToolPresets: rawToolPresets,
     ...rest
   } = raw;
 
   const inkWidthPresets = sanitizeInkWidthPresets(rawInkWidths);
   const inkEraserWidths = sanitizeInkEraserWidths(rawEraserWidths);
+  const inkToolPresets = sanitizeInkToolPresets(rawToolPresets);
 
   return {
     ...rest,
     ...(inkWidthPresets ? { inkWidthPresets } : {}),
     ...(inkEraserWidths ? { inkEraserWidths } : {}),
+    ...(inkToolPresets ? { inkToolPresets } : {}),
     accentColor: rest.accentColor ? normalizeAccentColor(String(rest.accentColor)) : 'indigo',
     theme: rest.theme === 'light' || rest.theme === 'dark' || rest.theme === 'auto' ? rest.theme : 'dark',
   };
