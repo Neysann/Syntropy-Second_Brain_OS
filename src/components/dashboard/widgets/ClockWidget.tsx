@@ -29,7 +29,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
     settings?.secondaryCities && settings.secondaryCities.length > 0
       ? settings.secondaryCities
       : DEFAULT_SECONDARY_CITIES;
-  const showSeconds = settings?.showSeconds ?? true;
+  const showSeconds = settings?.showSeconds ?? false;
   const timeFormat = settings?.timeFormat || '24h';
   const showWeekNumber = settings?.showWeekNumber ?? true;
 
@@ -61,7 +61,10 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
       const minStr = parts.find((p) => p.type === 'minute')?.value || '00';
       const secStr = parts.find((p) => p.type === 'second')?.value || '00';
       const period = parts.find((p) => p.type === 'dayPeriod')?.value || '';
-      const raw24h = parseInt(new Intl.DateTimeFormat('fr-FR', { timeZone: tz, hour: 'numeric', hour12: false }).format(time), 10);
+      const raw24h = parseInt(
+        new Intl.DateTimeFormat('fr-FR', { timeZone: tz, hour: 'numeric', hour12: false }).format(time),
+        10
+      );
       return {
         digitalShort: `${hourStr}:${minStr}${period ? ` ${period}` : ''}`,
         seconds: secStr,
@@ -124,23 +127,44 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
   };
   const weekNum = getWeekNumber(time);
 
-  // Vue double fuseau (Medium / Large)
-  if (size === 'medium' || size === 'large' || displayMode === 'dual') {
+  // Fond atmosphérique discret inspiré d'EmberDeck (adapté aux tokens Light/Dark)
+  const Backdrop = () => (
+    <>
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            'radial-gradient(ellipse 90% 70% at 85% 25%, var(--accent-soft), transparent 68%)',
+        }}
+      />
+      <svg
+        viewBox="0 0 320 120"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-[0.12] text-[var(--accent)] fill-current"
+      >
+        <path d="M0,120 L0,76 C55,44 105,88 168,54 C225,24 275,64 320,44 L320,120 Z" />
+      </svg>
+    </>
+  );
+
+  // Vue double fuseau (Medium / Large / Full)
+  if (size === 'medium' || size === 'large' || size === 'full' || displayMode === 'dual') {
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none">
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
-          <span className="label-caps flex items-center gap-1.5 text-[var(--text-primary)]">
+      <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden">
+        <Backdrop />
+        <div className="relative flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
             <ClockIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-            Horloge mondiale
+            <span>Horloge</span>
           </span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSecondaryCityIndex((prev) => (prev + 1) % secondaryCities.length)}
- className="h-6 px-2 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[10px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 cursor-pointer"
+              className="h-7 px-2.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[10px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Changer de ville secondaire"
             >
-              <ArrowRightLeft className="w-2.5 h-2.5" />
+              <ArrowRightLeft className="w-2.5 h-2.5 text-[var(--accent-text)]" />
               <span>{activeSecCity.name}</span>
             </button>
             {onOpenSettings && (
@@ -148,7 +172,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
                 type="button"
                 onClick={onOpenSettings}
                 aria-label="Options horloge"
- className="h-6 w-6 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+                className="w-7 h-7 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Settings className="w-3 h-3" />
               </button>
@@ -156,34 +180,53 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 my-auto">
-          {[
-            { label: primaryCityName, meta: formattedDate, data: primaryTimeData, foot: primaryTimezone, accent: false },
-            { label: `${activeSecCity.flag || ''} ${activeSecCity.name}`.trim(), meta: `${diffStr} vs ${primaryCityName}`, data: secTimeData, foot: activeSecCity.country, accent: true },
-          ].map((col) => (
-            <div
-              key={col.label}
- className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col justify-between"
-            >
-              <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
-                <span className="truncate">{col.label}</span>
-                {col.data.isDay ? <Sun className="w-3.5 h-3.5 text-[#D97706] flex-shrink-0" /> : <Moon className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />}
-              </div>
-              <div className="my-2 text-center">
-                <div className={`font-mono text-2xl font-bold tracking-tight ${col.accent ? 'text-[var(--accent-text)]' : 'text-[var(--text-primary)]'}`}>
-                  {col.data.digitalShort}
-                  {showSeconds && <span className="text-xs font-normal text-[var(--text-muted)] ml-0.5">:{col.data.seconds}</span>}
-                </div>
-                <div className="font-mono text-[10px] text-[var(--text-muted)] capitalize truncate mt-0.5">{col.meta}</div>
-              </div>
-              <div className="font-mono text-[9px] text-[var(--text-muted)] text-center truncate">{col.foot}</div>
+        <div className="relative grid grid-cols-2 gap-3 my-auto pt-2">
+          <div className="flex flex-col justify-between p-3.5 rounded-[16px] bg-[var(--bg-canvas)]/70 backdrop-blur-[2px] border border-[var(--border-default)]">
+            <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+              <span className="truncate">{primaryCityName}</span>
+              {primaryTimeData.isDay ? (
+                <Sun className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
+              )}
             </div>
-          ))}
-        </div>
+            <div className="mt-2 flex items-baseline gap-1 font-bold tracking-tight tabular-nums text-3xl sm:text-4xl text-[var(--text-primary)] leading-none">
+              <span>{primaryTimeData.digitalShort}</span>
+              {showSeconds && (
+                <span className="text-xs font-mono font-medium text-[var(--text-muted)]">
+                  :{primaryTimeData.seconds}
+                </span>
+              )}
+            </div>
+            <div className="text-[11px] text-[var(--text-muted)] capitalize truncate mt-2">
+              {formattedDate}
+            </div>
+          </div>
 
-        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] pt-1.5 border-t border-[var(--border-default)]">
-          <span>{showWeekNumber ? `SEMAINE ${weekNum}` : primaryTimezone}</span>
-          <span>{secondaryCities.length} fuseaux</span>
+          <div className="flex flex-col justify-between p-3.5 rounded-[16px] bg-[var(--bg-canvas)]/70 backdrop-blur-[2px] border border-[var(--border-default)]">
+            <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+              <span className="truncate">
+                {activeSecCity.flag ? `${activeSecCity.flag} ` : ''}
+                {activeSecCity.name}
+              </span>
+              {secTimeData.isDay ? (
+                <Sun className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
+              )}
+            </div>
+            <div className="mt-2 flex items-baseline gap-1 font-bold tracking-tight tabular-nums text-3xl sm:text-4xl text-[var(--accent-text)] leading-none">
+              <span>{secTimeData.digitalShort}</span>
+              {showSeconds && (
+                <span className="text-xs font-mono font-medium text-[var(--text-muted)]">
+                  :{secTimeData.seconds}
+                </span>
+              )}
+            </div>
+            <div className="text-[11px] font-mono text-[var(--text-muted)] truncate mt-2">
+              {diffStr} • {showWeekNumber ? `S${weekNum}` : activeSecCity.country}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -192,10 +235,10 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
   // Vue analogique (Small)
   if (displayMode === 'analog') {
     return (
-      <div className="flex flex-col h-full items-center justify-between p-3.5 select-none">
-        <div className="w-full flex items-center justify-between">
-          <span className="label-caps flex items-center gap-1.5 text-[var(--text-primary)]">
-            <ClockIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+      <div className="relative flex flex-col h-full items-center justify-between p-3.5 select-none overflow-hidden">
+        <Backdrop />
+        <div className="relative w-full flex items-center justify-between">
+          <span className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
             {primaryCityName}
           </span>
           {onOpenSettings && (
@@ -203,7 +246,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
               type="button"
               onClick={onOpenSettings}
               aria-label="Options horloge"
- className="p-1 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <Settings className="w-3 h-3" />
             </button>
@@ -235,7 +278,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
               x2={50 + 22 * Math.sin((hourAngle * Math.PI) / 180)}
               y2={50 - 22 * Math.cos((hourAngle * Math.PI) / 180)}
               stroke="var(--text-primary)"
-              strokeWidth="3"
+              strokeWidth="3.2"
               strokeLinecap="round"
             />
             <line
@@ -244,7 +287,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
               x2={50 + 32 * Math.sin((minuteAngle * Math.PI) / 180)}
               y2={50 - 32 * Math.cos((minuteAngle * Math.PI) / 180)}
               stroke="var(--text-secondary)"
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeLinecap="round"
             />
             {showSeconds && (
@@ -262,50 +305,56 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
           </svg>
         </div>
 
-        <div className="font-mono text-xs font-semibold text-[var(--text-primary)]">{primaryTimeData.digitalShort}</div>
+        <div className="relative font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+          {primaryTimeData.digitalShort}
+        </div>
       </div>
     );
   }
 
-  // Vue digitale (Small par défaut)
+  // Vue digitale hero (Small par défaut — style EmberDeck)
   return (
-    <div className="flex flex-col h-full justify-between p-3.5 select-none">
-      <div className="w-full flex items-center justify-between border-b border-[var(--border-default)] pb-1.5">
-        <span className="label-caps flex items-center gap-1.5 text-[var(--text-primary)]">
-          <ClockIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-          Horloge
-        </span>
-        <div className="flex items-center gap-1">
-          <span className="font-mono text-[10px] text-[var(--text-muted)] truncate max-w-[75px]">{primaryCityName}</span>
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              aria-label="Options horloge"
- className="p-0.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <Settings className="w-3 h-3" />
-            </button>
+    <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden">
+      <Backdrop />
+
+      <div className="relative w-full flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-secondary)] truncate">
+          {primaryTimeData.isDay ? (
+            <Sun className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+          ) : (
+            <Moon className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
           )}
-        </div>
+          <span className="truncate">{primaryCityName}</span>
+        </span>
+        {onOpenSettings && (
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            aria-label="Options horloge"
+            className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+          >
+            <Settings className="w-3 h-3" />
+          </button>
+        )}
       </div>
 
-      <div className="my-auto text-center">
-        <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] flex items-baseline justify-center">
+      <div className="relative my-auto">
+        <div className="font-bold tracking-tight tabular-nums text-[2.65rem] sm:text-5xl text-[var(--text-primary)] leading-none flex items-baseline">
           <span>{primaryTimeData.digitalShort}</span>
           {showSeconds && (
-            <span className="text-xs font-medium ml-1 text-[var(--accent-text)]">:{primaryTimeData.seconds}</span>
+            <span className="text-xs font-mono font-medium ml-1 text-[var(--accent-text)]">
+              :{primaryTimeData.seconds}
+            </span>
           )}
         </div>
-        <div className="text-[11px] text-[var(--text-secondary)] capitalize truncate mt-1">{formattedDate}</div>
+        <div className="text-xs font-medium text-[var(--text-secondary)] capitalize truncate mt-2">
+          {formattedDate}
+        </div>
       </div>
 
-      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] pt-1.5 border-t border-[var(--border-default)]">
-        <span className="flex items-center gap-1">
-          {primaryTimeData.isDay ? <Sun className="w-3 h-3 text-[#D97706]" /> : <Moon className="w-3 h-3 text-[var(--accent-text)]" />}
-          {primaryTimeData.isDay ? 'Jour' : 'Nuit'}
-        </span>
-        {showWeekNumber && <span>S{weekNum}</span>}
+      <div className="relative flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
+        <span>{showWeekNumber ? `Semaine ${weekNum}` : primaryTimezone}</span>
+        <span className="uppercase">{primaryTimeData.isDay ? 'Jour' : 'Nuit'}</span>
       </div>
     </div>
   );

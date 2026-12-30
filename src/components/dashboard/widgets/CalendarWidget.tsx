@@ -1,21 +1,11 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Calendar as CalendarIcon, Plus, ChevronRight, Clock, CheckSquare, CalendarDays } from 'lucide-react';
+import { Calendar as CalendarIcon, Plus, ChevronRight, CheckSquare, CalendarDays, X } from 'lucide-react';
 import { useData } from '@/context/DataContext';
 import { WidgetSize } from '@/types/dashboard';
-
-interface DisplayEventItem {
-  id: string;
-  time: string;
-  title: string;
-  duration?: string;
-  color: string;
-  type: 'event' | 'task';
-  category?: string;
-  source?: string;
-}
+import { buildUpcomingItems, getLocalDateStr } from '../dashboardHelpers';
 
 interface CalendarWidgetProps {
   size?: WidgetSize;
@@ -23,113 +13,33 @@ interface CalendarWidgetProps {
 
 export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' }) => {
   const { events, tasks, addEvent } = useData();
-  const [activeTab, setActiveTab] = useState<'all' | 'perso' | 'travail' | 'google'>('all');
+  const [now, setNow] = useState<Date>(() => new Date());
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newTime, setNewTime] = useState('11:00');
 
-  const today = useMemo(() => new Date(), []);
-  const todayStr = useMemo(() => today.toISOString().split('T')[0], [today]);
-  const todayDate = today.getDate();
-  const todayDay = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }).format(today).toUpperCase();
-  const monthName = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(today);
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
-  // Consolider les événements du calendrier et les tâches échues aujourd'hui
-  const consolidatedEvents: DisplayEventItem[] = useMemo(() => {
-    const list: DisplayEventItem[] = [];
+  const todayStr = useMemo(() => getLocalDateStr(now), [now]);
+  const todayDate = now.getDate();
+  const monthName = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(now);
 
-    // 1. Événements du calendrier
-    events.forEach((ev) => {
-      const isDateMatching = ev.startDate && ev.startDate.startsWith(todayStr);
-      let timeStr = 'Tte journée';
-      if (ev.startDate && ev.startDate.includes('T')) {
-        timeStr = ev.startDate.split('T')[1].substring(0, 5);
-      }
-
-      if (isDateMatching) {
-        list.push({
-          id: ev.id,
-          time: timeStr,
-          title: ev.title,
-          color: ev.color || '#a855f7',
-          type: 'event',
-          category: ev.category || 'event',
-          source: ev.source || 'manual',
-        });
-      }
-    });
-
-    // 2. Tâches pour aujourd'hui
-    tasks.forEach((t) => {
-      if (t.dueDate === todayStr && t.status !== 'done') {
-        list.push({
-          id: `task-${t.id}`,
-          time: 'Échéance',
-          title: t.title,
-          color: t.priority === 'urgent' || t.priority === 'high' ? '#f43f5e' : '#6366f1',
-          type: 'task',
-          category: t.category,
-        });
-      }
-    });
-
-    if (list.length === 0) {
-      const upcoming = events
-        .filter((ev) => ev.startDate && ev.startDate >= todayStr)
-        .sort((a, b) => a.startDate.localeCompare(b.startDate))
-        .slice(0, 5);
-
-      upcoming.forEach((ev) => {
-        const datePart = ev.startDate.split('T')[0];
-        let timeStr = datePart === todayStr ? 'Auj' : datePart.substring(5);
-        if (ev.startDate.includes('T')) {
-          timeStr += ` ${ev.startDate.split('T')[1].substring(0, 5)}`;
-        }
-        list.push({
-          id: ev.id,
-          time: timeStr,
-          title: ev.title,
-          color: ev.color || '#a855f7',
-          type: 'event',
-          category: ev.category || 'event',
-          source: ev.source || 'manual',
-        });
-      });
-    }
-
-    return list.sort((a, b) => a.time.localeCompare(b.time));
-  }, [events, tasks, todayStr]);
-
-  const filteredEvents = useMemo(() => {
-    if (activeTab === 'all') return consolidatedEvents;
-    if (activeTab === 'google') {
-      return consolidatedEvents.filter((e) => e.source === 'google' || e.source === 'ical');
-    }
-    if (activeTab === 'perso') {
-      return consolidatedEvents.filter(
-        (e) => e.category === 'area' || e.category === 'resource' || e.category === 'event'
-      );
-    }
-    if (activeTab === 'travail') {
-      return consolidatedEvents.filter((e) => e.category === 'project');
-    }
-    return consolidatedEvents;
-  }, [consolidatedEvents, activeTab]);
+  const upcomingItems = useMemo(() => buildUpcomingItems(events, tasks, now), [events, tasks, now]);
+  const nextItem = upcomingItems[0];
+  const restItems = upcomingItems.slice(1);
 
   const handleAddEvent = async () => {
     if (!newTitle.trim()) return;
-
-    const startDate = `${todayStr}T${newTime}:00`;
-    const color = activeTab === 'perso' ? '#10b981' : activeTab === 'google' ? '#f59e0b' : '#a855f7';
-    const category = activeTab === 'travail' ? 'project' : 'event';
-
     try {
       await addEvent({
         title: newTitle.trim(),
-        startDate,
-        color,
-        category,
-        source: activeTab === 'google' ? 'google' : 'manual',
+        startDate: `${todayStr}T${newTime}:00`,
+        color: '#726eff',
+        category: 'event',
+        source: 'manual',
       });
       setNewTitle('');
       setIsAddOpen(false);
@@ -138,170 +48,182 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
     }
   };
 
-  // Mini grille des jours du mois pour format large
   const daysInMonth = useMemo(() => {
-    const year = today.getFullYear();
-    const month = today.getMonth();
+    const year = now.getFullYear();
+    const month = now.getMonth();
     const totalDays = new Date(year, month + 1, 0).getDate();
-    const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7; // Lundi = 0
+    const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
     return { totalDays, firstDayIndex };
-  }, [today]);
+  }, [now]);
 
-  // =========================================================================
-  // 1. AFFICHAGE SMALL (1x1) : Date du Jour & Événement Principal
-  // =========================================================================
+  // 1. SMALL (1×1) : Carte « Prochain événement » façon EmberDeck
   if (size === 'small') {
-    const nextEvent = filteredEvents[0];
     return (
-      <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-          <span className="flex items-center gap-1.5">
+      <div className="flex flex-col h-full justify-between p-4 select-none">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
             <CalendarIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-            <span>Aujourd'hui</span>
+            <span>Agenda</span>
           </span>
-          <Link href="/calendar" className="text-zinc-400 hover:text-[var(--accent-text)]">
+          <Link
+            href="/calendar"
+            aria-label="Ouvrir le calendrier"
+            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+          >
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="flex items-center gap-3 my-auto">
-          <div className="flex flex-col items-center justify-center p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] w-12 h-12 flex-shrink-0">
-            <span className="text-[9px] font-bold text-[var(--accent-text)] uppercase tracking-wider">{todayDay}</span>
-            <span className="text-lg font-black font-mono leading-none text-[var(--text-primary)]">{todayDate}</span>
-          </div>
-          <div className="min-w-0 flex-1">
-            {nextEvent ? (
-              <>
-                <span className="text-[10px] font-mono font-semibold text-[var(--accent-text)]  block truncate">
-                  {nextEvent.time}
-                </span>
-                <h4 className="text-xs font-bold text-[var(--text-primary)] truncate mt-0.5">
-                  {nextEvent.title}
-                </h4>
-              </>
-            ) : (
-              <span className="text-xs text-zinc-500 italic block">Aucun événement</span>
-            )}
-          </div>
+        <div
+          className={`my-auto rounded-[16px] p-3 border ${
+            nextItem?.isToday
+              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
+              : 'bg-[var(--bg-canvas)] border-[var(--border-default)]'
+          }`}
+        >
+          {nextItem ? (
+            <>
+              <span
+                className={`block font-mono text-[10px] font-semibold ${
+                  nextItem.isToday ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
+                }`}
+              >
+                {nextItem.countdownLabel} • {nextItem.timeStr}
+              </span>
+              <h4 className="text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-snug mt-1">
+                {nextItem.title}
+              </h4>
+            </>
+          ) : (
+            <div className="text-xs text-[var(--text-muted)]">
+              <span className="block font-semibold text-[var(--text-primary)]">Rien de prévu</span>
+              <span className="text-[11px]">Journée libre</span>
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono px-0.5">
-          <span>{filteredEvents.length} prévu(s)</span>
-          <button
-            onClick={() => setIsAddOpen(true)}
- className="text-[var(--accent-text)] hover:underline font-medium cursor-pointer"
-          >
-            + Ajouter
-          </button>
+        <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+          <span>{upcomingItems.length} à venir</span>
+          <Link href="/calendar" className="text-[var(--accent-text)] font-medium hover:underline">
+            Voir tout
+          </Link>
         </div>
       </div>
     );
   }
 
-  // =========================================================================
-  // 2. AFFICHAGE MEDIUM (2x1) : Filtres de Catégories & Agenda du Jour
-  // =========================================================================
+  // 2. MEDIUM (2×1) : Prochain RDV surligné + file des suivants + ajout express
   if (size === 'medium') {
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none space-y-2">
-        <div className="flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
-            <CalendarIcon className="w-4 h-4 text-[var(--accent-text)]" />
-            <span>Calendriers & Échéances</span>
-          </div>
-
-          <Link
-            href="/calendar"
- className="text-[11px] text-zinc-400 hover:text-[var(--accent-text)] transition-colors flex items-center gap-0.5"
-          >
-            Planning <ChevronRight className="w-3 h-3" />
-          </Link>
-        </div>
-
-        {/* Onglets et bouton add */}
-        <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
-          {(['all', 'perso', 'travail', 'google'] as const).map((tab) => (
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-2.5 overflow-hidden">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+            <CalendarIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <span>Agenda</span>
+          </span>
+          <div className="flex items-center gap-1.5">
             <button
-              key={tab}
               type="button"
-              onClick={() => setActiveTab(tab)}
- className={`px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-colors cursor-pointer capitalize ${
-                activeTab === tab
-                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-[var(--text-secondary)] border border-[var(--border-default)]'
-              }`}
+              onClick={() => setIsAddOpen((v) => !v)}
+              className="h-6 px-2 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 cursor-pointer"
+              title="Ajouter un événement aujourd'hui"
             >
-              {tab === 'all' ? 'Tous' : tab}
+              {isAddOpen ? <X className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              <span>{isAddOpen ? 'Fermer' : 'Ajouter'}</span>
             </button>
-          ))}
-
-          <button
-            type="button"
-            onClick={() => setIsAddOpen(!isAddOpen)}
- className="p-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] text-zinc-400 hover:text-white transition-colors cursor-pointer ml-auto"
-            title="Ajouter un événement"
-          >
-            <Plus className="w-3 h-3" />
-          </button>
+            <Link
+              href="/calendar"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+              aria-label="Ouvrir l'agenda complet"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
-        {/* Formulaire ajout rapide */}
         {isAddOpen && (
-          <div className="p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--accent-border)] flex items-center gap-1.5 animate-in fade-in">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-[12px] bg-[var(--bg-elevated)] border border-[var(--accent-border)]">
             <input
               type="time"
               value={newTime}
               onChange={(e) => setNewTime(e.target.value)}
- className="bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded px-1.5 py-0.5 text-xs text-zinc-900 dark:text-zinc-200"
+              className="h-7 px-2 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-default)] font-mono text-[11px] text-[var(--text-primary)]"
             />
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Titre de l'événement..."
- className="flex-1 bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded px-2 py-0.5 text-xs text-[var(--text-primary)]"
+              onKeyDown={(e) => e.key === 'Enter' && handleAddEvent()}
+              placeholder="Nouvel événement..."
+              className="flex-1 min-w-0 h-7 px-2.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
             <button
               type="button"
               onClick={handleAddEvent}
- className="px-2.5 py-0.5 rounded bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer shadow-xs"
+              className="h-7 px-3 rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
             >
               OK
             </button>
           </div>
         )}
 
-        <div className="flex items-start gap-2.5 flex-1 min-h-0 overflow-hidden">
-          <div className="flex flex-col items-center justify-center p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex-shrink-0 w-12">
-            <span className="text-[9px] font-bold text-zinc-400 tracking-wider">{todayDay}</span>
-            <span className="text-lg font-black text-[var(--text-primary)] font-mono leading-none mt-0.5">
-              {todayDate}
-            </span>
+        <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
+          {/* Bloc mis en avant : prochain événement */}
+          <div
+            className={`sm:col-span-6 rounded-[16px] p-3.5 border flex flex-col justify-between ${
+              nextItem?.isToday
+                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
+                : 'bg-[var(--bg-canvas)] border-[var(--border-default)]'
+            }`}
+          >
+            {nextItem ? (
+              <>
+                <div className="flex items-center justify-between text-[10px] font-mono">
+                  <span className={nextItem.isToday ? 'text-[var(--accent-text)] font-semibold' : 'text-[var(--text-muted)]'}>
+                    {nextItem.countdownLabel}
+                  </span>
+                  <span className="text-[var(--text-secondary)]">{nextItem.timeStr}</span>
+                </div>
+                <div className="mt-2">
+                  <h4 className="text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
+                    {nextItem.title}
+                  </h4>
+                  <span className="text-[10px] text-[var(--text-muted)] capitalize block mt-1">
+                    {nextItem.type === 'task' ? 'Échéance tâche' : 'Calendrier'}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="my-auto text-xs text-[var(--text-muted)]">
+                <p className="font-semibold text-[var(--text-primary)]">Aucun événement à venir</p>
+                <p className="text-[11px] mt-0.5">Profite d&apos;une journée dégagée.</p>
+              </div>
+            )}
           </div>
 
-          <div className="flex-1 space-y-1.5 overflow-y-auto max-h-[110px] pr-1 scrollbar-thin">
-            {filteredEvents.length === 0 ? (
-              <div className="text-zinc-500 text-xs italic py-2">
-                Aucun événement prévu aujourd'hui
-              </div>
-            ) : (
-              filteredEvents.map((ev) => (
-                <div
-                  key={ev.id}
- className="flex items-center justify-between p-1.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] transition-colors"
-                >
-                  <div className="flex items-center gap-2 truncate mr-1">
-                    <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: ev.color }} />
-                    <span className="text-[10px] font-mono text-zinc-400">{ev.time}</span>
-                    <span className="text-xs text-[var(--text-primary)] truncate font-semibold">{ev.title}</span>
-                  </div>
-                  {ev.type === 'task' ? (
-                    <CheckSquare className="w-3 h-3 text-zinc-400 flex-shrink-0" />
-                  ) : (
-                    <Clock className="w-3 h-3 text-zinc-400 flex-shrink-0" />
-                  )}
+          {/* Liste des prochains */}
+          <div className="sm:col-span-6 flex flex-col gap-1.5 overflow-y-auto pr-0.5">
+            {restItems.slice(0, 3).map((item) => (
+              <div
+                key={item.id}
+                className="px-2.5 py-2 rounded-[12px] bg-[var(--bg-canvas)]/75 border border-[var(--border-default)] flex items-center gap-2 min-w-0"
+              >
+                <span className="w-1.5 h-5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold text-[var(--text-primary)] truncate leading-tight">
+                    {item.title}
+                  </p>
+                  <p className="text-[10px] font-mono text-[var(--text-muted)] truncate">
+                    {item.countdownLabel} • {item.timeStr}
+                  </p>
                 </div>
-              ))
+                {item.type === 'task' && <CheckSquare className="w-3 h-3 text-[var(--text-muted)] flex-shrink-0" />}
+              </div>
+            ))}
+            {restItems.length === 0 && (
+              <div className="my-auto text-center text-[11px] text-[var(--text-muted)] italic">
+                Pas d&apos;autre échéance
+              </div>
             )}
           </div>
         </div>
@@ -309,43 +231,32 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
     );
   }
 
-  // =========================================================================
-  // 3. AFFICHAGE LARGE & FULL (2x2 ou 4x1) : Calendrier Mensuel + Agenda Latéral
-  // =========================================================================
+  // 3. LARGE & FULL (2×2 / 4×1) : Calendrier mensuel + Prochain RDV + Liste
   return (
-    <div className="flex flex-col h-full p-4 select-none space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+    <div className="flex flex-col h-full p-4 select-none gap-3 overflow-hidden">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
-            <CalendarDays className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold capitalize">{monthName}</h3>
-            <p className="text-[11px] text-zinc-400 font-mono">
-              {filteredEvents.length} événement(s) aujourd'hui
-            </p>
-          </div>
+          <CalendarDays className="w-4 h-4 text-[var(--accent-text)]" />
+          <h3 className="text-sm font-bold capitalize text-[var(--text-primary)]">{monthName}</h3>
         </div>
-
         <Link
           href="/calendar"
- className="flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] transition-colors"
+          className="h-7 px-3 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[11px] font-semibold text-[var(--text-primary)] flex items-center gap-1 transition-colors"
         >
-          <span>Ouvrir l'agenda complet</span>
+          <span>Ouvrir l&apos;agenda</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0">
-        {/* Grille Mensuelle Miniature */}
-        <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between">
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-400 mb-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-1 min-h-0">
+        {/* Mini calendrier mensuel */}
+        <div className="p-3.5 rounded-[18px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col justify-between">
+          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-mono font-semibold text-[var(--text-muted)] mb-2">
             {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => (
               <span key={i}>{d}</span>
             ))}
           </div>
-
-          <div className="grid grid-cols-7 gap-1 text-center text-xs flex-1">
+          <div className="grid grid-cols-7 gap-1 text-center flex-1 items-center">
             {Array.from({ length: daysInMonth.firstDayIndex }).map((_, i) => (
               <span key={`empty-${i}`} />
             ))}
@@ -355,10 +266,10 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
               return (
                 <div
                   key={`day-${dayNum}`}
- className={`flex items-center justify-center rounded-[var(--radius-sm)] text-[11px] font-mono h-6 transition-all ${
+                  className={`flex items-center justify-center rounded-[10px] text-[11px] font-mono h-7 tabular-nums ${
                     isToday
-                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-extrabold shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-bold'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
                   {dayNum}
@@ -368,25 +279,42 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
           </div>
         </div>
 
-        {/* Liste des Événements Complète */}
-        <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between">
-          <span className="text-xs font-bold text-zinc-400 block mb-2">Agenda & Échéances</span>
-          <div className="space-y-1.5 overflow-y-auto max-h-[175px] pr-1 scrollbar-thin flex-1">
-            {filteredEvents.map((ev) => (
+        {/* Prochain événement + file */}
+        <div className="flex flex-col gap-2 min-h-0 overflow-hidden">
+          {nextItem && (
+            <div
+              className={`rounded-[16px] p-3.5 border flex-shrink-0 ${
+                nextItem.isToday
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
+                  : 'bg-[var(--bg-canvas)] border-[var(--border-default)]'
+              }`}
+            >
+              <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)]">
+                {nextItem.countdownLabel} • {nextItem.timeStr}
+              </span>
+              <h4 className="text-sm font-bold text-[var(--text-primary)] truncate mt-0.5">{nextItem.title}</h4>
+            </div>
+          )}
+
+          <div className="flex-1 overflow-y-auto space-y-1.5 pr-0.5">
+            {(nextItem ? restItems : upcomingItems).map((ev) => (
               <div
                 key={ev.id}
- className="p-2 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-between"
+                className="p-2.5 rounded-[14px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex items-center gap-2.5"
               >
-                <div className="flex items-center gap-2 truncate">
-                  <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: ev.color }} />
-                  <div>
-                    <h5 className="text-xs font-bold text-[var(--text-primary)] truncate">{ev.title}</h5>
-                    <span className="text-[10px] text-zinc-500 font-mono">{ev.time} • {ev.category || 'Événement'}</span>
-                  </div>
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: ev.color }} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-[var(--text-primary)] truncate">{ev.title}</p>
+                  <p className="text-[10px] font-mono text-[var(--text-muted)]">
+                    {ev.countdownLabel} • {ev.timeStr}
+                  </p>
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 text-zinc-400" />
+                <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" />
               </div>
             ))}
+            {upcomingItems.length === 0 && (
+              <div className="py-8 text-center text-xs text-[var(--text-muted)]">Aucun événement à venir</div>
+            )}
           </div>
         </div>
       </div>

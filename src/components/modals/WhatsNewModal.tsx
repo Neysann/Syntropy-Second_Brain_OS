@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, X, PenTool, SlidersHorizontal, FilePlus2, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Sparkles, X, LayoutGrid, Moon, Library, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CURRENT_VERSION } from '@/lib/core/version';
 
 export { CURRENT_VERSION };
 
 export const IS_MAJOR_RELEASE = true;
-export const LAST_MAJOR_VERSION = '3.2.0';
+export const LAST_MAJOR_VERSION = '3.6.0';
 
 interface WhatsNewModalProps {
   forceOpen?: boolean;
@@ -45,26 +45,26 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
     onClose?.();
   };
 
-  const handleGoToNotes = () => {
+  const handleGoToDashboard = () => {
     handleClose();
-    router.push('/notes');
+    router.push('/');
   };
 
   const highlights = [
     {
-      icon: PenTool,
-      title: 'Notes manuscrites repensées',
-      desc: 'Nouvelle barre compacte sur une ligne avec fond quadrillé, raccourcis clavier, duplication lasso et export PDF/PNG/SVG.',
+      icon: LayoutGrid,
+      title: 'Nouveau Tableau de bord Bento',
+      desc: 'Bandeau compact avec prochain événement, météo, accès rapides et grille fluide mobile & desktop sans limite de widgets.',
     },
     {
-      icon: SlidersHorizontal,
-      title: 'Épaisseurs libres & préréglages sync',
-      desc: 'Ajustez librement vos traits au slider et remplacez les 3 tailles prédéfinies (Fin, Moyen, Épais), synchronisées sur votre compte.',
+      icon: Library,
+      title: 'Bibliothèque de widgets 2 colonnes',
+      desc: 'Recherchez, filtrez par catégorie et prévisualisez chaque widget avant de choisir sa taille en un clic.',
     },
     {
-      icon: FilePlus2,
-      title: 'Création rapide dans Notes',
-      desc: 'Le bouton « + Nouveau » ouvre désormais le menu complet (Note texte, manuscrite, modèle ou import), avec la flèche pour les raccourcis.',
+      icon: Moon,
+      title: 'Mode Veille & widgets repensés',
+      desc: 'Horloge massive plein écran, météo avec barres min/max, agenda à compte à rebours et lecteur média épuré.',
     },
   ];
 
@@ -130,11 +130,11 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
-              onClick={handleGoToNotes}
+              onClick={handleGoToDashboard}
               className="flex-1 sm:flex-none h-9 px-3.5 rounded-[var(--radius-md)] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <PenTool className="w-3.5 h-3.5" />
-              <span>Ouvrir Notes</span>
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Tableau de bord</span>
             </button>
             <button
               type="button"

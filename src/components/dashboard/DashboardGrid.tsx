@@ -4,11 +4,10 @@ import React, { useState } from 'react';
 import {
   GripVertical,
   X,
-  Maximize2,
-  Minimize2,
   ArrowLeft,
   ArrowRight,
   Settings,
+  Plus,
 } from 'lucide-react';
 import { DashboardWidgetConfig, WidgetSize } from '@/types/dashboard';
 import CalendarWidget from './widgets/CalendarWidget';
@@ -37,7 +36,15 @@ interface DashboardGridProps {
   onUpdateWidgetSize: (id: string, size: WidgetSize) => void;
   onReorderWidgets: (startIndex: number, endIndex: number) => void;
   onOpenWidgetSettings?: (config: DashboardWidgetConfig) => void;
+  onOpenLibrary?: () => void;
 }
+
+const SIZE_BADGE_LABEL: Record<WidgetSize, string> = {
+  small: 'S · 1×1',
+  medium: 'M · 2×1',
+  large: 'L · 2×2',
+  full: 'XL · 4×1',
+};
 
 export const DashboardGrid: React.FC<DashboardGridProps> = ({
   widgets,
@@ -47,6 +54,7 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
   onUpdateWidgetSize,
   onReorderWidgets,
   onOpenWidgetSettings,
+  onOpenLibrary,
 }) => {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverInfo, setDragOverInfo] = useState<{
@@ -99,21 +107,24 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
     }
   };
 
+  // Grille bento 2 colonnes mobile portrait, 4 colonnes desktop
   const getSizeClasses = (config: DashboardWidgetConfig) => {
-    if (config.customSize?.cols === 4) return 'col-span-1 sm:col-span-2 lg:col-span-4 row-span-1';
-    if (config.customSize?.cols === 3) return 'col-span-1 sm:col-span-2 lg:col-span-3 row-span-1';
-    if (config.customSize?.cols === 2) return 'col-span-1 sm:col-span-1 lg:col-span-2 row-span-1';
+    if (config.customSize?.cols === 4) return 'col-span-2 lg:col-span-4 row-span-1';
+    if (config.customSize?.cols === 3) return 'col-span-2 lg:col-span-3 row-span-1';
+    if (config.customSize?.cols === 2 && config.size === 'small') {
+      return 'col-span-2 lg:col-span-2 row-span-1';
+    }
 
     switch (config.size) {
       case 'full':
-        return 'col-span-1 sm:col-span-2 lg:col-span-4 row-span-1';
+        return 'col-span-2 lg:col-span-4 row-span-1';
       case 'large':
-        return 'col-span-1 sm:col-span-2 lg:col-span-2 row-span-2';
+        return 'col-span-2 lg:col-span-2 row-span-2';
       case 'medium':
-        return 'col-span-1 sm:col-span-2 lg:col-span-2 row-span-1';
+        return 'col-span-2 lg:col-span-2 row-span-1';
       case 'small':
       default:
-        return 'col-span-1 sm:col-span-1 lg:col-span-1 row-span-1';
+        return 'col-span-1 lg:col-span-1 row-span-1';
     }
   };
 
@@ -158,7 +169,7 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
     setDragOverInfo(null);
   };
 
-  const toggleSize = (config: DashboardWidgetConfig) => {
+  const cycleSize = (config: DashboardWidgetConfig) => {
     const cycle: WidgetSize[] = ['small', 'medium', 'large', 'full'];
     const currentIdx = cycle.indexOf(config.size);
     onUpdateWidgetSize(config.id, cycle[(currentIdx + 1) % cycle.length] || 'small');
@@ -166,17 +177,17 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
 
   return (
     <div
- className={`relative w-full flex-1 h-full overflow-hidden ${showGridLines ? 'dashboard-grid-pattern' : ''}`}
+      className="relative w-full flex-1 min-h-0 overflow-hidden rounded-[22px]"
       style={
         showGridLines
           ? {
-              backgroundImage: 'radial-gradient(var(--border-strong) 1px, transparent 1px)',
-              backgroundSize: '20px 20px',
+              backgroundImage: 'radial-gradient(var(--border-strong) 1.25px, transparent 1.25px)',
+              backgroundSize: '22px 22px',
             }
           : undefined
       }
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full h-full auto-rows-[204px] overflow-y-auto pb-6 anim-stagger">
+      <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-3 sm:gap-3.5 w-full h-full auto-rows-[176px] sm:auto-rows-[198px] lg:auto-rows-[208px] overflow-y-auto pb-8 pr-0.5 anim-stagger">
         {widgets.map((config, index) => {
           const isDraggingThis = draggedIndex === index;
           const isOverThis = dragOverInfo?.index === index;
@@ -191,80 +202,100 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
               onDragOver={(e) => handleDragOver(e, index)}
               onDrop={(e) => handleDrop(e, index)}
               onDragEnd={handleDragEnd}
- className={`relative surface-card transition-colors flex flex-col overflow-hidden ${getSizeClasses(config)} ${
+              className={`relative bg-[var(--bg-surface)] border rounded-[22px] transition-all flex flex-col overflow-hidden ${getSizeClasses(
+                config
+              )} ${
                 isEditing
                   ? 'border-[var(--accent-border)] ring-1 ring-[var(--accent-soft)]'
-                  : 'hover:border-[var(--border-strong)]'
-              } ${isDraggingThis ? 'opacity-35 border-dashed border-[var(--accent)]' : ''}`}
+                  : 'border-[var(--border-default)] hover:border-[var(--border-strong)]'
+              } ${isDraggingThis ? 'opacity-35 border-dashed border-[var(--accent)] scale-[0.98]' : ''}`}
+              style={{ boxShadow: 'var(--shadow-sm)' }}
             >
               {isInsertBefore && !isDraggingThis && (
-                <div className="absolute left-0 top-0 bottom-0 w-1 bg-[var(--accent)] z-30" />
+                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-full bg-[var(--accent)] z-30" />
               )}
               {isInsertAfter && !isDraggingThis && (
-                <div className="absolute right-0 top-0 bottom-0 w-1 bg-[var(--accent)] z-30" />
+                <div className="absolute right-0 top-3 bottom-3 w-1 rounded-full bg-[var(--accent)] z-30" />
               )}
 
               {isEditing && (
-                <div className="absolute top-2 right-2 z-20 flex items-center gap-0.5 p-1 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-sm">
-                  <button
-                    type="button"
-                    onClick={() => handleMoveWidget(index, 'left')}
-                    disabled={index === 0}
- className="p-1 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                    title="Déplacer vers la gauche"
-                  >
-                    <ArrowLeft className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleMoveWidget(index, 'right')}
-                    disabled={index === widgets.length - 1}
- className="p-1 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                    title="Déplacer vers la droite"
-                  >
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
+                <div className="absolute top-2.5 right-2.5 left-2.5 z-20 flex items-center justify-between gap-1 pointer-events-none">
                   <div
- className="p-1 cursor-grab active:cursor-grabbing text-[var(--accent-text)]"
+                    className="pointer-events-auto h-7 px-2 rounded-full bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-strong)] shadow-sm flex items-center gap-1 cursor-grab active:cursor-grabbing text-[var(--accent-text)]"
                     title="Glisser-déposer pour réorganiser"
                   >
-                    <GripVertical className="w-3 h-3" />
-                  </div>
-                  {onOpenWidgetSettings && (
+                    <GripVertical className="w-3.5 h-3.5" />
                     <button
                       type="button"
-                      onClick={() => onOpenWidgetSettings(config)}
- className="p-1 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-                      title="Personnaliser ce widget"
+                      onClick={() => handleMoveWidget(index, 'left')}
+                      disabled={index === 0}
+                      aria-label="Déplacer avant"
+                      className="p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
                     >
-                      <Settings className="w-3 h-3" />
+                      <ArrowLeft className="w-3 h-3" />
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => toggleSize(config)}
- className="p-1 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-                    title={`Changer la taille (actuelle : ${config.size})`}
-                  >
-                    {config.size === 'small' ? <Maximize2 className="w-3 h-3" /> : <Minimize2 className="w-3 h-3" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveWidget(config.id)}
- className="p-1 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"
-                    title="Supprimer ce widget"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleMoveWidget(index, 'right')}
+                      disabled={index === widgets.length - 1}
+                      aria-label="Déplacer après"
+                      className="p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  <div className="pointer-events-auto flex items-center gap-1 p-0.5 rounded-full bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-strong)] shadow-sm">
+                    <button
+                      type="button"
+                      onClick={() => cycleSize(config)}
+                      className="h-6 px-2 rounded-full font-mono text-[10px] font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] transition-colors cursor-pointer"
+                      title="Changer la taille (S → M → L → XL)"
+                    >
+                      {SIZE_BADGE_LABEL[config.size]}
+                    </button>
+                    {onOpenWidgetSettings && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenWidgetSettings(config)}
+                        aria-label="Options du widget"
+                        className="w-6 h-6 rounded-full text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-elevated)] flex items-center justify-center cursor-pointer"
+                      >
+                        <Settings className="w-3 h-3" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onRemoveWidget(config.id)}
+                      aria-label="Supprimer ce widget"
+                      className="w-6 h-6 rounded-full text-[var(--text-secondary)] hover:text-[#DC2626] hover:bg-[#DC2626]/10 flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
                 </div>
               )}
 
-              <div className={`flex-1 w-full h-full overflow-hidden ${isEditing ? 'pointer-events-none select-none' : ''}`}>
+              <div className={`flex-1 w-full h-full overflow-hidden ${isEditing ? 'pointer-events-none select-none opacity-85' : ''}`}>
                 {renderWidgetContent(config)}
               </div>
             </div>
           );
         })}
+
+        {/* Tuile d'ajout rapide visible en mode édition */}
+        {isEditing && onOpenLibrary && (
+          <button
+            type="button"
+            onClick={onOpenLibrary}
+            className="col-span-1 row-span-1 rounded-[22px] border border-dashed border-[var(--accent-border)] bg-[var(--accent-soft)]/50 hover:bg-[var(--accent-soft)] flex flex-col items-center justify-center gap-2 text-[var(--accent-text)] transition-colors cursor-pointer"
+          >
+            <span className="w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--accent-border)] flex items-center justify-center">
+              <Plus className="w-5 h-5" />
+            </span>
+            <span className="text-xs font-semibold">Ajouter un widget</span>
+          </button>
+        )}
       </div>
     </div>
   );

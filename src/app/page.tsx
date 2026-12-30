@@ -1,23 +1,25 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { SlidersHorizontal, Search } from 'lucide-react';
+import { LayoutGrid, RotateCcw, Plus, Check, Save } from 'lucide-react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/lib/core/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import {
+  ClockWidgetSettings,
   DashboardWidgetConfig,
   DEFAULT_DASHBOARD_LAYOUT,
+  WeatherWidgetSettings,
   WidgetId,
   WidgetSize,
 } from '@/types/dashboard';
+import DashboardHero from '@/components/dashboard/DashboardHero';
 import DashboardGrid from '@/components/dashboard/DashboardGrid';
-import WidgetDrawer from '@/components/dashboard/WidgetDrawer';
+import WidgetLibraryModal from '@/components/dashboard/WidgetLibraryModal';
+import StandbyOverlay from '@/components/dashboard/StandbyOverlay';
 import WidgetSettingsModal from '@/components/dashboard/WidgetSettingsModal';
-import { Button, PageHeader } from '@/components/ui';
 
-const MAX_WIDGETS = 10;
 const STORAGE_KEY = 'syntropy_dashboard_widgets_v1_17';
 
 export default function DashboardPage() {
@@ -48,7 +50,8 @@ export default function DashboardPage() {
   const [widgets, setWidgets] = useState<DashboardWidgetConfig[]>(DEFAULT_DASHBOARD_LAYOUT);
   const [isEditing, setIsEditing] = useState(false);
   const [showGridLines, setShowGridLines] = useState(false);
-  const [selectedDrawerSize, setSelectedDrawerSize] = useState<WidgetSize>('small');
+  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const [isStandbyOpen, setIsStandbyOpen] = useState(false);
   const [saveToast, setSaveToast] = useState(false);
   const [activeSettingsConfig, setActiveSettingsConfig] = useState<DashboardWidgetConfig | null>(null);
   const lastSyncedJsonRef = useRef<string>('');
@@ -98,7 +101,6 @@ export default function DashboardPage() {
             }
           }
         } else if (localHydratedRef.current) {
-          // Première synchronisation : envoyer la disposition locale actuelle vers Firestore
           let initial = DEFAULT_DASHBOARD_LAYOUT;
           try {
             const saved = localStorage.getItem(STORAGE_KEY);
@@ -114,7 +116,7 @@ export default function DashboardPage() {
           const clean = serializeForFirestore(initial);
           lastSyncedJsonRef.current = JSON.stringify(clean);
           setDoc(ref, { widgets: clean, updatedAt: new Date().toISOString() }, { merge: true }).catch((err) => {
-            console.warn('Impossible d’initialiser le dashboard cloud :', err);
+            console.warn("Impossible d'initialiser le dashboard cloud :", err);
           });
         }
       },
@@ -161,14 +163,13 @@ export default function DashboardPage() {
   };
 
   const handleAddWidget = (widgetId: WidgetId, size: WidgetSize) => {
-    if (widgets.length >= MAX_WIDGETS) return;
     const newConfig: DashboardWidgetConfig = {
       id: `w-${widgetId}-${Date.now()}`,
       widgetId,
       size,
       order: widgets.length,
     };
-    persistWidgets([...widgets, newConfig]);
+    persistWidgets([...widgets, newConfig], true);
   };
 
   const handleRemoveWidget = (id: string) => {
@@ -176,7 +177,9 @@ export default function DashboardPage() {
   };
 
   const handleUpdateWidgetSize = (id: string, size: WidgetSize) => {
-    persistWidgets(widgets.map((w) => (w.id === id ? { ...w, size } : w)));
+    persistWidgets(
+      widgets.map((w) => (w.id === id ? { ...w, size, customSize: undefined } : w))
+    );
   };
 
   const handleReorderWidgets = (startIndex: number, endIndex: number) => {
@@ -193,89 +196,125 @@ export default function DashboardPage() {
     );
   };
 
-  const activeWidgetIds = widgets.map((w) => w.widgetId);
+  const activeWidgetIds = useMemo(() => widgets.map((w) => w.widgetId), [widgets]);
+
+  // Reprendre la ville / fuseau configurés dans les widgets Météo & Horloge pour le Hero et le mode Veille
+  const primaryWeatherSettings = useMemo(
+    () => widgets.find((w) => w.widgetId === 'weather')?.settings as WeatherWidgetSettings | undefined,
+    [widgets]
+  );
+  const primaryClockSettings = useMemo(
+    () => widgets.find((w) => w.widgetId === 'clock')?.settings as ClockWidgetSettings | undefined,
+    [widgets]
+  );
 
   return (
-    <div className="w-full h-full flex flex-col p-4 sm:p-6 gap-4 overflow-x-hidden">
-      <PageHeader
-        className="flex-shrink-0"
-        eyebrow={
-          <>
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-            <span>Tableau de bord • {todayFormatted}</span>
-          </>
-        }
-        title={
-          <>
-            {greeting},{' '}
-            <span className="text-[var(--accent-text)]">{userFirstName}</span>
-          </>
-        }
-        description="Content de te retrouver — tout est à sa place pour avancer sereinement."
-        actions={
-          <>
-            <button
-              type="button"
-              data-search-trigger="true"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-              className="h-9 px-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-2 transition-colors cursor-pointer"
-              title="Ouvrir la palette universelle (Ctrl+K)"
-            >
-              <Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-              <span className="hidden sm:inline">Rechercher...</span>
-              <kbd className="kbd-chip">⌘K</kbd>
-            </button>
-
-            <div className="h-9 px-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] flex items-center gap-1 font-mono text-xs text-[var(--text-muted)]">
-              <span className="font-semibold text-[var(--text-primary)]">{widgets.length}</span>
-              <span>/ {MAX_WIDGETS}</span>
-            </div>
-
-            <Button
-              variant={isEditing ? 'primary' : 'secondary'}
-              size="md"
-              onClick={() => setIsEditing(!isEditing)}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>{isEditing ? "Terminer l'édition" : 'Personnaliser'}</span>
-            </Button>
-          </>
-        }
+    <div className="w-full h-full flex flex-col p-3.5 sm:p-5 lg:p-6 gap-3.5 sm:gap-4 overflow-x-hidden">
+      <DashboardHero
+        greeting={greeting}
+        userFirstName={userFirstName}
+        todayFormatted={todayFormatted}
+        widgetCount={widgets.length}
+        isEditing={isEditing}
+        weatherSettings={primaryWeatherSettings}
+        onToggleEdit={() => setIsEditing((v) => !v)}
+        onOpenLibrary={() => setIsLibraryOpen(true)}
+        onOpenStandby={() => setIsStandbyOpen(true)}
       />
 
-      <div className="flex-1 min-h-0 flex overflow-hidden relative">
-        <div
-          className={`flex-1 min-h-0 flex flex-col overflow-hidden transition-[padding] duration-200 ${
-            isEditing ? 'pr-0 lg:pr-[380px] xl:pr-[420px]' : ''
-          }`}
-        >
-          <DashboardGrid
-            widgets={widgets}
-            isEditing={isEditing}
-            showGridLines={showGridLines}
-            onRemoveWidget={handleRemoveWidget}
-            onUpdateWidgetSize={handleUpdateWidgetSize}
-            onReorderWidgets={handleReorderWidgets}
-            onOpenWidgetSettings={(config) => setActiveSettingsConfig(config)}
-          />
+      {/* Barre contextuelle d'édition (affichée uniquement en mode édition) */}
+      {isEditing && (
+        <div className="flex-shrink-0 rounded-[16px] px-3.5 py-2 bg-[var(--bg-surface)] border border-[var(--accent-border)] flex flex-wrap items-center justify-between gap-2 anim-fade-up">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+            <span className="font-semibold text-[var(--text-primary)]">Mode édition</span>
+            <span className="font-mono text-[11px] text-[var(--text-muted)] hidden sm:inline">
+              • {widgets.length} widget(s) • glisser pour réorganiser
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setShowGridLines((v) => !v)}
+              className={`h-8 px-2.5 rounded-full border text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                showGridLines
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)]'
+                  : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <LayoutGrid className="w-3 h-3" />
+              <span>Repères</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsLibraryOpen(true)}
+              className="h-8 px-2.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--accent-border)] text-[11px] font-medium text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3 h-3 text-[var(--accent-text)]" />
+              <span>Ajouter</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="h-8 px-2.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
+              title="Rétablir la disposition par défaut"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span className="hidden sm:inline">Réinitialiser</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer"
+            >
+              {saveToast ? <Check className="w-3 h-3" /> : <Save className="w-3 h-3" />}
+              <span>{saveToast ? 'Enregistré' : 'Enregistrer'}</span>
+            </button>
+          </div>
         </div>
+      )}
 
-        <WidgetDrawer
-          isOpen={isEditing}
-          onClose={() => setIsEditing(false)}
-          activeWidgetIds={activeWidgetIds}
-          onAddWidget={handleAddWidget}
-          selectedSize={selectedDrawerSize}
-          onSelectSize={setSelectedDrawerSize}
-          maxWidgets={MAX_WIDGETS}
-          showGridLines={showGridLines}
-          onToggleGridLines={() => setShowGridLines(!showGridLines)}
-          onReset={handleReset}
-          onSave={handleSave}
-          saveToast={saveToast}
-        />
-      </div>
+      {/* Feedback discret hors mode édition */}
+      {!isEditing && saveToast && (
+        <div className="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--accent-border)] shadow-lg text-xs font-medium text-[var(--text-primary)] flex items-center gap-2 anim-fade-up">
+          <Check className="w-3.5 h-3.5 text-emerald-500" />
+          <span>Tableau de bord synchronisé</span>
+        </div>
+      )}
 
+      {/* Grille Bento responsive */}
+      <DashboardGrid
+        widgets={widgets}
+        isEditing={isEditing}
+        showGridLines={showGridLines}
+        onRemoveWidget={handleRemoveWidget}
+        onUpdateWidgetSize={handleUpdateWidgetSize}
+        onReorderWidgets={handleReorderWidgets}
+        onOpenWidgetSettings={(config) => setActiveSettingsConfig(config)}
+        onOpenLibrary={() => setIsLibraryOpen(true)}
+      />
+
+      {/* Bibliothèque de widgets 2 colonnes façon EmberDeck */}
+      <WidgetLibraryModal
+        isOpen={isLibraryOpen}
+        onClose={() => setIsLibraryOpen(false)}
+        activeWidgetIds={activeWidgetIds}
+        onAddWidget={handleAddWidget}
+      />
+
+      {/* Mode Veille plein écran façon EmberDeck Standby */}
+      <StandbyOverlay
+        isOpen={isStandbyOpen}
+        onClose={() => setIsStandbyOpen(false)}
+        weatherSettings={primaryWeatherSettings}
+        primaryTimezone={primaryClockSettings?.primaryTimezone}
+      />
+
+      {/* Modale d'options par widget */}
       <WidgetSettingsModal
         isOpen={!!activeSettingsConfig}
         onClose={() => setActiveSettingsConfig(null)}

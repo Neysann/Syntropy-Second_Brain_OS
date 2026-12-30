@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Rss, ExternalLink, BookmarkPlus, Check, Search, Sparkles } from 'lucide-react';
+import { Rss, ExternalLink, BookmarkPlus, Check, Search } from 'lucide-react';
 import { useData } from '@/context/DataContext';
 import { WidgetSize } from '@/types/dashboard';
 
@@ -20,8 +20,8 @@ const DEFAULT_ARTICLES: ArticleItem[] = [
   {
     id: 'art-1',
     title: 'Building Second Brains: How AI Augmented Workflows Redefine Knowledge',
-    source: 'Dev.to / AI Digest',
-    date: 'Aujourd\'hui',
+    source: 'Dev.to',
+    date: "Aujourd'hui",
     url: 'https://dev.to',
     category: 'IA & Outils',
     readTime: '4 min',
@@ -29,7 +29,7 @@ const DEFAULT_ARTICLES: ArticleItem[] = [
   {
     id: 'art-2',
     title: 'Next.js 16 App Router Performance Patterns and SSG Best Practices',
-    source: 'HackerNews',
+    source: 'Hacker News',
     date: 'Hier',
     url: 'https://news.ycombinator.com',
     category: 'Architecture',
@@ -37,7 +37,7 @@ const DEFAULT_ARTICLES: ArticleItem[] = [
   },
   {
     id: 'art-3',
-    title: 'Minimalist UX Design: The Rise of Dark Mode & Glassmorphic Dashboards',
+    title: 'Minimalist UX Design: Calm Bento Dashboards & Spatial Hierarchy',
     source: 'Design Weekly',
     date: 'Il y a 2j',
     url: 'https://uiverse.io',
@@ -47,7 +47,7 @@ const DEFAULT_ARTICLES: ArticleItem[] = [
   {
     id: 'art-4',
     title: 'Local First Software: Why Sync Engines Are Replacing Traditional Backends',
-    source: 'TechCrunch Dev',
+    source: 'TechCrunch',
     date: 'Il y a 3j',
     url: 'https://techcrunch.com',
     category: 'Local First',
@@ -65,64 +65,51 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  const handleSaveToResources = async (art: ArticleItem) => {
+  const handleSaveToNotes = async (art: ArticleItem) => {
     await addNote({
       title: `[Veille] ${art.title}`,
-      content: `# ${art.title}\n\nSource : **${art.source}**\nLien : ${art.url}\n\n---\n*Ressource enregistrée automatiquement depuis le widget Veille Syntropy.*`,
+      content: `# ${art.title}\n\nSource : **${art.source}**\nLien : ${art.url}\n\n---\n*Ressource enregistrée depuis le widget Veille Syntropy.*`,
       category: 'resource',
       tags: ['Veille', art.category, 'RSS'],
     });
     setSavedArticles((prev) => new Set([...prev, art.id]));
   };
 
-  // ==========================================
-  // VUE 1 : FORMAT SMALL (1x1) - COMPACT TICKER
-  // ==========================================
   if (size === 'small') {
     const topArt = DEFAULT_ARTICLES[0];
     const isSaved = savedArticles.has(topArt.id);
-
     return (
-      <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-          <span className="flex items-center gap-1.5 truncate">
-            <Rss className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-            <span className="truncate">Veille</span>
+      <div className="flex flex-col h-full justify-between p-4 select-none">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+            <Rss className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <span>Veille</span>
           </span>
-          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-            {topArt.category}
-          </span>
+          <span className="font-mono text-[9px] text-[var(--text-muted)]">{topArt.readTime}</span>
         </div>
 
-        <div className="my-auto p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
-          <a
-            href={topArt.url}
-            target="_blank"
-            rel="noopener noreferrer"
- className="text-xs font-semibold text-[var(--text-primary)] hover:text-amber-600 line-clamp-2"
-          >
+        <a
+          href={topArt.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="my-auto group block"
+        >
+          <span className="font-mono text-[10px] text-[var(--accent-text)] font-medium block mb-1">
+            {topArt.source}
+          </span>
+          <h4 className="text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] line-clamp-3 leading-snug transition-colors">
             {topArt.title}
-          </a>
-          <div className="text-[9px] text-zinc-400 font-mono mt-1 flex justify-between items-center">
-            <span>{topArt.source}</span>
-            <span>{topArt.readTime}</span>
-          </div>
-        </div>
+          </h4>
+        </a>
 
-        <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1 border-t border-[var(--border-default)]">
-          <a
-            href={topArt.url}
-            target="_blank"
-            rel="noopener noreferrer"
- className="hover:text-amber-600 flex items-center gap-0.5"
-          >
-            <span>Lire</span>
-            <ExternalLink className="w-2.5 h-2.5" />
+        <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+          <a href={topArt.url} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-primary)] flex items-center gap-0.5">
+            Lire <ExternalLink className="w-2.5 h-2.5" />
           </a>
           <button
             type="button"
-            onClick={() => handleSaveToResources(topArt)}
- className="text-amber-600 dark:text-amber-400 font-medium hover:underline cursor-pointer flex items-center gap-0.5"
+            onClick={() => handleSaveToNotes(topArt)}
+            className="text-[var(--accent-text)] hover:underline cursor-pointer flex items-center gap-1"
           >
             {isSaved ? <Check className="w-3 h-3 text-emerald-500" /> : <BookmarkPlus className="w-3 h-3" />}
             <span>{isSaved ? 'Sauvé' : 'Sauver'}</span>
@@ -132,118 +119,98 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
     );
   }
 
-  // ==========================================
-  // VUE 2 : FORMAT LARGE / FULL (2x2 ou 4x1) - RSS READER
-  // ==========================================
   if (size === 'large' || size === 'full') {
     const categories = ['all', ...Array.from(new Set(DEFAULT_ARTICLES.map((a) => a.category)))];
     const filtered = DEFAULT_ARTICLES.filter((a) => {
       const matchCat = selectedCategory === 'all' || a.category === selectedCategory;
-      const matchSearch = search ? a.title.toLowerCase().includes(search.toLowerCase()) : true;
+      const matchSearch = !search.trim() || a.title.toLowerCase().includes(search.toLowerCase());
       return matchCat && matchSearch;
     });
 
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none gap-3">
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
+      <div className="flex flex-col h-full p-4 select-none gap-3 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-[var(--radius-sm)] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              <Rss className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                <span>Agrégateur de Veille Technologique</span>
-                <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                  {DEFAULT_ARTICLES.length} flux
-                </span>
-              </div>
-              <div className="text-[10px] text-zinc-400">Enregistrez en un clic dans vos Ressources Second Brain</div>
-            </div>
+            <Rss className="w-4 h-4 text-[var(--accent-text)]" />
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">Veille & RSS</h3>
+            <span className="font-mono text-[10px] text-[var(--text-muted)]">{DEFAULT_ARTICLES.length}</span>
           </div>
-
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Search className="w-3 h-3 absolute left-2 top-2 text-zinc-400" />
+              <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
-                placeholder="Filtrer les articles..."
+                placeholder="Filtrer..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
- className="pl-6 pr-2 py-1 text-[11px] rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-zinc-400 focus:outline-none w-32 sm:w-44"
+                className="h-7 pl-7 pr-3 rounded-full text-xs bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none w-36"
               />
             </div>
             <Link
-              href="/resources"
- className="text-[10px] font-medium px-2 py-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors flex items-center gap-1"
+              href="/notes"
+              className="h-7 px-3 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1"
             >
-              <span>Ressources</span>
+              <span>Notes</span>
               <ExternalLink className="w-2.5 h-2.5" />
             </Link>
           </div>
         </div>
 
-        {/* Onglets catégories */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-shrink-0">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
- className={`px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-amber-600 text-white'
-                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-zinc-900'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-default)] hover:text-[var(--text-primary)]'
               }`}
             >
-              {cat === 'all' ? 'Tous les flux' : cat}
+              {cat === 'all' ? 'Tout' : cat}
             </button>
           ))}
         </div>
 
-        {/* Grille d'articles */}
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto max-h-[220px] scrollbar-thin pr-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 min-h-0 overflow-y-auto pr-0.5">
           {filtered.map((art) => {
             const isSaved = savedArticles.has(art.id);
             return (
               <div
                 key={art.id}
- className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between hover:border-amber-500/40 transition-all group"
+                className="p-3.5 rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-default)] hover:border-[var(--border-strong)] flex flex-col justify-between gap-2 transition-colors"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400 mb-1">
-                    <span className="text-amber-600 dark:text-amber-400 font-bold">{art.category}</span>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)] mb-1">
+                    <span className="text-[var(--accent-text)] font-medium">{art.category}</span>
                     <span>{art.readTime}</span>
                   </div>
                   <a
                     href={art.url}
                     target="_blank"
                     rel="noopener noreferrer"
- className="text-xs font-bold text-[var(--text-primary)] hover:text-amber-500 line-clamp-2"
+                    className="text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-text)] line-clamp-2 leading-snug"
                   >
                     {art.title}
                   </a>
                 </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-[var(--border-default)] text-[10px]">
-                  <span className="text-zinc-400 font-mono">{art.source}</span>
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="font-mono text-[var(--text-muted)]">{art.source}</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => handleSaveToResources(art)}
- className={`px-2 py-0.5 rounded text-[10px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
-                        isSaved
-                          ? 'bg-emerald-500/15 text-emerald-600 border border-emerald-500/30'
-                          : 'bg-zinc-100 hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
-                      }`}
+                      onClick={() => handleSaveToNotes(art)}
+                      className="px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 cursor-pointer"
                     >
-                      {isSaved ? <Check className="w-2.5 h-2.5" /> : <BookmarkPlus className="w-2.5 h-2.5" />}
-                      <span>{isSaved ? 'Enregistré' : 'Sauvegarder'}</span>
+                      {isSaved ? <Check className="w-2.5 h-2.5 text-emerald-500" /> : <BookmarkPlus className="w-2.5 h-2.5" />}
+                      <span>{isSaved ? 'Sauvé' : 'Sauver'}</span>
                     </button>
                     <a
                       href={art.url}
                       target="_blank"
                       rel="noopener noreferrer"
- className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                      className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     >
                       <ExternalLink className="w-3 h-3" />
                     </a>
@@ -257,54 +224,48 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
     );
   }
 
-  // ==========================================
-  // VUE 3 : FORMAT MEDIUM (2x1) - STANDARD LIST
-  // ==========================================
+  // MEDIUM (2×1)
   return (
-    <div className="flex flex-col h-full justify-between p-3 select-none">
-      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)] mb-1.5">
-        <span className="flex items-center gap-1.5">
-          <Rss className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-          <span>Flux RSS / Veille</span>
+    <div className="flex flex-col h-full justify-between p-4 select-none gap-2 overflow-hidden">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+          <Rss className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <span>Veille & RSS</span>
         </span>
-        <span className="text-[10px] text-zinc-500 font-mono">3 sources actives</span>
+        <Link href="/notes" className="text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+          Notes →
+        </Link>
       </div>
 
-      <div className="space-y-1.5 flex-1 overflow-y-auto max-h-[140px] pr-1 scrollbar-thin">
+      <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5">
         {DEFAULT_ARTICLES.slice(0, 3).map((art) => {
           const isSaved = savedArticles.has(art.id);
           return (
             <div
               key={art.id}
- className="p-2 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] transition-all flex flex-col gap-1 group"
+              className="px-3 py-2 rounded-[12px] bg-[var(--bg-canvas)]/75 hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] transition-colors flex items-center justify-between gap-2.5"
             >
-              <div className="flex items-start justify-between gap-2">
-                <a
-                  href={art.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
- className="text-xs font-semibold text-[var(--text-primary)] hover:text-amber-500 transition-colors line-clamp-1 flex-1"
-                >
+              <a
+                href={art.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-w-0 flex-1 group"
+              >
+                <p className="text-xs font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-text)] truncate transition-colors">
                   {art.title}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => handleSaveToResources(art)}
- className={`p-1 rounded transition-colors cursor-pointer shrink-0 ${
-                    isSaved
-                      ? 'text-emerald-500 bg-emerald-500/10'
-                      : 'text-zinc-400 hover:text-amber-500 hover:bg-[var(--bg-subtle)]'
-                  }`}
-                  title={isSaved ? 'Déjà enregistré dans vos Ressources' : 'Sauvegarder dans mes Ressources'}
-                >
-                  {isSaved ? <Check className="w-3 h-3" /> : <BookmarkPlus className="w-3 h-3" />}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono">
-                <span className="truncate max-w-[140px]">{art.source}</span>
-                <span className="text-amber-600 dark:text-amber-400 font-semibold">{art.category}</span>
-              </div>
+                </p>
+                <p className="text-[10px] font-mono text-[var(--text-muted)] mt-0.5">
+                  {art.source} • {art.category} • {art.readTime}
+                </p>
+              </a>
+              <button
+                type="button"
+                onClick={() => handleSaveToNotes(art)}
+                aria-label="Sauvegarder dans mes notes"
+                className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-surface)] cursor-pointer flex-shrink-0"
+              >
+                {isSaved ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
+              </button>
             </div>
           );
         })}

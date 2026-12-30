@@ -1,26 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { CloudSun, Sun, CloudRain, Cloud, Snowflake, Wind, MapPin, Droplets, Settings } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { CloudSun, Sun, CloudRain, Cloud, Snowflake, Wind, Droplets, Settings } from 'lucide-react';
 import { WidgetSize, WeatherWidgetSettings } from '@/types/dashboard';
-
-interface HourlyForecastItem {
-  hour: string;
-  temp: number;
-  iconCode: number;
-}
-
-interface WeatherData {
-  temp: number;
-  condition: string;
-  minTemp: number;
-  maxTemp: number;
-  city: string;
-  code: number;
-  windSpeed?: number;
-  humidity?: number;
-  hourly?: HourlyForecastItem[];
-}
+import { fetchOpenMeteoWeather, SharedWeatherData } from '../dashboardHelpers';
 
 interface WeatherWidgetProps {
   size?: WidgetSize;
@@ -39,132 +22,72 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
   const showHumidity = settings?.showHumidity ?? true;
   const showHourly = settings?.showHourlyForecast ?? true;
 
-  const [weather, setWeather] = useState<WeatherData>({
-    temp: tempUnit === 'fahrenheit' ? 65 : 18,
-    condition: 'Ensoleillé',
-    minTemp: tempUnit === 'fahrenheit' ? 50 : 10,
-    maxTemp: tempUnit === 'fahrenheit' ? 68 : 19,
-    city,
-    code: 1,
-    windSpeed: 14,
-    humidity: 58,
-    hourly: [
-      { hour: 'Maint.', temp: tempUnit === 'fahrenheit' ? 65 : 18, iconCode: 1 },
-      { hour: '+1h', temp: tempUnit === 'fahrenheit' ? 66 : 19, iconCode: 0 },
-      { hour: '+2h', temp: tempUnit === 'fahrenheit' ? 65 : 18, iconCode: 2 },
-      { hour: '+3h', temp: tempUnit === 'fahrenheit' ? 63 : 17, iconCode: 2 },
-    ],
-  });
+  const [weather, setWeather] = useState<SharedWeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
-    const fetchWeather = async () => {
-      try {
-        setIsLoading(true);
-        const tempUnitParam = tempUnit === 'fahrenheit' ? '&temperature_unit=fahrenheit' : '';
-        const windUnitParam = windUnit === 'mph' ? '&wind_speed_unit=mph' : '';
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(
-          timezone
-        )}${tempUnitParam}${windUnitParam}`;
-        const res = await fetch(url);
-        if (res.ok && !isCancelled) {
-          const data = await res.json();
-          const currentTemp = Math.round(data.current?.temperature_2m ?? 18);
-          const max = Math.round(data.daily?.temperature_2m_max?.[0] ?? currentTemp + 2);
-          const min = Math.round(data.daily?.temperature_2m_min?.[0] ?? currentTemp - 5);
-          const code = data.current?.weather_code ?? 1;
-          const currentWind = Math.round(data.current?.wind_speed_10m ?? 12);
-          const currentHumidity = Math.round(data.current?.relative_humidity_2m ?? 60);
-
-          let condText = 'Ciel dégagé';
-          if (code >= 1 && code <= 3) condText = 'Nuages épars';
-          else if (code >= 45 && code <= 48) condText = 'Brouillard';
-          else if (code >= 51 && code <= 67) condText = 'Pluie légère';
-          else if (code >= 71 && code <= 77) condText = 'Neige';
-          else if (code >= 80 && code <= 82) condText = 'Averses';
-          else if (code >= 95) condText = 'Orage';
-
-          let computedHourly: HourlyForecastItem[] = [];
-          if (data.hourly?.time && data.hourly?.temperature_2m) {
-            const nowIso = new Date().toISOString().slice(0, 13);
-            let startIndex = (data.hourly.time as string[]).findIndex((t) => t.startsWith(nowIso));
-            if (startIndex === -1) startIndex = 0;
-            computedHourly = [0, 1, 2, 3].map((offset, i) => {
-              const idx = startIndex + offset;
-              const tStr = data.hourly.time[idx];
-              const label = i === 0 ? 'Maint.' : tStr?.split('T')[1]?.slice(0, 5) || `+${i}h`;
-              return {
-                hour: label,
-                temp: Math.round(data.hourly.temperature_2m[idx] ?? currentTemp),
-                iconCode: data.hourly.weather_code?.[idx] ?? code,
-              };
-            });
-          }
-
-          setWeather({
-            temp: currentTemp,
-            condition: condText,
-            minTemp: min,
-            maxTemp: max,
-            city,
-            code,
-            windSpeed: currentWind,
-            humidity: currentHumidity,
-            hourly: computedHourly.length > 0 ? computedHourly : undefined,
-          });
-        }
-      } catch (err) {
-        console.warn('Erreur météo Open-Meteo', err);
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
+    const load = async () => {
+      setIsLoading(true);
+      const data = await fetchOpenMeteoWeather({ latitude, longitude, timezone, city, tempUnit, windUnit });
+      if (!isCancelled && data) setWeather(data);
+      if (!isCancelled) setIsLoading(false);
     };
-
-    fetchWeather();
-    const interval = setInterval(fetchWeather, 30 * 60 * 1000);
+    load();
+    const interval = setInterval(load, 30 * 60 * 1000);
     return () => {
       isCancelled = true;
       clearInterval(interval);
     };
   }, [latitude, longitude, timezone, tempUnit, windUnit, city]);
 
-  const renderIcon = (code = weather.code, className = 'w-8 h-8') => {
-    if (code === 0) return <Sun className={`${className} text-[#D97706]`} />;
-    if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-[#D97706]`} />;
-    if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-[#3B82F6]`} />;
-    if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-[#60A5FA]`} />;
+  const renderIcon = (code = weather?.code ?? 1, className = 'w-6 h-6') => {
+    if (code === 0) return <Sun className={`${className} text-amber-500`} />;
+    if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-amber-500`} />;
+    if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-sky-500`} />;
+    if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-sky-300`} />;
     return <Cloud className={`${className} text-[var(--text-secondary)]`} />;
   };
 
-  const unitLabel = tempUnit === 'fahrenheit' ? '°F' : '°C';
-  const windUnitLabel = windUnit === 'mph' ? 'mph' : 'km/h';
-  const hourlyForecast = weather.hourly || [];
+  const rangeBounds = useMemo(() => {
+    if (!weather?.daily?.length) return { min: 0, max: 20 };
+    return {
+      min: Math.min(...weather.daily.map((d) => d.minTemp)),
+      max: Math.max(...weather.daily.map((d) => d.maxTemp)),
+    };
+  }, [weather]);
 
-  if (size === 'medium' || size === 'large') {
+  const shortCity = city.split(',')[0];
+  const windUnitLabel = windUnit === 'mph' ? 'mph' : 'km/h';
+
+  // Format Medium / Large / Full : style EmberDeck (gros chiffre + bande horaire + barres min/max)
+  if (size === 'medium' || size === 'large' || size === 'full') {
+    const isTall = size === 'large';
+    const maxDays = isTall ? 5 : 3;
+
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none">
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
-          <span className="label-caps flex items-center gap-1.5 text-[var(--text-primary)]">
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-2.5 overflow-hidden">
+        {/* En-tête minimal */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
             <CloudSun className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-            Météo & prévisions
-            {isLoading && <span className="text-[9px] text-[var(--accent-text)]">sync</span>}
+            <span>Météo</span>
+            {isLoading && <span className="text-[10px] font-mono text-[var(--text-muted)]">…</span>}
           </span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenSettings}
- className="h-6 px-2 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[10px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 cursor-pointer"
+              className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors truncate max-w-[130px] cursor-pointer"
             >
-              <MapPin className="w-2.5 h-2.5 text-[var(--accent-text)]" />
-              <span className="truncate max-w-[120px]">{weather.city}</span>
+              {shortCity}
             </button>
             {onOpenSettings && (
               <button
                 type="button"
                 onClick={onOpenSettings}
                 aria-label="Options météo"
- className="h-6 w-6 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+                className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
               >
                 <Settings className="w-3 h-3" />
               </button>
@@ -172,125 +95,152 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 my-auto items-center">
-          <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex items-center gap-3">
-            <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-default)] flex-shrink-0">
-              {renderIcon(weather.code, 'w-9 h-9')}
-            </div>
-            <div>
-              <div className="flex items-baseline gap-1">
-                <span className="font-mono text-2xl font-bold text-[var(--text-primary)]">{weather.temp}°</span>
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">{unitLabel}</span>
+        {/* Corps principal */}
+        <div className={`grid ${isTall ? 'grid-cols-1 gap-4' : 'grid-cols-1 sm:grid-cols-12 gap-3'} my-auto items-center`}>
+          {/* Température actuelle + condition */}
+          <div className={`${isTall ? '' : 'sm:col-span-5'} flex items-center gap-3`}>
+            {renderIcon(weather?.code ?? 1, isTall ? 'w-12 h-12' : 'w-10 h-10')}
+            <div className="min-w-0">
+              <div className="text-4xl font-bold tracking-tight tabular-nums leading-none text-[var(--text-primary)]">
+                {weather ? `${weather.temp}°` : '—'}
               </div>
-              <div className="text-xs font-medium text-[var(--text-secondary)] truncate">{weather.condition}</div>
-              <div className="flex items-center gap-2 font-mono text-[10px] mt-0.5">
-                <span className="text-[#16A34A]">↑{weather.maxTemp}°</span>
-                <span className="text-[#3B82F6]">↓{weather.minTemp}°</span>
+              <div className="text-xs text-[var(--text-secondary)] truncate mt-1">
+                {weather?.condition || 'Chargement…'}
               </div>
+              {weather && (
+                <div className="flex items-center gap-2 font-mono text-[10px] text-[var(--text-muted)] mt-0.5 tabular-nums">
+                  <span>↑{weather.maxTemp}°</span>
+                  <span>↓{weather.minTemp}°</span>
+                  {showHumidity && (
+                    <span className="inline-flex items-center gap-0.5">
+                      <Droplets className="w-2.5 h-2.5" />
+                      {weather.humidity}%
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-default)]">
-            <span className="label-caps text-[9px] block mb-1.5">{showHourly ? 'Prochaines heures' : 'Détails'}</span>
-            {showHourly ? (
-              <div className="grid grid-cols-4 gap-1 text-center">
-                {hourlyForecast.map((slot, idx) => (
-                  <div
-                    key={idx}
- className={`p-1.5 rounded-[var(--radius-sm)] border flex flex-col items-center gap-1 ${
-                      idx === 0
-                        ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
-                        : 'bg-[var(--bg-surface)] border-[var(--border-default)]'
-                    }`}
-                  >
-                    <span className="font-mono text-[9px] text-[var(--text-muted)]">{slot.hour}</span>
-                    {renderIcon(slot.iconCode, 'w-3.5 h-3.5')}
-                    <span className="font-mono text-[10px] font-semibold text-[var(--text-primary)]">{slot.temp}°</span>
+          {/* Bande horaire */}
+          {showHourly && weather && weather.hourly.length > 0 && (
+            <div className={`${isTall ? '' : 'sm:col-span-7'} grid grid-cols-5 gap-1`}>
+              {weather.hourly.slice(0, 5).map((slot, idx) => (
+                <div
+                  key={idx}
+                  className={`py-2 px-1 rounded-[12px] flex flex-col items-center gap-1 ${
+                    idx === 0
+                      ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)]'
+                      : 'bg-[var(--bg-canvas)]/60 border border-transparent'
+                  }`}
+                >
+                  <span className="font-mono text-[9px] text-[var(--text-muted)]">{slot.hour}</span>
+                  {renderIcon(slot.iconCode, 'w-4 h-4')}
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--text-primary)]">
+                    {slot.temp}°
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Prévisions journalières avec barres min/max horizontales façon EmberDeck */}
+        {weather && weather.daily.length > 0 && (
+          <div className="space-y-1.5 pt-2 border-t border-[var(--border-default)]">
+            {weather.daily.slice(0, maxDays).map((d) => {
+              const span = Math.max(1, rangeBounds.max - rangeBounds.min);
+              const leftPct = ((d.minTemp - rangeBounds.min) / span) * 100;
+              const widthPct = Math.max(12, ((d.maxTemp - d.minTemp) / span) * 100);
+              return (
+                <div key={d.date} className="grid grid-cols-[40px_22px_28px_1fr_28px] items-center gap-2 text-[11px]">
+                  <span className="text-[var(--text-secondary)] font-medium">{d.dayLabel}</span>
+                  {renderIcon(d.code, 'w-3.5 h-3.5')}
+                  <span className="font-mono text-[10px] text-[var(--text-muted)] text-right tabular-nums">
+                    {d.minTemp}°
+                  </span>
+                  <div className="h-1.5 rounded-full bg-[var(--bg-subtle)] relative overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[var(--accent)] absolute"
+                      style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                    />
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-1.5 text-xs">
-                <div className="flex items-center justify-between text-[var(--text-secondary)]">
-                  <span className="flex items-center gap-1"><Wind className="w-3.5 h-3.5" /> Vent</span>
-                  <span className="font-mono font-semibold text-[var(--text-primary)]">{weather.windSpeed} {windUnitLabel}</span>
+                  <span className="font-mono text-[10px] font-semibold text-[var(--text-primary)] tabular-nums">
+                    {d.maxTemp}°
+                  </span>
                 </div>
-                <div className="flex items-center justify-between text-[var(--text-secondary)]">
-                  <span className="flex items-center gap-1"><Droplets className="w-3.5 h-3.5" /> Humidité</span>
-                  <span className="font-mono font-semibold text-[var(--text-primary)]">{weather.humidity}%</span>
-                </div>
-              </div>
+              );
+            })}
+          </div>
+        )}
+
+        {isTall && weather && (showWind || showHumidity) && (
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] pt-1">
+            {showWind && (
+              <span className="flex items-center gap-1">
+                <Wind className="w-3 h-3" /> {weather.windSpeed} {windUnitLabel}
+              </span>
+            )}
+            {showHumidity && (
+              <span className="flex items-center gap-1">
+                <Droplets className="w-3 h-3" /> {weather.humidity}% humidité
+              </span>
             )}
           </div>
-        </div>
-
-        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] pt-1.5 border-t border-[var(--border-default)]">
-          {showWind && (
-            <span className="flex items-center gap-1">
-              <Wind className="w-3 h-3" /> {weather.windSpeed} {windUnitLabel}
-            </span>
-          )}
-          {showHumidity && (
-            <span className="flex items-center gap-1">
-              <Droplets className="w-3 h-3" /> {weather.humidity}%
-            </span>
-          )}
-          <span>{city.split(',')[0]}</span>
-        </div>
+        )}
       </div>
     );
   }
 
-  // Format small
+  // Format Small (1×1) : chiffre massif + ville + barre min/max compacte
+  const todaySpan = Math.max(1, (weather?.maxTemp ?? 20) - (weather?.minTemp ?? 10));
+  const currentPosPct = weather
+    ? Math.min(100, Math.max(0, ((weather.temp - weather.minTemp) / todaySpan) * 100))
+    : 50;
+
   return (
-    <div className="flex flex-col h-full justify-between p-3.5 select-none">
-      <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-1.5">
-        <span className="label-caps flex items-center gap-1.5 text-[var(--text-primary)]">
-          <CloudSun className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-          Météo
+    <div className="flex flex-col h-full justify-between p-4 select-none">
+      <div className="flex items-center justify-between gap-1.5">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate">
+          <CloudSun className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
+          <span className="truncate">{shortCity}</span>
         </span>
-        <div className="flex items-center gap-1">
+        {onOpenSettings && (
           <button
             type="button"
             onClick={onOpenSettings}
- className="font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] truncate max-w-[80px] cursor-pointer"
+            aria-label="Options météo"
+            className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
           >
-            {weather.city.split(',')[0]}
+            <Settings className="w-3 h-3" />
           </button>
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              aria-label="Options météo"
- className="p-0.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <Settings className="w-3 h-3" />
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
-      <div className="flex items-center justify-center gap-3 my-auto">
-        <div className="p-2 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-default)]">
-          {renderIcon(weather.code, 'w-8 h-8')}
-        </div>
+      <div className="flex items-center justify-between gap-2 my-auto">
         <div>
-          <div className="flex items-baseline gap-0.5">
-            <span className="font-mono text-3xl font-bold text-[var(--text-primary)]">{weather.temp}°</span>
-            <span className="font-mono text-[10px] text-[var(--text-muted)]">{unitLabel}</span>
+          <div className="text-[2.6rem] sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--text-primary)]">
+            {weather ? `${weather.temp}°` : '—'}
           </div>
-          <span className="text-[11px] font-medium text-[var(--text-secondary)] block truncate max-w-[92px]">
-            {weather.condition}
+          <span className="text-[11px] text-[var(--text-secondary)] block truncate max-w-[115px] mt-1.5">
+            {weather?.condition || 'Chargement…'}
           </span>
         </div>
+        {renderIcon(weather?.code ?? 1, 'w-10 h-10 flex-shrink-0')}
       </div>
 
-      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] pt-1.5 border-t border-[var(--border-default)]">
-        <span className="truncate max-w-[95px]">{weather.city.split(',')[0]}</span>
-        <div className="flex items-center gap-2">
-          <span className="text-[#16A34A]">↑{weather.maxTemp}°</span>
-          <span className="text-[#3B82F6]">↓{weather.minTemp}°</span>
+      <div className="flex items-center gap-2 font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+        <span>{weather ? `${weather.minTemp}°` : '—'}</span>
+        <div className="flex-1 h-1.5 rounded-full bg-[var(--bg-subtle)] relative">
+          <div className="h-full rounded-full bg-[var(--accent)]/60 w-full" />
+          <span
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[var(--text-primary)] border-2 border-[var(--bg-surface)]"
+            style={{ left: `${currentPosPct}%` }}
+          />
         </div>
+        <span className="text-[var(--text-primary)] font-semibold">
+          {weather ? `${weather.maxTemp}°` : '—'}
+        </span>
       </div>
     </div>
   );

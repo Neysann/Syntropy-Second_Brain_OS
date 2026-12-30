@@ -13,12 +13,10 @@ import {
   Plus,
   Trash2,
   Laptop,
-  Sparkles,
-  Radio,
   Headphones,
   Check,
-  Disc,
   ListMusic,
+  Settings,
 } from 'lucide-react';
 import { AudioPlayerWidgetSettings, WidgetSize } from '@/types/dashboard';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
@@ -30,7 +28,7 @@ interface PCMediaInfo {
   artist?: string;
   albumTitle?: string;
   appId?: string;
-  status?: string; // 'Playing' | 'Paused' | 'Stopped'
+  status?: string;
   canPlay?: boolean;
   canPause?: boolean;
   canNext?: boolean;
@@ -53,13 +51,15 @@ const DEFAULT_PLAYLISTS: SavedPlaylist[] = [
   { id: 'p-5', title: 'Flow Concentration', service: 'deezer', urlOrId: '1306931615' },
 ];
 
-const ZEN_SOUNDS: { id: string; name: string; desc: string; icon: string }[] = [
+type ZenSoundId = NonNullable<AudioPlayerWidgetSettings['defaultZenSound']>;
+
+const ZEN_SOUNDS: { id: ZenSoundId; name: string; desc: string; icon: string }[] = [
   { id: 'alpha', name: 'Ondes Alpha (432Hz)', desc: 'Concentration profonde et flow', icon: '🧠' },
   { id: 'rain', name: 'Pluie Douce', desc: 'Gouttes apaisantes sur vitre', icon: '🌧️' },
   { id: 'waves', name: 'Vagues de l’Océan', desc: 'Ressac régulier relaxant', icon: '🌊' },
   { id: 'cafe', name: 'Café & Ambiance', desc: 'Murmures feutrés de brasserie', icon: '☕' },
-  { id: 'fire', name: 'Feu de Cheminée', desc: 'Crépitement chaleureux de bûches', icon: '🔥' },
-  { id: 'birds', name: 'Forêt & Oiseaux', desc: 'Sérénade naturelle apaisante', icon: '🌲' },
+  { id: 'fire', name: 'Feu de Cheminée', desc: 'Crépitement chaleureux', icon: '🔥' },
+  { id: 'birds', name: 'Forêt & Oiseaux', desc: 'Sérénade naturelle', icon: '🌲' },
 ];
 
 interface AudioPlayerWidgetProps {
@@ -73,33 +73,28 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
   settings,
   onOpenSettings,
 }) => {
-  // Mode actif : 'pc' (écoute PC), 'stream' (playlists/lecteur intégré), 'zen' (lofi local)
-  const [activeMode, setActiveMode] = useState<'pc' | 'stream' | 'zen'>('pc');
-
-  // État de détection multimédia du PC
+  const [activeMode, setActiveMode] = useState<'pc' | 'stream' | 'zen'>(
+    settings?.defaultService === 'zen' ? 'zen' : 'pc'
+  );
   const [pcMedia, setPcMedia] = useState<PCMediaInfo | null>(null);
   const [isDesktopAvailable, setIsDesktopAvailable] = useState(false);
 
-  // Playlists sauvegardées
   const [playlists, setPlaylists] = useState<SavedPlaylist[]>(DEFAULT_PLAYLISTS);
   const [activePlaylist, setActivePlaylist] = useState<SavedPlaylist>(DEFAULT_PLAYLISTS[0]);
   const [newPlaylistTitle, setNewPlaylistTitle] = useState('');
   const [newPlaylistUrl, setNewPlaylistUrl] = useState('');
   const [isAddingPlaylist, setIsAddingPlaylist] = useState(false);
 
-  // État Zen Lo-Fi
   const [isZenPlaying, setIsZenPlaying] = useState(false);
-  const [activeZenSound, setActiveZenSound] = useState('alpha');
+  const [activeZenSound, setActiveZenSound] = useState(settings?.defaultZenSound || 'alpha');
   const [volume, setVolume] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
 
-  // Web Audio Context pour le mode Zen
   const audioCtxRef = useRef<AudioContext | null>(null);
   const osc1Ref = useRef<OscillatorNode | null>(null);
   const osc2Ref = useRef<OscillatorNode | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
 
-  // Détection initiale Desktop et polling SMTC
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const electronAPI = (window as unknown as { electronAPI?: any })?.electronAPI;
@@ -107,28 +102,25 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     setIsDesktopAvailable(isDesktop);
 
     if (!isDesktop) {
-      setActiveMode('stream');
+      setActiveMode((prev) => (prev === 'pc' ? 'zen' : prev));
       return;
     }
 
     let isSubscribed = true;
-
     const checkNowPlaying = async () => {
       try {
         const info = await electronAPI.getNowPlaying();
         if (isSubscribed) {
-          if (info && info.active) {
-            setPcMedia(info);
-          } else {
-            setPcMedia((prev) => (prev?.active ? { ...prev, active: false } : prev));
-          }
+          if (info && info.active) setPcMedia(info);
+          else setPcMedia((prev) => (prev?.active ? { ...prev, active: false } : prev));
         }
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     };
 
     checkNowPlaying();
     const interval = setInterval(checkNowPlaying, 2500);
-
     return () => {
       isSubscribed = false;
       clearInterval(interval);
@@ -138,7 +130,6 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
   const { user } = useAuth();
   const lastPlaylistsSigRef = useRef<string>('');
 
-  // Charger les playlists depuis LocalStorage (cache instantané)
   useEffect(() => {
     try {
       const saved = localStorage.getItem('syntropy_user_playlists');
@@ -150,10 +141,11 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
           setActivePlaylist(parsed[0]);
         }
       }
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
   }, []);
 
-  // Synchronisation temps réel Firestore des playlists audio
   useEffect(() => {
     if (!user || !isFirebaseConfigured || !db) return;
     const ref = doc(db, 'users', user.uid, 'settings', 'audio_playlists');
@@ -164,7 +156,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         if (snap.exists()) {
           const data = snap.data() as { playlists?: unknown };
           if (Array.isArray(data.playlists)) {
-            const clean = JSON.parse(JSON.stringify(data.playlists)) as typeof playlists;
+            const clean = JSON.parse(JSON.stringify(data.playlists)) as SavedPlaylist[];
             const sig = JSON.stringify(clean);
             if (sig === lastPlaylistsSigRef.current) return;
             lastPlaylistsSigRef.current = sig;
@@ -172,7 +164,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             setActivePlaylist((prev) => clean.find((p) => p.id === prev?.id) || clean[0] || prev);
             try {
               localStorage.setItem('syntropy_user_playlists', sig);
-            } catch (_) {}
+            } catch {
+              // ignore
+            }
           }
         } else {
           try {
@@ -185,7 +179,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                 setDoc(ref, { playlists: clean, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
               }
             }
-          } catch (_) {}
+          } catch {
+            // ignore
+          }
         }
       },
       (err) => console.warn('Erreur sync playlists audio :', err)
@@ -194,35 +190,35 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     return () => unsubscribe();
   }, [user]);
 
-  const persistPlaylists = (updated: typeof playlists) => {
-    const clean = JSON.parse(JSON.stringify(updated)) as typeof playlists;
+  const persistPlaylists = (updated: SavedPlaylist[]) => {
+    const clean = JSON.parse(JSON.stringify(updated)) as SavedPlaylist[];
     const sig = JSON.stringify(clean);
     lastPlaylistsSigRef.current = sig;
     try {
       localStorage.setItem('syntropy_user_playlists', sig);
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
     if (user && isFirebaseConfigured && db) {
       const ref = doc(db, 'users', user.uid, 'settings', 'audio_playlists');
       setDoc(ref, { playlists: clean, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
     }
   };
 
-  // Contrôles média Windows (Play, Pause, Suivant, Précédent)
   const handleControlPcMedia = async (action: 'play' | 'pause' | 'toggle' | 'next' | 'previous') => {
     const electronAPI = (window as unknown as { electronAPI?: any })?.electronAPI;
     if (!electronAPI?.controlMedia) return;
-
     try {
       await electronAPI.controlMedia(action);
-      // Actualiser immédiatement après le clic
       setTimeout(async () => {
         const updated = await electronAPI.getNowPlaying();
         if (updated) setPcMedia(updated);
       }, 300);
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
   };
 
-  // Gestion du générateur audio Zen
   const stopZenAudio = () => {
     try {
       if (osc1Ref.current) {
@@ -239,7 +235,9 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         audioCtxRef.current.close();
         audioCtxRef.current = null;
       }
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
     setIsZenPlaying(false);
   };
 
@@ -257,13 +255,12 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
       gainNodeRef.current = masterGain;
 
       if (soundId === 'alpha') {
-        // Battements binauraux 432Hz / ondes alpha 10Hz
         const oscLeft = ctx.createOscillator();
         const oscRight = ctx.createOscillator();
         oscLeft.type = 'sine';
         oscRight.type = 'sine';
         oscLeft.frequency.setValueAtTime(432, ctx.currentTime);
-        oscRight.frequency.setValueAtTime(442, ctx.currentTime); // 10Hz diff
+        oscRight.frequency.setValueAtTime(442, ctx.currentTime);
         oscLeft.connect(masterGain);
         oscRight.connect(masterGain);
         oscLeft.start();
@@ -271,14 +268,13 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         osc1Ref.current = oscLeft;
         osc2Ref.current = oscRight;
       } else {
-        // Synthèse bruit blanc/rose pour pluie/vagues/feu
         const bufferSize = ctx.sampleRate * 2;
         const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
         let lastOut = 0.0;
         for (let i = 0; i < bufferSize; i++) {
           const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.02 * white) / 1.02; // bruit rose/marron apaisant
+          output[i] = (lastOut + 0.02 * white) / 1.02;
           lastOut = output[i];
           output[i] *= 3.5;
         }
@@ -294,31 +290,25 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         filter.connect(masterGain);
         whiteNoise.start();
       }
-
       setIsZenPlaying(true);
-    } catch (_) {}
-  };
-
-  const toggleZen = () => {
-    if (isZenPlaying) {
-      stopZenAudio();
-    } else {
-      startZenAudio(activeZenSound);
+    } catch {
+      // ignore
     }
   };
 
-  useEffect(() => {
-    return () => stopZenAudio();
-  }, []);
+  const toggleZen = () => {
+    if (isZenPlaying) stopZenAudio();
+    else startZenAudio(activeZenSound);
+  };
 
-  // Formattage du lecteur intégré (Embed iframe)
+  useEffect(() => () => stopZenAudio(), []);
+
   const embedUrl = useMemo(() => {
     const { service, urlOrId } = activePlaylist;
     if (service === 'spotify') {
-      let clean = urlOrId;
-      const match = clean.match(/(playlist|album|track|artist)\/([a-zA-Z0-9]+)/);
+      const match = urlOrId.match(/(playlist|album|track|artist)\/([a-zA-Z0-9]+)/);
       if (match) return `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0`;
-      return `https://open.spotify.com/embed/playlist/${clean}?utm_source=generator&theme=0`;
+      return `https://open.spotify.com/embed/playlist/${urlOrId}?utm_source=generator&theme=0`;
     }
     if (service === 'youtube') {
       let clean = urlOrId;
@@ -327,19 +317,17 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
       return `https://www.youtube.com/embed/${clean}?autoplay=0&enablejsapi=1`;
     }
     if (service === 'deezer') {
-      let clean = urlOrId;
-      const match = clean.match(/(playlist|album|track)\/([0-9]+)/);
-      if (match) return `https://widget.deezer.com/widget/dark/${match[1]}/${match[2]}?app_id=457142&autoplay=false&radius=true&tracklist=true`;
-      return `https://widget.deezer.com/widget/dark/playlist/${clean}?app_id=457142&autoplay=false&radius=true&tracklist=true`;
+      const match = urlOrId.match(/(playlist|album|track)\/([0-9]+)/);
+      if (match)
+        return `https://widget.deezer.com/widget/dark/${match[1]}/${match[2]}?app_id=457142&autoplay=false&radius=true&tracklist=true`;
+      return `https://widget.deezer.com/widget/dark/playlist/${urlOrId}?app_id=457142&autoplay=false&radius=true&tracklist=true`;
     }
     return '';
   }, [activePlaylist]);
 
-  // Ajouter une nouvelle playlist utilisateur
   const handleAddPlaylist = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPlaylistTitle.trim() || !newPlaylistUrl.trim()) return;
-
     let service: 'spotify' | 'youtube' | 'deezer' = 'spotify';
     if (newPlaylistUrl.includes('youtube.com') || newPlaylistUrl.includes('youtu.be')) service = 'youtube';
     else if (newPlaylistUrl.includes('deezer.com')) service = 'deezer';
@@ -350,7 +338,6 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
       service,
       urlOrId: newPlaylistUrl.trim(),
     };
-
     const updated = [newP, ...playlists];
     setPlaylists(updated);
     setActivePlaylist(newP);
@@ -368,364 +355,337 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     persistPlaylists(updated);
   };
 
-  // Déterminer le nom lisible de l'application PC active
   const pcAppName = useMemo(() => {
     if (!pcMedia?.appId) return 'Lecteur PC';
     const app = pcMedia.appId.toLowerCase();
-    if (app.includes('spotify')) return 'Spotify Desktop';
+    if (app.includes('spotify')) return 'Spotify';
     if (app.includes('music.youtube')) return 'YouTube Music';
-    if (app.includes('chrome')) return 'Google Chrome';
-    if (app.includes('edge')) return 'Microsoft Edge';
-    if (app.includes('vlc')) return 'VLC Media Player';
+    if (app.includes('chrome')) return 'Chrome';
+    if (app.includes('edge')) return 'Edge';
+    if (app.includes('vlc')) return 'VLC';
     if (app.includes('deezer')) return 'Deezer';
     if (app.includes('apple')) return 'Apple Music';
-    return pcMedia.appId.split('!')[0] || 'Lecteur Multimédia';
+    return pcMedia.appId.split('!')[0] || 'Média PC';
   }, [pcMedia?.appId]);
 
   const isPcPlaying = pcMedia?.status === 'Playing';
+  const currentZenObj = ZEN_SOUNDS.find((s) => s.id === activeZenSound) || ZEN_SOUNDS[0];
+  const openPlaylistHref = activePlaylist.urlOrId.startsWith('http')
+    ? activePlaylist.urlOrId
+    : `https://open.spotify.com/playlist/${activePlaylist.urlOrId}`;
 
-  // =========================================================================
-  // 1. AFFICHAGE SMALL (1x1) : Mini-Lecteur Épuré
-  // =========================================================================
+  // Pochette atmosphérique façon EmberDeck Media
+  const CoverArt = ({ compact = false }: { compact?: boolean }) => (
+    <div
+      className={`${compact ? 'w-12 h-12 rounded-[14px]' : 'w-20 h-20 sm:w-24 sm:h-24 rounded-[18px]'} relative overflow-hidden flex-shrink-0 border border-[var(--accent-border)] flex items-center justify-center`}
+      style={{
+        background:
+          'radial-gradient(circle at 50% 62%, var(--accent) 0%, var(--accent-soft) 55%, var(--bg-canvas) 100%)',
+      }}
+    >
+      <svg
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+        className="absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-40 text-[var(--bg-canvas)] fill-current"
+      >
+        <path d="M0,40 L0,20 C25,8 48,30 74,16 C86,10 94,18 100,14 L100,40 Z" />
+      </svg>
+      <span className="relative text-lg">
+        {pcMedia?.active ? <Music className="w-5 h-5 text-[var(--accent-fg)]" /> : activeMode === 'zen' ? currentZenObj.icon : <Music className="w-5 h-5 text-[var(--accent-fg)]" />}
+      </span>
+    </div>
+  );
+
+  // 1. SMALL (1×1) : Carte média compacte EmberDeck
   if (size === 'small') {
+    const title = pcMedia?.active ? pcMedia.title || 'En lecture' : activeMode === 'zen' ? currentZenObj.name : activePlaylist.title;
+    const subtitle = pcMedia?.active ? pcMedia.artist || pcAppName : activeMode === 'zen' ? 'Ambiance Zen' : activePlaylist.service.toUpperCase();
+    const playing = pcMedia?.active ? isPcPlaying : isZenPlaying;
+
     return (
-      <div className="flex flex-col h-full justify-between p-3 select-none">
-        {/* Header */}
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-          <span className="flex items-center gap-1.5">
-            <Music className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-            <span className="truncate">{pcMedia?.active ? pcAppName : 'Musique & Ambiance'}</span>
+      <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate">
+            <Music className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
+            <span className="truncate">{pcMedia?.active ? pcAppName : 'Média'}</span>
           </span>
-          {pcMedia?.active && (
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Application active sur le PC" />
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label="Options audio"
+              className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <Settings className="w-3 h-3" />
+            </button>
           )}
         </div>
 
-        {/* Contenu Principal */}
-        {pcMedia?.active ? (
-          <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex flex-col justify-between my-auto">
-            <div className="min-w-0">
-              <span className="text-[9px] uppercase tracking-wider font-bold text-[var(--accent-text)] block truncate">
-                {pcAppName}
-              </span>
-              <h4 className="text-xs font-bold text-zinc-100 truncate mt-0.5">
-                {pcMedia.title || 'Piste en lecture'}
-              </h4>
-              <p className="text-[10px] text-zinc-400 truncate">
-                {pcMedia.artist || 'Artiste inconnu'}
-              </p>
-            </div>
+        <div className="flex items-center gap-3 my-auto min-w-0">
+          <CoverArt compact />
+          <div className="min-w-0 flex-1">
+            <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-snug">{title}</h4>
+            <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{subtitle}</p>
+          </div>
+        </div>
 
-            {/* Barre de contrôle direct */}
-            <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--accent-border)]">
+        <div className="flex items-center justify-between gap-2">
+          {pcMedia?.active ? (
+            <>
               <button
+                type="button"
                 onClick={() => handleControlPcMedia('previous')}
- className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                title="Piste précédente"
+                className="p-1.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                aria-label="Précédent"
               >
-                <SkipBack className="w-3.5 h-3.5" />
+                <SkipBack className="w-4 h-4" />
               </button>
-
               <button
+                type="button"
                 onClick={() => handleControlPcMedia(isPcPlaying ? 'pause' : 'play')}
- className="w-7 h-7 rounded-full bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
-                title={isPcPlaying ? 'Mettre en pause' : 'Lancer la lecture'}
+                className="w-9 h-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                aria-label={isPcPlaying ? 'Pause' : 'Lecture'}
               >
-                {isPcPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+                {isPcPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
               </button>
-
               <button
+                type="button"
                 onClick={() => handleControlPcMedia('next')}
- className="p-1 rounded-[var(--radius-sm)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                title="Piste suivante"
+                className="p-1.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                aria-label="Suivant"
               >
-                <SkipForward className="w-3.5 h-3.5" />
+                <SkipForward className="w-4 h-4" />
               </button>
-            </div>
-          </div>
-        ) : (
-          <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between my-auto">
-            <div>
-              <span className="text-[9px] uppercase tracking-wider font-bold text-[var(--accent-text)] block">
-                {activeMode === 'zen' ? 'Générateur Lo-Fi' : activePlaylist.service.toUpperCase()}
-              </span>
-              <h4 className="text-xs font-bold text-[var(--text-primary)] truncate mt-0.5">
-                {activeMode === 'zen' ? 'Ondes Alpha 432Hz' : activePlaylist.title}
-              </h4>
-            </div>
-
-            <button
-              onClick={() => {
-                if (activeMode === 'zen') toggleZen();
-                else window.open(activePlaylist.urlOrId.startsWith('http') ? activePlaylist.urlOrId : `https://open.spotify.com/playlist/${activePlaylist.urlOrId}`, '_blank');
-              }}
- className="mt-2.5 w-full py-1.5 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-colors"
-            >
-              {isZenPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-              <span>{isZenPlaying ? 'Arrêter' : 'Lancer le son'}</span>
-            </button>
-          </div>
-        )}
-
-        {/* Footer métrique */}
-        <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono px-0.5">
-          <span>{isDesktopAvailable ? 'Synchro PC Active' : 'Mode Web'}</span>
-          <span>{pcMedia?.status || (isZenPlaying ? 'En écoute' : 'En veille')}</span>
+            </>
+          ) : (
+            <>
+              <div className="flex items-end gap-0.5 h-4">
+                {[35, 80, 50, 95, 60].map((h, i) => (
+                  <span
+                    key={i}
+                    className={`w-1 rounded-full bg-[var(--accent)] transition-all ${playing ? 'animate-pulse' : 'opacity-30'}`}
+                    style={{ height: playing ? `${h}%` : '25%' }}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeMode === 'zen') toggleZen();
+                  else window.open(openPlaylistHref, '_blank', 'noopener,noreferrer');
+                }}
+                className="w-9 h-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                aria-label={playing ? 'Arrêter' : 'Lire'}
+              >
+                {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+              </button>
+            </>
+          )}
         </div>
       </div>
     );
   }
 
-  // =========================================================================
-  // 2. AFFICHAGE MEDIUM (2x1) : Barre Multimédia Complète & Sélecteur
-  // =========================================================================
+  // 2. MEDIUM (2×1) : Carte Média EmberDeck complète
   if (size === 'medium') {
+    const showPcActive = activeMode === 'pc' && pcMedia?.active;
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none space-y-2">
-        {/* Header avec Onglets de Mode */}
+      <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden gap-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <Music className="w-4 h-4 text-[var(--accent-text)]" />
-            <span className="text-xs font-bold">Lecteur & Playlists</span>
-          </div>
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+            <Music className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <span>Média</span>
+          </span>
 
-          <div className="flex items-center gap-1 bg-[var(--bg-elevated)] p-0.5 rounded-[var(--radius-md)] border border-[var(--border-default)]">
+          <div className="flex items-center gap-1 p-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             {isDesktopAvailable && (
               <button
+                type="button"
                 onClick={() => setActiveMode('pc')}
- className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
+                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
                   activeMode === 'pc'
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Laptop className="w-3 h-3" />
-                <span>PC {pcMedia?.active && '●'}</span>
+                <Laptop className="w-2.5 h-2.5" />
+                <span>PC</span>
               </button>
             )}
             <button
+              type="button"
               onClick={() => setActiveMode('stream')}
- className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
+              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
                 activeMode === 'stream'
-                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <ListMusic className="w-3 h-3" />
+              <ListMusic className="w-2.5 h-2.5" />
               <span>Playlists</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveMode('zen')}
- className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-[10px] font-semibold transition-all cursor-pointer ${
+              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
                 activeMode === 'zen'
-                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Headphones className="w-3 h-3" />
+              <Headphones className="w-2.5 h-2.5" />
               <span>Zen</span>
             </button>
           </div>
         </div>
 
-        {/* Corps selon le mode actif */}
-        {activeMode === 'pc' && (
-          <div className="flex-1 flex flex-col justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
-            {pcMedia?.active ? (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">
-                      En direct de {pcAppName}
-                    </span>
-                    <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
-                      {pcMedia.title || 'Titre en cours'}
-                    </h4>
-                    <p className="text-[11px] text-[var(--text-muted)] truncate">
-                      {pcMedia.artist || 'Artiste'}
-                    </p>
-                  </div>
+        <div className="flex items-center gap-4 my-auto min-w-0">
+          <CoverArt />
+          <div className="min-w-0 flex-1 flex flex-col justify-between gap-2.5">
+            <div className="min-w-0">
+              <h4 className="text-base sm:text-lg font-bold text-[var(--text-primary)] truncate leading-tight">
+                {showPcActive
+                  ? pcMedia?.title || 'Piste en cours'
+                  : activeMode === 'stream'
+                  ? activePlaylist.title
+                  : currentZenObj.name}
+              </h4>
+              <p className="text-xs text-[var(--text-secondary)] truncate mt-0.5">
+                {showPcActive
+                  ? `${pcMedia?.artist || 'Artiste'} • ${pcAppName}`
+                  : activeMode === 'stream'
+                  ? `${activePlaylist.service.toUpperCase()} • ${playlists.length} playlist(s)`
+                  : activeMode === 'pc'
+                  ? 'Aucune lecture détectée sur le PC'
+                  : currentZenObj.desc}
+              </p>
+            </div>
 
-                  {/* Boutons de contrôle média */}
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <button
-                      onClick={() => handleControlPcMedia('previous')}
- className="p-1.5 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                    >
-                      <SkipBack className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleControlPcMedia(isPcPlaying ? 'pause' : 'play')}
- className="w-8 h-8 rounded-full bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center shadow-md cursor-pointer"
-                    >
-                      {isPcPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-                    </button>
-                    <button
-                      onClick={() => handleControlPcMedia('next')}
- className="p-1.5 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                    >
-                      <SkipForward className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+            {activeMode === 'pc' && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleControlPcMedia('previous')}
+                  disabled={!pcMedia?.active}
+                  className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-35 cursor-pointer"
+                >
+                  <SkipBack className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleControlPcMedia(isPcPlaying ? 'pause' : 'play')}
+                  disabled={!pcMedia?.active}
+                  className="w-10 h-10 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-[var(--accent-fg)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                >
+                  {isPcPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleControlPcMedia('next')}
+                  disabled={!pcMedia?.active}
+                  className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-35 cursor-pointer"
+                >
+                  <SkipForward className="w-4 h-4" />
+                </button>
+              </div>
+            )}
 
-                {/* Animation Soundwaves */}
-                <div className="flex items-center gap-1 pt-2">
-                  <span className="text-[10px] text-zinc-400 font-mono">{pcMedia.status}</span>
-                  <div className="flex items-end gap-0.5 ml-auto h-3">
-                    {[0.8, 1.4, 0.6, 1.8, 1.1, 0.4].map((h, i) => (
-                      <span
-                        key={i}
- className={`w-1 rounded-full bg-[var(--accent)] transition-all ${isPcPlaying ? 'animate-pulse' : 'opacity-40'}`}
-                        style={{ height: `${h * (isPcPlaying ? 10 : 3)}px` }}
-                      />
-                    ))}
-                  </div>
+            {activeMode === 'stream' && (
+              <div className="flex items-center gap-2">
+                <select
+                  value={activePlaylist.id}
+                  onChange={(e) => {
+                    const target = playlists.find((p) => p.id === e.target.value);
+                    if (target) setActivePlaylist(target);
+                  }}
+                  className="flex-1 min-w-0 h-8 px-2.5 rounded-full text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                >
+                  {playlists.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
+                <a
+                  href={openPlaylistHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1 flex-shrink-0"
+                >
+                  <span>Ouvrir</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            )}
+
+            {activeMode === 'zen' && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleZen}
+                  className="w-10 h-10 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center flex-shrink-0 cursor-pointer transition-transform active:scale-95"
+                >
+                  {isZenPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                </button>
+                <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+                  {ZEN_SOUNDS.slice(0, 4).map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveZenSound(s.id);
+                        if (isZenPlaying) startZenAudio(s.id);
+                      }}
+                      className={`h-8 px-2.5 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        activeZenSound === s.id
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-default)]'
+                      }`}
+                    >
+                      {s.icon} {s.name.split(' ')[0]}
+                    </button>
+                  ))}
                 </div>
-              </>
-            ) : (
-              <div className="text-center py-2 space-y-1">
-                <Laptop className="w-5 h-5 text-zinc-500 mx-auto" />
-                <p className="text-xs text-zinc-400">Aucune application audio détectée sur le PC</p>
-                <span className="text-[10px] text-zinc-500 block">Lancez Spotify, YouTube ou Deezer sur Windows</span>
               </div>
             )}
           </div>
-        )}
-
-        {activeMode === 'stream' && (
-          <div className="flex-1 flex flex-col justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">
-                  {activePlaylist.service.toUpperCase()}
-                </span>
-                <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
-                  {activePlaylist.title}
-                </h4>
-              </div>
-
-              <select
-                value={activePlaylist.id}
-                onChange={(e) => {
-                  const target = playlists.find((p) => p.id === e.target.value);
-                  if (target) setActivePlaylist(target);
-                }}
- className="px-2 py-1 rounded-[var(--radius-md)] text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-strong)] max-w-[130px] truncate"
-              >
-                {playlists.map((p) => (
-                  <option key={p.id} value={p.id}>{p.title}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 mt-2 border-t border-[var(--border-default)]">
-              <a
-                href={activePlaylist.urlOrId.startsWith('http') ? activePlaylist.urlOrId : `https://open.spotify.com/playlist/${activePlaylist.urlOrId}`}
-                target="_blank"
-                rel="noopener noreferrer"
- className="flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-text)] hover:text-[var(--accent-text)] transition-colors"
-              >
-                <span>Ouvrir sur {activePlaylist.service}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-
-              <span className="text-[10px] text-zinc-500 font-mono">
-                {playlists.length} playlists
-              </span>
-            </div>
-          </div>
-        )}
-
-        {activeMode === 'zen' && (
-          <div className="flex-1 flex flex-col justify-between p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)]">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">Ambiance Focus</span>
-                <h4 className="text-xs font-bold text-[var(--text-primary)]">
-                  {ZEN_SOUNDS.find((s) => s.id === activeZenSound)?.name}
-                </h4>
-              </div>
-
-              <button
-                onClick={toggleZen}
- className="px-3 py-1 rounded-[var(--radius-md)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                {isZenPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                <span>{isZenPlaying ? 'Stop' : 'Lancer'}</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1 pt-1.5">
-              {ZEN_SOUNDS.slice(0, 3).map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => {
-                    setActiveZenSound(s.id);
-                    if (isZenPlaying) startZenAudio(s.id);
-                  }}
- className={`p-1 rounded-[var(--radius-sm)] text-[10px] font-semibold truncate transition-colors cursor-pointer ${
-                    activeZenSound === s.id
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
-                      : 'bg-[var(--bg-subtle)] text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {s.icon} {s.name.split(' ')[0]}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     );
   }
 
-  // =========================================================================
-  // 3. AFFICHAGE LARGE & FULL (2x2 ou 4x1) : Studio Audio Complet
-  // =========================================================================
+  // 3. LARGE & FULL : Studio Audio Complet
   return (
-    <div className="flex flex-col h-full p-4 select-none space-y-3">
-      {/* Header avec Statut PC & Onglets */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[var(--border-default)]">
-        <div className="flex items-center gap-2">
-          <div className="p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
-            <Music className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold flex items-center gap-1.5">
-              <span>Studio Audio & Musique</span>
-              {pcMedia?.active && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold flex items-center gap-1">
-                  <Disc className="w-2.5 h-2.5 animate-spin" /> {pcAppName} connecté
-                </span>
-              )}
-            </h3>
-            <p className="text-[11px] text-zinc-400">
-              Contrôlez vos applications Windows, connectez vos playlists ou activez les ondes de concentration.
-            </p>
-          </div>
+    <div className="flex flex-col h-full p-4 select-none gap-3 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
+        <div className="flex items-center gap-2 min-w-0">
+          <Music className="w-4 h-4 text-[var(--accent-text)] flex-shrink-0" />
+          <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">
+            Studio Audio{pcMedia?.active ? ` • ${pcAppName}` : ''}
+          </h3>
         </div>
-
-        {/* Bouton Ajouter Playlist */}
         <button
-          onClick={() => setIsAddingPlaylist(!isAddingPlaylist)}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer shadow-xs transition-colors self-start sm:self-auto"
+          type="button"
+          onClick={() => setIsAddingPlaylist((v) => !v)}
+          className="h-7 px-3 rounded-full text-[11px] font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center gap-1 cursor-pointer flex-shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Connecter une playlist</span>
+          <Plus className="w-3 h-3" />
+          <span>Ajouter playlist</span>
         </button>
       </div>
 
-      {/* Formulaire d'ajout rapide si ouvert */}
       {isAddingPlaylist && (
-        <form onSubmit={handleAddPlaylist} className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--accent-border)] space-y-2 animate-in fade-in">
+        <form
+          onSubmit={handleAddPlaylist}
+          className="p-3 rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--accent-border)] space-y-2"
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="text"
               value={newPlaylistTitle}
               onChange={(e) => setNewPlaylistTitle(e.target.value)}
-              placeholder="Nom de votre playlist (ex: Synthwave Focus)"
- className="px-3 py-1.5 rounded-[var(--radius-md)] text-xs bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-border)]"
+              placeholder="Nom (ex: Synthwave Focus)"
+              className="h-8 px-3 rounded-[10px] text-xs bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none"
               required
             />
             <input
@@ -733,7 +693,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
               value={newPlaylistUrl}
               onChange={(e) => setNewPlaylistUrl(e.target.value)}
               placeholder="Lien Spotify, YouTube ou Deezer"
- className="px-3 py-1.5 rounded-[var(--radius-md)] text-xs bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-border)]"
+              className="h-8 px-3 rounded-[10px] text-xs bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none"
               required
             />
           </div>
@@ -741,56 +701,52 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             <button
               type="button"
               onClick={() => setIsAddingPlaylist(false)}
- className="px-3 py-1 rounded-[var(--radius-md)] text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+              className="px-3 py-1 rounded-full text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
- className="px-3 py-1 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer shadow-xs"
+              className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer"
             >
-              Sauvegarder dans Syntropy
+              Enregistrer
             </button>
           </div>
         </form>
       )}
 
-      {/* Bannière Détection PC Windows si active */}
       {pcMedia?.active && (
-        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-between gap-4">
+        <div className="p-3 rounded-[18px] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-text)] flex-shrink-0">
-              <Laptop className="w-5 h-5" />
-            </div>
+            <CoverArt compact />
             <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)] block">
-                En lecture sur votre PC • {pcAppName}
-              </span>
-              <h4 className="text-xs font-bold text-zinc-100 truncate">
+              <p className="text-xs font-bold text-[var(--text-primary)] truncate">
                 {pcMedia.title || 'Piste en cours'}
-              </h4>
-              <p className="text-[11px] text-zinc-400 truncate">
-                {pcMedia.artist || 'Artiste'}
+              </p>
+              <p className="text-[11px] text-[var(--text-secondary)] truncate">
+                {pcMedia.artist || 'Artiste'} • {pcAppName}
               </p>
             </div>
           </div>
-
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1 flex-shrink-0">
             <button
+              type="button"
               onClick={() => handleControlPcMedia('previous')}
- className="p-2 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] cursor-pointer"
             >
               <SkipBack className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => handleControlPcMedia(isPcPlaying ? 'pause' : 'play')}
- className="w-9 h-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center shadow-lg cursor-pointer transition-transform active:scale-95"
+              className="w-9 h-9 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center cursor-pointer"
             >
               {isPcPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
             </button>
             <button
+              type="button"
               onClick={() => handleControlPcMedia('next')}
- className="p-2 rounded-[var(--radius-md)] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] cursor-pointer"
             >
               <SkipForward className="w-4 h-4" />
             </button>
@@ -798,52 +754,51 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
         </div>
       )}
 
-      {/* Grille Playlists + Sons d'ambiance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 min-h-0">
-        {/* Colonne 1 : Mes Playlists Connectées */}
-        <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold flex items-center gap-1.5">
+        {/* Playlists */}
+        <div className="p-3 rounded-[18px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col gap-2 min-h-0">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-primary)]">
+            <span className="flex items-center gap-1.5">
               <ListMusic className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-              <span>Vos Playlists</span>
+              Playlists
             </span>
-            <span className="text-[10px] text-zinc-500 font-mono">{playlists.length} connectées</span>
+            <span className="text-[10px] font-mono text-[var(--text-muted)]">{playlists.length}</span>
           </div>
 
-          <div className="space-y-1.5 overflow-y-auto max-h-[170px] pr-1 scrollbar-thin">
+          <div className="space-y-1.5 overflow-y-auto flex-1 pr-0.5">
             {playlists.map((p) => {
               const isSelected = activePlaylist.id === p.id;
               return (
                 <div
                   key={p.id}
                   onClick={() => setActivePlaylist(p)}
- className={`p-2 rounded-[var(--radius-md)] border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                  className={`p-2 rounded-[12px] border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                     isSelected
-                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold'
-                      : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-zinc-400 hover:text-zinc-200'
+                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
+                      : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <div className="min-w-0 flex-1 flex items-center gap-2">
-                    <span className="text-[9px] px-1.5 py-0.5 rounded-md font-mono uppercase bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                  <div className="min-w-0 flex items-center gap-2">
+                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)]">
                       {p.service}
                     </span>
                     <span className="text-xs truncate">{p.title}</span>
                   </div>
-
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 flex-shrink-0">
                     <a
                       href={p.urlOrId.startsWith('http') ? p.urlOrId : `https://open.spotify.com/playlist/${p.urlOrId}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
- className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-[var(--accent-text)]"
+                      className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     >
                       <ExternalLink className="w-3 h-3" />
                     </a>
                     {playlists.length > 1 && (
                       <button
+                        type="button"
                         onClick={(e) => handleDeletePlaylist(p.id, e)}
- className="p-1 rounded-md hover:bg-zinc-800 text-zinc-500 hover:text-rose-400 cursor-pointer"
+                        className="p-1 text-[var(--text-muted)] hover:text-[#DC2626] cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -854,74 +809,72 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             })}
           </div>
 
-          {/* Lecteur iframe miniature */}
           {embedUrl && (
-            <div className="mt-2 pt-2 border-t border-[var(--border-default)]">
-              <iframe
-                src={embedUrl}
-                width="100%"
-                height="80"
-                frameBorder="0"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
- className="rounded-[var(--radius-md)] shadow-xs"
-              />
-            </div>
+            <iframe
+              src={embedUrl}
+              width="100%"
+              height="80"
+              frameBorder="0"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              className="rounded-[12px] flex-shrink-0"
+            />
           )}
         </div>
 
-        {/* Colonne 2 : Générateur Zen & Ondes Cérébrales */}
-        <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold flex items-center gap-1.5">
-              <Headphones className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Générateur d'Ambiance Lo-Fi</span>
+        {/* Ambiances Zen */}
+        <div className="p-3 rounded-[18px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col gap-2 min-h-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Headphones className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+              Ambiance Zen
             </span>
             <button
+              type="button"
               onClick={toggleZen}
- className={`px-2.5 py-1 rounded-[var(--radius-md)] text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
-                isZenPlaying ? 'bg-rose-600 text-white' : 'bg-[var(--accent)] text-[var(--accent-fg)]'
-              }`}
+              className="h-7 px-3 rounded-full text-[11px] font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center gap-1 cursor-pointer"
             >
               {isZenPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-              <span>{isZenPlaying ? 'Couper le son' : 'Activer l’ambiance'}</span>
+              <span>{isZenPlaying ? 'Stop' : 'Lancer'}</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 overflow-y-auto max-h-[170px] pr-1">
+          <div className="grid grid-cols-2 gap-1.5 overflow-y-auto flex-1 pr-0.5">
             {ZEN_SOUNDS.map((s) => {
               const isSelected = activeZenSound === s.id;
               return (
                 <button
                   key={s.id}
+                  type="button"
                   onClick={() => {
                     setActiveZenSound(s.id);
                     if (isZenPlaying) startZenAudio(s.id);
                   }}
- className={`p-2 rounded-[var(--radius-md)] border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`p-2.5 rounded-[12px] border text-left transition-colors cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold'
-                      : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-zinc-400 hover:text-zinc-200'
+                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                      : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between">
                     <span>{s.icon}</span>
                     {isSelected && <Check className="w-3 h-3 text-[var(--accent-text)]" />}
                   </div>
-                  <div>
-                    <span className="text-[11px] font-bold block mt-1">{s.name}</span>
-                    <span className="text-[9px] text-zinc-500 block leading-tight">{s.desc}</span>
+                  <div className="mt-1">
+                    <span className="text-[11px] font-semibold block leading-tight">{s.name}</span>
+                    <span className="text-[9px] text-[var(--text-muted)] block leading-tight mt-0.5">{s.desc}</span>
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Contrôle du Volume */}
-          <div className="flex items-center gap-2 pt-2 border-t border-[var(--border-default)] mt-2">
+          <div className="flex items-center gap-2 pt-1.5 border-t border-[var(--border-default)]">
             <button
-              onClick={() => setIsMuted(!isMuted)}
- className="p-1 rounded-md text-zinc-400 hover:text-zinc-200 cursor-pointer"
+              type="button"
+              onClick={() => setIsMuted((m) => !m)}
+              className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              aria-label="Couper ou rétablir le son"
             >
               {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
             </button>
@@ -939,7 +892,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                   gainNodeRef.current.gain.setValueAtTime(val * 0.15, audioCtxRef.current.currentTime);
                 }
               }}
- className="w-full h-1.5 bg-zinc-800 rounded-[var(--radius-sm)] appearance-none cursor-pointer accent-[var(--accent)]"
+              className="w-full h-1.5 bg-[var(--bg-subtle)] rounded-full appearance-none cursor-pointer accent-[var(--accent)]"
             />
           </div>
         </div>

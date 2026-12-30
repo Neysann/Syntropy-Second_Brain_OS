@@ -2,6 +2,33 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.6.0] - 2026-12-30 (Refonte Majeure du Tableau de Bord inspirée d'EmberDeck)
+--------------------------------------------------------------------------------
+1. Nouveau bandeau d'accueil hybride & tuiles rapides (`DashboardHero.tsx`, `src/app/page.tsx`) :
+- En-tête compact affichant l'heure live, la salutation, la date, la recherche universelle `⌘K`, le bouton **Veille (Standby)**, **`+ Widget`** et **`Éditer`**.
+- Carte **Prochain événement** mise en avant avec compte à rebours dynamique (`Dans 42 min`, `En cours`, `Demain`) et teinte d'accent douce le jour même.
+- Pastille **Météo live** synchronisée avec la ville configurée dans le widget Météo.
+- Tuiles d'accès rapides 100 % fonctionnelles vers **Capture rapide** (`/quick-capture`), **Notes** (`/notes`) et **Tâches** (`/tasks`) avec compteur en cours.
+
+2. Grille bento améliorée sans limite de widgets (`DashboardGrid.tsx`, `src/types/dashboard.ts`) :
+- Suppression de la limite maximale de 10 widgets (`MAX_WIDGETS`).
+- Grille **`grid-flow-dense`** responsive : 2 colonnes en portrait mobile (`.apk`) et 4 colonnes sur desktop, avec `DEFAULT_DASHBOARD_LAYOUT` rééquilibré sur 4 lignes complètes sans trou.
+- Cartes bento arrondies (`22px`), bordures discrètes, barre contextuelle d'édition (repères, ajout, réinitialisation, enregistrement), réorganisation par glisser-déposer ou flèches et badge de taille interactif (`S · 1×1`, `M · 2×1`, `L · 2×2`, `XL · 4×1`).
+- Synchronisation temps réel Firestore (`users/{uid}/settings/dashboard`) entièrement préservée.
+
+3. Bibliothèque de widgets 2 colonnes (`WidgetLibraryModal.tsx`) :
+- Modale inspirée d'EmberDeck : recherche, filtres par catégorie en pastilles et aperçus visuels miniatures à gauche ; prévisualisation agrandie, choix de taille avec schéma 4×2 et bouton d'ajout à droite.
+
+4. Mode Veille / Standby plein écran (`StandbyOverlay.tsx`) :
+- Affichage plein écran épuré : horloge massive + date, météo avec barres min/max 4 jours, prochain événement surligné et résumé des tâches en cours. Fermeture par bouton ou touche `Échap`.
+
+5. Refonte visuelle des widgets clés (`dashboardHelpers.ts`, `widgets/`) :
+- **Horloge** : chiffres tabulaires géants, fond atmosphérique discret adapté Light/Dark, double fuseau et cadran analogique.
+- **Météo** : fetcher Open-Meteo partagé en cache (`localStorage`), bande horaire 5h et barres horizontales min/max sur 5 jours.
+- **Calendrier** : bloc « Prochain événement » surligné avec compte à rebours, liste des suivants, ajout rapide et mini-calendrier mensuel.
+- **Lecteur Audio / Média** : pochette atmosphérique, bouton play/pause rond accentué, sélecteur `PC / Playlists / Zen`, contrôles Electron SMTC et synchro Firestore des playlists conservés.
+- **Actualités, Veille RSS & Citation** : en-têtes minimalistes, filtres en pastilles, espace éditorial aéré et correction du lien cassé `/resources` → `/notes` dans `RssFeedWidget.tsx`.
+
 #### [V3.5.3] - 2026-12-27 (Synchronisation Temps Réel du Tableau de Bord)
 --------------------------------------------------------------------------------
 1. Disposition & réglages des widgets synchronisés (`src/app/page.tsx`) :

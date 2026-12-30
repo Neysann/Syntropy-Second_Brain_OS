@@ -276,21 +276,23 @@ export const WIDGET_CATALOG: WidgetMeta[] = [
   },
 ];
 
-// Configuration par défaut correspondant exactement à la maquette de l'utilisateur (10 widgets)
+// Configuration par défaut équilibrée sur 4 colonnes desktop & 2 colonnes mobile (zéro trou)
 export const DEFAULT_DASHBOARD_LAYOUT: DashboardWidgetConfig[] = [
-  // Ligne 1 (haut)
-  { id: 'w-calendar-1', widgetId: 'calendar', size: 'small', order: 0 },
-  { id: 'w-clock-1', widgetId: 'clock', size: 'small', order: 1 },
-  { id: 'w-weather-1', widgetId: 'weather', size: 'small', order: 2 },
-  { id: 'w-quicknotes-1', widgetId: 'quick_notes', size: 'small', order: 3 },
+  // Ligne 1 : Infos ambiantes & Agenda (1 + 1 + 2 = 4)
+  { id: 'w-clock-1', widgetId: 'clock', size: 'small', order: 0 },
+  { id: 'w-weather-1', widgetId: 'weather', size: 'small', order: 1 },
+  { id: 'w-calendar-1', widgetId: 'calendar', size: 'medium', order: 2 },
 
-  // Ligne 2 (milieu)
-  { id: 'w-tasks-1', widgetId: 'tasks', size: 'medium', order: 4 },
-  { id: 'w-projects-1', widgetId: 'projects_overview', size: 'medium', order: 5 },
+  // Ligne 2 : Média & Actualités (2 + 2 = 4)
+  { id: 'w-audio-1', widgetId: 'audio_player', size: 'medium', order: 3 },
+  { id: 'w-news-1', widgetId: 'news', size: 'medium', order: 4 },
 
-  // Ligne 3 (bas)
-  { id: 'w-prog-1', widgetId: 'project_progress', size: 'small', order: 6 },
-  { id: 'w-quote-1', widgetId: 'daily_quote', size: 'medium', order: 7, customSize: { cols: 2 } },
+  // Ligne 3 : Citation & Tâches (2 + 2 = 4)
+  { id: 'w-quote-1', widgetId: 'daily_quote', size: 'medium', order: 5 },
+  { id: 'w-tasks-1', widgetId: 'tasks', size: 'medium', order: 6 },
+
+  // Ligne 4 : Notes rapides, Focus & Projets (1 + 1 + 2 = 4)
+  { id: 'w-quicknotes-1', widgetId: 'quick_notes', size: 'small', order: 7 },
   { id: 'w-timer-1', widgetId: 'focus_timer', size: 'small', order: 8 },
-  { id: 'w-audio-1', widgetId: 'audio_player', size: 'small', order: 9 },
+  { id: 'w-projects-1', widgetId: 'projects_overview', size: 'medium', order: 9 },
 ];
