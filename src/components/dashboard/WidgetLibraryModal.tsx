@@ -81,7 +81,7 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
           <svg
             viewBox="0 0 240 80"
             preserveAspectRatio="none"
-            className="absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-15 text-[var(--accent)] fill-current"
+            className="absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-20 text-[var(--tone-amber)] fill-current"
           >
             <path d="M0,80 L0,45 C45,20 95,60 150,32 C195,12 220,40 240,28 L240,80 Z" />
           </svg>
@@ -98,7 +98,7 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <CloudSun className={`${large ? 'w-9 h-9' : 'w-6 h-6'} text-amber-500`} />
+              <CloudSun className={`${large ? 'w-9 h-9' : 'w-6 h-6'} text-[var(--tone-amber-text)]`} />
               <span className={`font-bold font-mono tabular-nums text-[var(--text-primary)] ${large ? 'text-3xl' : 'text-base'}`}>
                 14°
               </span>
@@ -115,8 +115,12 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
                   <span className="w-7 text-[10px] text-[var(--text-muted)]">{['Auj.', 'Jeu', 'Ven'][idx]}</span>
                   <div className="flex-1 h-1.5 rounded-full bg-[var(--bg-subtle)] relative overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--accent)] absolute"
-                      style={{ left: `${start * 100}%`, width: `${(0.45 - idx * 0.05) * 100}%` }}
+                      className="h-full rounded-full absolute"
+                      style={{
+                        left: `${start * 100}%`,
+                        width: `${(0.45 - idx * 0.05) * 100}%`,
+                        background: 'linear-gradient(90deg, var(--tone-teal), var(--tone-amber), var(--tone-coral))',
+                      }}
                     />
                   </div>
                 </div>
@@ -130,8 +134,8 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
         <div
           className={`w-full ${heightCls} rounded-[14px] bg-[var(--bg-canvas)] border border-[var(--border-default)] p-2.5 flex flex-col justify-center gap-1.5`}
         >
-          <div className="rounded-[10px] bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2.5 py-1.5">
-            <span className="text-[9px] font-mono text-[var(--accent-text)] font-semibold block">Dans 42 min • 15:30</span>
+          <div className="rounded-[10px] bg-[var(--tone-coral-soft)] border border-[var(--tone-coral-border)] px-2.5 py-1.5">
+            <span className="text-[9px] font-mono text-[var(--tone-coral-text)] font-semibold block">Dans 42 min • 15:30</span>
             <span className={`${large ? 'text-xs' : 'text-[10px]'} font-semibold text-[var(--text-primary)] block truncate`}>
               Point projet
             </span>
@@ -156,9 +160,10 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
           className={`w-full ${heightCls} rounded-[14px] bg-[var(--bg-canvas)] border border-[var(--border-default)] p-2.5 flex items-center gap-2.5`}
         >
           <div
-            className={`${large ? 'w-20 h-20' : 'w-10 h-10'} rounded-[10px] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center flex-shrink-0`}
+            className={`${large ? 'w-20 h-20' : 'w-10 h-10'} rounded-[10px] bg-[var(--tone-coral-soft)] border border-[var(--tone-coral-border)] flex items-center justify-center flex-shrink-0`}
+            style={{ background: 'radial-gradient(circle at 50% 60%, var(--tone-amber), var(--tone-coral) 62%, var(--bg-canvas))' }}
           >
-            <Music className={`${large ? 'w-7 h-7' : 'w-4 h-4'} text-[var(--accent-text)]`} />
+            <Music className={`${large ? 'w-7 h-7' : 'w-4 h-4'} text-white`} />
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="w-4/5 h-2 rounded-full bg-[var(--text-primary)]/80" />
@@ -167,7 +172,7 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
               {[40, 85, 55, 95, 65, 35, 75].map((pct, idx) => (
                 <span
                   key={idx}
-                  className="w-1 rounded-full bg-[var(--accent)]"
+                  className="w-1 rounded-full bg-[var(--tone-coral)]"
                   style={{ height: `${pct}%` }}
                 />
               ))}
@@ -263,7 +268,7 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
           className={`w-full ${heightCls} rounded-[14px] bg-[var(--bg-canvas)] border border-[var(--border-default)] px-3 flex items-center justify-between gap-2`}
         >
           <div className="flex items-center gap-1.5">
-            <Flame className={`${large ? 'w-8 h-8' : 'w-5 h-5'} text-amber-500`} />
+            <Flame className={`${large ? 'w-8 h-8' : 'w-5 h-5'} text-[var(--tone-amber-text)]`} />
             <span className={`font-mono font-bold text-[var(--text-primary)] ${large ? 'text-2xl' : 'text-sm'}`}>12j</span>
           </div>
           <div className="grid grid-cols-4 gap-1">
@@ -294,9 +299,9 @@ const WidgetPreviewArt: React.FC<{ widgetId: WidgetId; large?: boolean }> = ({ w
         <div
           className={`w-full ${heightCls} rounded-[14px] bg-[var(--bg-canvas)] border border-[var(--border-default)] px-3 flex items-center justify-between`}
         >
-          <Wallet className={`${large ? 'w-8 h-8' : 'w-5 h-5'} text-[var(--accent-text)]`} />
+          <Wallet className={`${large ? 'w-8 h-8' : 'w-5 h-5'} text-[var(--tone-teal-text)]`} />
           <div className="text-right">
-            <span className={`font-mono font-bold text-emerald-500 block ${large ? 'text-2xl' : 'text-xs'}`}>+1 450 €</span>
+            <span className={`font-mono font-bold text-[var(--tone-teal-text)] block ${large ? 'text-2xl' : 'text-xs'}`}>+1 450 €</span>
             <span className="text-[9px] text-[var(--text-muted)]">Solde net</span>
           </div>
         </div>

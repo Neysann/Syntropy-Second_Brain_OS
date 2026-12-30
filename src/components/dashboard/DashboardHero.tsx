@@ -50,10 +50,10 @@ interface DashboardHeroProps {
 }
 
 function renderMiniWeatherIcon(code: number, className = 'w-4 h-4') {
-  if (code === 0) return <Sun className={`${className} text-amber-500`} />;
-  if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-amber-500`} />;
-  if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-sky-500`} />;
-  if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-sky-300`} />;
+  if (code === 0) return <Sun className={`${className} text-[var(--tone-amber-text)]`} />;
+  if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-[var(--tone-amber-text)]`} />;
+  if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-[var(--tone-teal-text)]`} />;
+  if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-[var(--tone-teal-text)]`} />;
   return <Cloud className={`${className} text-[var(--text-secondary)]`} />;
 }
 
@@ -186,29 +186,29 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
         </div>
       </div>
 
-      {/* Bandeau de synthèse compact : Prochain RDV + Météo + 3 tuiles d'accès rapide */}
+      {/* Bandeau de synthèse compact : Prochain RDV (Corail) + Météo (Or) + 3 tuiles d'accès rapide */}
       <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3">
         <Link
           href="/calendar"
           className={`col-span-2 sm:col-span-1 lg:col-span-5 ${cardRadius} px-3.5 py-2.5 anim-card flex items-center justify-between gap-3 group ${
             nextEvent?.isToday
-              ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)]'
-              : `${surfaceCls} hover:border-[var(--border-strong)]`
+              ? 'bg-[var(--tone-coral-soft)] border border-[var(--tone-coral-border)]'
+              : `${surfaceCls} hover:border-[var(--tone-coral-border)]`
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <div
               className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                 nextEvent?.isToday
-                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                  : 'bg-[var(--bg-elevated)] text-[var(--accent-text)] border border-[var(--border-default)]'
+                  ? 'bg-[var(--tone-coral)] text-white'
+                  : 'bg-[var(--tone-coral-soft)] text-[var(--tone-coral-text)] border border-[var(--tone-coral-border)]'
               }`}
             >
               <CalendarDays className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                <span className={nextEvent?.isToday ? 'text-[var(--accent-text)] font-semibold' : ''}>
+                <span className={nextEvent?.isToday ? 'text-[var(--tone-coral-text)] font-semibold' : ''}>
                   {nextEvent ? nextEvent.countdownLabel : 'Agenda libre'}
                 </span>
                 {nextEvent && (
@@ -223,14 +223,14 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
               </p>
             </div>
           </div>
-          <span className="font-mono text-[10px] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 hidden sm:inline">
+          <span className="font-mono text-[10px] text-[var(--tone-coral-text)] opacity-80 group-hover:opacity-100 shrink-0 hidden sm:inline">
             {upcoming.length > 1 ? `+${upcoming.length - 1}` : 'Agenda'}
           </span>
         </Link>
 
         <div className={`col-span-1 sm:col-span-1 lg:col-span-3 ${cardRadius} ${surfaceCls} px-3.5 py-2.5 flex items-center justify-between gap-2 min-w-0`}>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--tone-amber-soft)] border border-[var(--tone-amber-border)] flex items-center justify-center shrink-0">
               {renderMiniWeatherIcon(weather?.code ?? 1, 'w-4 h-4')}
             </div>
             <div className="min-w-0">
@@ -246,21 +246,22 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
             </div>
           </div>
           {weather && (
-            <div className="hidden xl:flex flex-col items-end font-mono text-[10px] leading-tight text-[var(--text-muted)] shrink-0 tabular-nums">
-              <span className="text-[var(--text-primary)] font-semibold">↑{weather.maxTemp}°</span>
-              <span>↓{weather.minTemp}°</span>
+            <div className="hidden xl:flex flex-col items-end font-mono text-[10px] leading-tight shrink-0 tabular-nums">
+              <span className="text-[var(--tone-amber-text)] font-semibold">↑{weather.maxTemp}°</span>
+              <span className="text-[var(--tone-teal-text)]">↓{weather.minTemp}°</span>
             </div>
           )}
         </div>
 
         <div className="col-span-1 sm:col-span-2 lg:col-span-4 grid grid-cols-3 gap-2">
           {[
-            { href: '/quick-capture', icon: Zap, label: 'Capture' },
-            { href: '/notes', icon: FilePlus2, label: 'Notes' },
+            { href: '/quick-capture', icon: Zap, label: 'Capture', iconCls: 'text-[var(--tone-amber-text)]' },
+            { href: '/notes', icon: FilePlus2, label: 'Notes', iconCls: 'text-[var(--tone-teal-text)]' },
             {
               href: '/tasks',
               icon: CheckSquare,
               label: openTasksCount > 0 ? `Tâches (${openTasksCount})` : 'Tâches',
+              iconCls: 'text-[var(--accent-text)]',
             },
           ].map((tile) => {
             const Icon = tile.icon;
@@ -271,7 +272,7 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
                 className={`${cardRadius} ${surfaceCls} hover:border-[var(--border-strong)] px-2 py-2 flex flex-col items-center justify-center gap-1 anim-card text-center`}
                 title={tile.label}
               >
-                <Icon className="w-4 h-4 text-[var(--accent-text)]" />
+                <Icon className={`w-4 h-4 ${tile.iconCls}`} />
                 <span className="text-[11px] font-medium text-[var(--text-secondary)] truncate max-w-full">
                   {tile.label}
                 </span>

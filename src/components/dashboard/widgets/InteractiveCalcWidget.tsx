@@ -80,7 +80,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
       <div className="flex flex-col h-full justify-between p-3.5 select-none gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-            <Calculator className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <Calculator className="w-3.5 h-3.5 text-[var(--tone-teal-text)]" />
             <span>Calcul</span>
           </span>
           <button
@@ -112,7 +112,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
       <div className="flex flex-col h-full justify-between p-4 select-none gap-3 overflow-hidden">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
           <span className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-            <Calculator className="w-4 h-4 text-[var(--accent-text)]" />
+            <Calculator className="w-4 h-4 text-[var(--tone-teal-text)]" />
             <span>Calculatrice</span>
           </span>
           <DashButton
@@ -150,7 +150,7 @@ export const InteractiveCalcWidget: React.FC<InteractiveCalcWidgetProps> = ({ si
 
           <div className="p-3 rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col gap-2 min-h-0">
             <span className="flex items-center gap-1.5 label-caps">
-              <History className="w-3 h-3 text-[var(--accent-text)]" />
+              <History className="w-3 h-3 text-[var(--tone-teal-text)]" />
               Historique
             </span>
             <div className="flex-1 overflow-y-auto space-y-1 font-mono text-xs">

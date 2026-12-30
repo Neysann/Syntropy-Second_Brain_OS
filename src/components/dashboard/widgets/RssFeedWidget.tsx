@@ -82,7 +82,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
       <div className="flex flex-col h-full justify-between p-4 select-none">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-            <Rss className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <Rss className="w-3.5 h-3.5 text-[var(--tone-teal-text)]" />
             <span>Veille</span>
           </span>
           <span className="font-mono text-[9px] text-[var(--text-muted)]">{topArt.readTime}</span>
@@ -94,10 +94,10 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
           rel="noopener noreferrer"
           className="my-auto group block"
         >
-          <span className="font-mono text-[10px] text-[var(--accent-text)] font-medium block mb-1">
+          <span className="font-mono text-[10px] text-[var(--tone-teal-text)] font-medium block mb-1">
             {topArt.source}
           </span>
-          <h4 className="text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] line-clamp-3 leading-snug transition-colors">
+          <h4 className="text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--tone-teal-text)] line-clamp-3 leading-snug transition-colors">
             {topArt.title}
           </h4>
         </a>
@@ -131,7 +131,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
       <div className="flex flex-col h-full p-4 select-none gap-3 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
           <div className="flex items-center gap-2">
-            <Rss className="w-4 h-4 text-[var(--accent-text)]" />
+            <Rss className="w-4 h-4 text-[var(--tone-teal-text)]" />
             <h3 className="text-sm font-bold text-[var(--text-primary)]">Veille & RSS</h3>
             <span className="font-mono text-[10px] text-[var(--text-muted)]">{DEFAULT_ARTICLES.length}</span>
           </div>
@@ -183,7 +183,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
               >
                 <div>
                   <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)] mb-1">
-                    <span className="text-[var(--accent-text)] font-medium">{art.category}</span>
+                    <span className="text-[var(--tone-teal-text)] font-medium">{art.category}</span>
                     <span>{art.readTime}</span>
                   </div>
                   <a
@@ -229,7 +229,7 @@ export const RssFeedWidget: React.FC<RssFeedWidgetProps> = ({ size = 'medium' })
     <div className="flex flex-col h-full justify-between p-4 select-none gap-2 overflow-hidden">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-          <Rss className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <Rss className="w-3.5 h-3.5 text-[var(--tone-teal-text)]" />
           <span>Veille & RSS</span>
         </span>
         <Link href="/notes" className="text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)]">

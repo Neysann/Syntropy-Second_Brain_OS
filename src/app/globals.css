@@ -33,6 +33,11 @@
   --color-warning: var(--color-status-warning);
   --color-danger: var(--color-status-danger);
 
+  /* Accents éditoriaux secondaires (objets d'accentuation) */
+  --color-tone-coral: var(--tone-coral);
+  --color-tone-teal: var(--tone-teal);
+  --color-tone-amber: var(--tone-amber);
+
   --radius-sm: 4px;
   --radius-md: 8px;
 }
@@ -59,6 +64,22 @@
     --color-status-success: #16a34a;
     --color-status-warning: #d97706;
     --color-status-danger: #dc2626;
+
+    /* Accents éditoriaux doux (mode clair) */
+    --tone-coral: #c95262;
+    --tone-coral-soft: rgba(201, 82, 98, 0.10);
+    --tone-coral-border: rgba(201, 82, 98, 0.28);
+    --tone-coral-text: #a63d4b;
+
+    --tone-teal: #1d8a80;
+    --tone-teal-soft: rgba(29, 138, 128, 0.10);
+    --tone-teal-border: rgba(29, 138, 128, 0.28);
+    --tone-teal-text: #156e66;
+
+    --tone-amber: #b88124;
+    --tone-amber-soft: rgba(184, 129, 36, 0.11);
+    --tone-amber-border: rgba(184, 129, 36, 0.30);
+    --tone-amber-text: #946312;
 
     --radius-sm: 4px;
     --radius-md: 8px;
@@ -97,6 +118,22 @@
     --color-status-success: #16a34a;
     --color-status-warning: #d97706;
     --color-status-danger: #dc2626;
+
+    /* Accents éditoriaux doux (mode sombre) */
+    --tone-coral: #e07683;
+    --tone-coral-soft: rgba(224, 118, 131, 0.14);
+    --tone-coral-border: rgba(224, 118, 131, 0.32);
+    --tone-coral-text: #efa0aa;
+
+    --tone-teal: #43b5aa;
+    --tone-teal-soft: rgba(67, 181, 170, 0.14);
+    --tone-teal-border: rgba(67, 181, 170, 0.32);
+    --tone-teal-text: #72d2c8;
+
+    --tone-amber: #d9a74f;
+    --tone-amber-soft: rgba(217, 167, 79, 0.14);
+    --tone-amber-border: rgba(217, 167, 79, 0.34);
+    --tone-amber-text: #e9c27a;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
     --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);

@@ -68,7 +68,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
       <div className="flex flex-col h-full justify-between p-4 select-none">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-            <Smile className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <Smile className="w-3.5 h-3.5 text-[var(--tone-coral-text)]" />
             <span>Humour</span>
           </span>
           <DashIconButton size="xs" onClick={nextMeme} aria-label="Suivant">
@@ -95,7 +95,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
       <div className="flex flex-col h-full justify-between p-4 select-none gap-3 overflow-hidden">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
           <span className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-            <Smile className="w-4 h-4 text-[var(--accent-text)]" />
+            <Smile className="w-4 h-4 text-[var(--tone-coral-text)]" />
             <span>Coin détente</span>
           </span>
           <div className="flex items-center gap-1.5">
@@ -119,7 +119,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
               >
                 <span className="text-3xl">{m.emoji}</span>
                 <div>
-                  <span className="font-mono text-[9px] uppercase text-[var(--accent-text)] font-semibold">
+                  <span className="font-mono text-[9px] uppercase text-[var(--tone-coral-text)] font-semibold">
                     {m.tag}
                   </span>
                   <h4 className="text-xs font-bold text-[var(--text-primary)] line-clamp-2 mt-0.5">
@@ -139,7 +139,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
     <div className="flex flex-col h-full justify-between p-4 select-none">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-          <Smile className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <Smile className="w-3.5 h-3.5 text-[var(--tone-coral-text)]" />
           <span>Coin détente</span>
         </span>
         <div className="flex items-center gap-1">

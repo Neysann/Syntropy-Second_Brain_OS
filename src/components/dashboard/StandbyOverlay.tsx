@@ -21,10 +21,10 @@ interface StandbyOverlayProps {
 }
 
 function renderWeatherIcon(code: number, className = 'w-6 h-6') {
-  if (code === 0) return <Sun className={`${className} text-amber-500`} />;
-  if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-amber-500`} />;
-  if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-sky-500`} />;
-  if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-sky-300`} />;
+  if (code === 0) return <Sun className={`${className} text-[var(--tone-amber-text)]`} />;
+  if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-[var(--tone-amber-text)]`} />;
+  if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-[var(--tone-teal-text)]`} />;
+  if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-[var(--tone-teal-text)]`} />;
   return <Cloud className={`${className} text-[var(--text-secondary)]`} />;
 }
 
@@ -206,8 +206,12 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
                       </span>
                       <div className="h-1.5 rounded-full bg-[var(--bg-subtle)] relative overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[var(--accent)] absolute"
-                          style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                          className="h-full rounded-full absolute transition-[left,width] duration-500"
+                          style={{
+                            left: `${leftPct}%`,
+                            width: `${widthPct}%`,
+                            background: 'linear-gradient(90deg, var(--tone-teal), var(--tone-amber), var(--tone-coral))',
+                          }}
                         />
                       </div>
                       <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
@@ -220,9 +224,9 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
             )}
           </div>
 
-          {/* Prochain événement surligné */}
-          <div className="rounded-[24px] bg-[var(--accent-soft)] border border-[var(--accent-border)] p-5 sm:p-6 flex flex-col gap-3">
-            <div className="flex items-center justify-between text-xs font-mono text-[var(--accent-text)]">
+          {/* Prochain événement surligné (Corail doux) */}
+          <div className="rounded-[24px] bg-[var(--tone-coral-soft)] border border-[var(--tone-coral-border)] p-5 sm:p-6 flex flex-col gap-3">
+            <div className="flex items-center justify-between text-xs font-mono text-[var(--tone-coral-text)]">
               <span className="flex items-center gap-1.5 font-semibold">
                 <CalendarDays className="w-4 h-4" />
                 {nextEvent ? nextEvent.countdownLabel : 'Agenda calme'}
@@ -234,7 +238,7 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
                 {nextEvent ? nextEvent.title : 'Aucun événement prévu'}
               </p>
               {followingEvent && (
-                <p className="text-xs text-[var(--text-secondary)] mt-2 pt-2 border-t border-[var(--accent-border)] truncate">
+                <p className="text-xs text-[var(--text-secondary)] mt-2 pt-2 border-t border-[var(--tone-coral-border)] truncate">
                   Ensuite : <span className="font-medium text-[var(--text-primary)]">{followingEvent.title}</span> •{' '}
                   {followingEvent.countdownLabel} ({followingEvent.timeStr})
                 </p>
@@ -242,10 +246,10 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
             </div>
           </div>
 
-          {/* Statut tâches compact */}
+          {/* Statut tâches compact (Turquoise) */}
           <div className="rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-default)] px-5 py-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-[14px] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center text-[var(--accent-text)]">
+              <div className="w-10 h-10 rounded-[14px] bg-[var(--tone-teal-soft)] border border-[var(--tone-teal-border)] flex items-center justify-center text-[var(--tone-teal-text)]">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>

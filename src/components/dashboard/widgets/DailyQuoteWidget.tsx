@@ -79,16 +79,16 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
   const Backdrop = () => (
     <>
       <div
-        className="pointer-events-none absolute inset-0 opacity-60"
+        className="pointer-events-none absolute inset-0 opacity-65"
         style={{
           background:
-            'radial-gradient(ellipse 80% 60% at 50% 100%, var(--accent-soft), transparent 70%)',
+            'radial-gradient(ellipse 80% 60% at 50% 100%, var(--tone-amber-soft), transparent 70%)',
         }}
       />
       <svg
         viewBox="0 0 400 100"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-16 opacity-[0.10] text-[var(--accent)] fill-current"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-16 opacity-[0.12] text-[var(--tone-amber)] fill-current"
       >
         <path d="M0,100 L0,68 C75,38 140,78 215,46 C285,20 345,62 400,42 L400,100 Z" />
       </svg>
@@ -101,7 +101,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
         <Backdrop />
         <div className="relative flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-            <Quote className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <Quote className="w-3.5 h-3.5 text-[var(--tone-amber-text)]" />
             <span>Citation</span>
           </span>
           <button
@@ -119,7 +119,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
         </p>
 
         <div className="relative flex items-center justify-between">
-          <span className="text-[10px] font-mono text-[var(--accent-text)] font-medium truncate">
+          <span className="text-[10px] font-mono text-[var(--tone-amber-text)] font-medium truncate">
             {current.author}
           </span>
           <span className="text-[9px] font-mono text-[var(--text-muted)]">
@@ -176,7 +176,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
         <p className={`${size === 'large' || size === 'full' ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'} font-medium text-[var(--text-primary)] leading-relaxed`}>
           « {current.text} »
         </p>
-        <p className="text-xs font-mono text-[var(--accent-text)] font-medium mt-2">— {current.author}</p>
+        <p className="text-xs font-mono text-[var(--tone-amber-text)] font-medium mt-2">— {current.author}</p>
         {(size === 'large' || size === 'full') && (
           <p className="text-xs text-[var(--text-secondary)] mt-4 pt-3 border-t border-[var(--border-default)]">
             {current.question}
@@ -192,7 +192,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
             onClick={() => setQuoteIndex(i)}
             aria-label={`Citation ${i + 1}`}
             className={`h-1 rounded-full transition-all cursor-pointer ${
-              i === quoteIndex ? 'w-5 bg-[var(--accent)]' : 'w-1.5 bg-[var(--border-strong)]'
+              i === quoteIndex ? 'w-5 bg-[var(--tone-amber)]' : 'w-1.5 bg-[var(--border-strong)]'
             }`}
           />
         ))}

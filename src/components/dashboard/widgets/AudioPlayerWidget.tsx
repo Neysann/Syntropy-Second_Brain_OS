@@ -394,24 +394,24 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
     ? activePlaylist.urlOrId
     : `https://open.spotify.com/playlist/${activePlaylist.urlOrId}`;
 
-  // Pochette atmosphérique façon EmberDeck Media
+  // Pochette atmosphérique chaleureuse (Corail + Or façon EmberDeck Media)
   const CoverArt = ({ compact = false }: { compact?: boolean }) => (
     <div
-      className={`${compact ? 'w-12 h-12 rounded-[14px]' : 'w-20 h-20 sm:w-24 sm:h-24 rounded-[18px]'} relative overflow-hidden flex-shrink-0 border border-[var(--accent-border)] flex items-center justify-center`}
+      className={`${compact ? 'w-12 h-12 rounded-[14px]' : 'w-20 h-20 sm:w-24 sm:h-24 rounded-[18px]'} relative overflow-hidden flex-shrink-0 border border-[var(--tone-coral-border)] flex items-center justify-center`}
       style={{
         background:
-          'radial-gradient(circle at 50% 62%, var(--accent) 0%, var(--accent-soft) 55%, var(--bg-canvas) 100%)',
+          'radial-gradient(circle at 50% 60%, var(--tone-amber) 0%, var(--tone-coral) 52%, var(--bg-canvas) 100%)',
       }}
     >
       <svg
         viewBox="0 0 100 40"
         preserveAspectRatio="none"
-        className="absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-40 text-[var(--bg-canvas)] fill-current"
+        className="absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-45 text-[var(--bg-canvas)] fill-current"
       >
         <path d="M0,40 L0,20 C25,8 48,30 74,16 C86,10 94,18 100,14 L100,40 Z" />
       </svg>
       <span className="relative text-lg">
-        {pcMedia?.active ? <Music className="w-5 h-5 text-[var(--accent-fg)]" /> : activeMode === 'zen' ? currentZenObj.icon : <Music className="w-5 h-5 text-[var(--accent-fg)]" />}
+        {pcMedia?.active ? <Music className="w-5 h-5 text-white" /> : activeMode === 'zen' ? currentZenObj.icon : <Music className="w-5 h-5 text-white" />}
       </span>
     </div>
   );
@@ -426,7 +426,7 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
       <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate">
-            <Music className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
+            <Music className="w-3.5 h-3.5 text-[var(--tone-coral-text)] flex-shrink-0" />
             <span className="truncate">{pcMedia?.active ? pcAppName : 'Média'}</span>
           </span>
         </div>
@@ -473,8 +473,8 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                 {[35, 80, 50, 95, 60].map((h, i) => (
                   <span
                     key={i}
-                    className={`w-1 h-full rounded-full bg-[var(--accent)] ${
-                      playing ? 'anim-eq-bar' : 'opacity-30 scale-y-[0.28] origin-bottom transition-transform duration-200'
+                    className={`w-1 h-full rounded-full bg-[var(--tone-coral)] ${
+                      playing ? 'anim-eq-bar' : 'opacity-35 scale-y-[0.28] origin-bottom transition-transform duration-200'
                     }`}
                     style={
                       playing

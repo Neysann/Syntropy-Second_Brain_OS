@@ -71,6 +71,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
     return () => unsubscribe();
   }, [user]);
 
+  const strokeColor = mode === 'focus' ? 'var(--accent)' : 'var(--tone-teal)';
   const totalTime = mode === 'focus' ? focusMinutes * 60 : breakMinutes * 60;
 
   const playAlertSound = () => {
@@ -179,7 +180,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
               cx="40"
               cy="40"
               r={r}
-              stroke="var(--accent)"
+              stroke={strokeColor}
               strokeWidth="5"
               strokeDasharray={c}
               strokeDashoffset={c - (progress / 100) * c}
@@ -239,7 +240,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
                   cx="64"
                   cy="64"
                   r={r}
-                  stroke="var(--accent)"
+                  stroke={strokeColor}
                   strokeWidth="7"
                   strokeDasharray={c}
                   strokeDashoffset={c - (progress / 100) * c}
@@ -330,7 +331,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
               cx="40"
               cy="40"
               r={r}
-              stroke="var(--accent)"
+              stroke={strokeColor}
               strokeWidth="5.5"
               strokeDasharray={c}
               strokeDashoffset={c - (progress / 100) * c}

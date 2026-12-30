@@ -62,7 +62,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
       <div className="flex flex-col h-full justify-between p-4 select-none">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-            <CalendarIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <CalendarIcon className="w-3.5 h-3.5 text-[var(--tone-coral-text)]" />
             <span>Agenda</span>
           </span>
           <Link
@@ -77,7 +77,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
         <div
           className={`my-auto rounded-[16px] p-3 border ${
             nextItem?.isToday
-              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
+              ? 'bg-[var(--tone-coral-soft)] border-[var(--tone-coral-border)]'
               : 'bg-[var(--bg-canvas)] border-[var(--border-default)]'
           }`}
         >
@@ -85,7 +85,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
             <>
               <span
                 className={`block font-mono text-[10px] font-semibold ${
-                  nextItem.isToday ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
+                  nextItem.isToday ? 'text-[var(--tone-coral-text)]' : 'text-[var(--text-muted)]'
                 }`}
               >
                 {nextItem.countdownLabel} • {nextItem.timeStr}
@@ -118,7 +118,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
       <div className="flex flex-col h-full justify-between p-4 select-none gap-2.5 overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-            <CalendarIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <CalendarIcon className="w-3.5 h-3.5 text-[var(--tone-coral-text)]" />
             <span>Agenda</span>
           </span>
           <div className="flex items-center gap-1.5">
@@ -172,14 +172,14 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
           <div
             className={`sm:col-span-6 rounded-[16px] p-3.5 border flex flex-col justify-between ${
               nextItem?.isToday
-                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
+                ? 'bg-[var(--tone-coral-soft)] border-[var(--tone-coral-border)]'
                 : 'bg-[var(--bg-canvas)] border-[var(--border-default)]'
             }`}
           >
             {nextItem ? (
               <>
                 <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className={nextItem.isToday ? 'text-[var(--accent-text)] font-semibold' : 'text-[var(--text-muted)]'}>
+                  <span className={nextItem.isToday ? 'text-[var(--tone-coral-text)] font-semibold' : 'text-[var(--text-muted)]'}>
                     {nextItem.countdownLabel}
                   </span>
                   <span className="text-[var(--text-secondary)]">{nextItem.timeStr}</span>
@@ -236,7 +236,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
     <div className="flex flex-col h-full p-4 select-none gap-3 overflow-hidden">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <CalendarDays className="w-4 h-4 text-[var(--accent-text)]" />
+          <CalendarDays className="w-4 h-4 text-[var(--tone-coral-text)]" />
           <h3 className="text-sm font-bold capitalize text-[var(--text-primary)]">{monthName}</h3>
         </div>
         <Link
@@ -285,11 +285,11 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ size = 'medium' 
             <div
               className={`rounded-[16px] p-3.5 border flex-shrink-0 ${
                 nextItem.isToday
-                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
+                  ? 'bg-[var(--tone-coral-soft)] border-[var(--tone-coral-border)]'
                   : 'bg-[var(--bg-canvas)] border-[var(--border-default)]'
               }`}
             >
-              <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)]">
+              <span className="font-mono text-[10px] font-semibold text-[var(--tone-coral-text)]">
                 {nextItem.countdownLabel} • {nextItem.timeStr}
               </span>
               <h4 className="text-sm font-bold text-[var(--text-primary)] truncate mt-0.5">{nextItem.title}</h4>

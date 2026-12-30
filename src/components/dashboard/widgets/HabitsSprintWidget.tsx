@@ -51,16 +51,16 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
       <div className="flex flex-col h-full justify-between p-4 select-none gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate">
-            <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+            <Zap className="w-3.5 h-3.5 text-[var(--tone-amber-text)] shrink-0" />
             <span className="truncate">Sprint J{currentDayIndex}</span>
           </span>
-          <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
+          <span className="font-mono text-[10px] font-semibold text-[var(--tone-amber-text)] tabular-nums">
             {checkedTodayCount}/{activeHabits.length}
           </span>
         </div>
 
         <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
-          <div className="h-full bg-[var(--accent)] rounded-full anim-progress" style={{ width: `${percentToday}%` }} />
+          <div className="h-full bg-[var(--tone-amber)] rounded-full anim-progress" style={{ width: `${percentToday}%` }} />
         </div>
 
         {!activeCycle || activeHabits.length === 0 ? (
@@ -119,12 +119,12 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
       <div className="flex flex-col h-full justify-between p-4 select-none gap-3 overflow-hidden">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
           <div className="flex items-center gap-2 min-w-0">
-            <Zap className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <Zap className="w-4 h-4 text-[var(--tone-amber-text)] shrink-0" />
             <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">
               Sprint 10 jours{activeCycle ? ` • Jour ${currentDayIndex}` : ''}
             </h3>
             {activeCycle && (
-              <span className="font-mono text-[10px] text-[var(--accent-text)] font-semibold">
+              <span className="font-mono text-[10px] text-[var(--tone-amber-text)] font-semibold">
                 {sprintStats.percent}%
               </span>
             )}
@@ -208,16 +208,16 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
     <div className="flex flex-col h-full justify-between p-4 select-none gap-2 overflow-hidden">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] truncate">
-          <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+          <Zap className="w-3.5 h-3.5 text-[var(--tone-amber-text)] shrink-0" />
           <span className="truncate">Sprint 10 jours{activeCycle ? ` • J${currentDayIndex}` : ''}</span>
         </span>
-        <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
+        <span className="font-mono text-[10px] font-semibold text-[var(--tone-amber-text)] tabular-nums">
           {checkedTodayCount}/{activeHabits.length}
         </span>
       </div>
 
       <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
-        <div className="h-full bg-[var(--accent)] rounded-full transition-all duration-300" style={{ width: `${percentToday}%` }} />
+        <div className="h-full bg-[var(--tone-amber)] rounded-full anim-progress" style={{ width: `${percentToday}%` }} />
       </div>
 
       {!activeCycle ? (

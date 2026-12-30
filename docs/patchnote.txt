@@ -2,6 +2,25 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.9.0] - 2026-12-30 (Nouvelle DA Éditoriale : Accents Violet, Corail, Turquoise & Or)
+--------------------------------------------------------------------------------
+1. Tokens d'accentuation secondaires (`src/app/globals.css`) :
+- Conservation du **Violet (`--accent`)** sur les boutons, la navigation active et l'identité Syntropy.
+- Ajout de 3 familles sémantiques douces et désaturées (optimisées **Mode Sombre** et **Mode Clair**) :
+  * **Corail (`--tone-coral`, `-soft`, `-border`, `-text`)** : Agenda / Prochain événement, Média / Audio, Lectures, Coin détente, badges urgents/hauts.
+  * **Turquoise (`--tone-teal`, `-soft`, `-border`, `-text`)** : Budget, Actualités, Veille RSS, Notes (navigation), Calculatrice, pause Focus.
+  * **Or (`--tone-amber`, `-soft`, `-border`, `-text`)** : Météo, Habitudes / Sprint 10 jours, Séries (flamme), Citation du jour, indicateur diurne de l'Horloge, priorités moyennes.
+
+2. Navigation & Bandeau d'accueil enrichis (`Sidebar.tsx`, `AppShell.tsx`, `DashboardHero.tsx`, `StandbyOverlay.tsx`) :
+- Icônes et badges de la Sidebar et du tiroir mobile « Plus » teintés subtilement par domaine (`Notes`/`Budget` Turquoise, `Calendrier`/`Lectures` Corail, `Habitudes` Or, `Tâches`/`E.V.R.I.S.` Violet).
+- Carte **Prochain événement** en Corail doux, **Météo** en Or avec dégradé min/max froid→chaud (`--tone-teal` → `--tone-amber` → `--tone-coral`), et tuiles d'accès rapides différenciées.
+- Mode Veille (`StandbyOverlay`) harmonisé avec les mêmes teintes sémantiques.
+
+3. Widgets & Bibliothèque (`WidgetLibraryModal.tsx`, `widgets/`) :
+- Harmonisation complète de `CalendarWidget`, `WeatherWidget`, `ClockWidget`, `AudioPlayerWidget` (pochette couchée de soleil Corail/Or + égaliseur Corail), `DailyQuoteWidget`, `BudgetMiniWidget`, `NewsWidget`, `RssFeedWidget`, `InteractiveCalcWidget`, `HabitsSprintWidget`, `StreakWidget`, `MemeWidget`, `TodoListWidget` et `FocusTimerWidget`.
+- Aperçus miniatures de la bibliothèque alignés 1:1 avec les nouvelles teintes éditoriales.
+- Respect strict de la règle « Zéro Vibe Code UI » : tous les boutons et le chrome principal restent sobrement unifiés sur les tokens sémantiques.
+
 #### [V3.8.0] - 2026-12-30 (Système d'Animations Fluides & Option « Réduire les animations »)
 --------------------------------------------------------------------------------
 1. Système de motion GPU unifié (`src/app/globals.css`, `src/lib/core/usePresence.ts`) :

@@ -63,26 +63,28 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
   };
 
   const navLinks = [
-    { name: 'Tableau de bord', href: '/', icon: LayoutDashboard, badge: null as string | number | null },
+    { name: 'Tableau de bord', href: '/', icon: LayoutDashboard, badge: null as string | number | null, tone: 'accent' as const },
     {
       name: 'Projets & Tâches',
       href: '/tasks',
       icon: CheckSquare,
       badge: stats.pendingTasksCount > 0 ? stats.pendingTasksCount : null,
+      tone: 'accent' as const,
     },
     {
       name: 'Notes',
       href: '/notes',
       icon: BookOpen,
       badge: (stats.totalNotesCount ?? stats.notesCount ?? 0) > 0 ? (stats.totalNotesCount ?? stats.notesCount) : null,
+      tone: 'teal' as const,
     },
-    { name: 'Calendrier', href: '/calendar', icon: CalendarIcon, badge: null as string | number | null },
+    { name: 'Calendrier', href: '/calendar', icon: CalendarIcon, badge: null as string | number | null, tone: 'coral' as const },
   ];
 
   const dailyLifeLinks = [
-    { name: 'Habitudes', href: '/habits', icon: Flame, badge: currentStreak > 0 ? `${currentStreak}j` : null },
-    { name: 'Budget', href: '/budget', icon: Wallet, badge: budgetStats ? `${budgetStats.percentUsed}%` : null },
-    { name: 'Lectures', href: '/reading', icon: Library, badge: readingInProgress > 0 ? readingInProgress : null },
+    { name: 'Habitudes', href: '/habits', icon: Flame, badge: currentStreak > 0 ? `${currentStreak}j` : null, tone: 'amber' as const },
+    { name: 'Budget', href: '/budget', icon: Wallet, badge: budgetStats ? `${budgetStats.percentUsed}%` : null, tone: 'teal' as const },
+    { name: 'Lectures', href: '/reading', icon: Library, badge: readingInProgress > 0 ? readingInProgress : null, tone: 'coral' as const },
   ];
 
   const useIsoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -103,7 +105,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
     );
   }, [pathname, collapsed]);
 
-  const renderNavItem = (link: { name: string; href: string; icon: React.ComponentType<{ className?: string }>; badge: string | number | null }) => {
+  const toneBadgeClasses = {
+    accent: 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-border)]',
+    coral: 'bg-[var(--tone-coral-soft)] text-[var(--tone-coral-text)] border-[var(--tone-coral-border)]',
+    teal: 'bg-[var(--tone-teal-soft)] text-[var(--tone-teal-text)] border-[var(--tone-teal-border)]',
+    amber: 'bg-[var(--tone-amber-soft)] text-[var(--tone-amber-text)] border-[var(--tone-amber-border)]',
+  } as const;
+
+  const toneIconClasses = {
+    accent: 'text-[var(--accent-text)]',
+    coral: 'text-[var(--tone-coral-text)]',
+    teal: 'text-[var(--tone-teal-text)]',
+    amber: 'text-[var(--tone-amber-text)]',
+  } as const;
+
+  const renderNavItem = (link: {
+    name: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge: string | number | null;
+    tone: 'accent' | 'coral' | 'teal' | 'amber';
+  }) => {
     const Icon = link.icon;
     const isActive = isLinkActive(link.href);
 
@@ -127,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
       >
         <Icon
           className={`w-4 h-4 flex-shrink-0 transition-transform duration-150 group-hover:scale-110 ${
-            isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
+            isActive ? toneIconClasses[link.tone] : `${toneIconClasses[link.tone]} opacity-75 group-hover:opacity-100`
           }`}
         />
         {!collapsed && <span className="truncate flex-1">{link.name}</span>}
@@ -136,14 +158,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
             className={`font-mono text-[11px] font-medium px-1.5 py-0.5 rounded-[var(--radius-sm)] border ${
               isActive
                 ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-transparent'
-                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-default)]'
+                : toneBadgeClasses[link.tone]
             }`}
           >
             {link.badge}
           </span>
         )}
         {collapsed && link.badge !== null && (
-          <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+          <span
+            className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full"
+            style={{
+              backgroundColor:
+                link.tone === 'coral'
+                  ? 'var(--tone-coral)'
+                  : link.tone === 'teal'
+                  ? 'var(--tone-teal)'
+                  : link.tone === 'amber'
+                  ? 'var(--tone-amber)'
+                  : 'var(--accent)',
+            }}
+          />
         )}
       </Link>
     );

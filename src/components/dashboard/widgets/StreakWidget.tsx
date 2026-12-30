@@ -32,10 +32,10 @@ export const StreakWidget: React.FC<StreakWidgetProps> = ({ size = 'small' }) =>
     <div className="flex flex-col h-full justify-between p-4 select-none gap-2">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-          <Flame className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <Flame className="w-3.5 h-3.5 text-[var(--tone-amber-text)]" />
           <span>Séries</span>
         </span>
-        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] tabular-nums">
+        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--tone-amber-soft)] text-[var(--tone-amber-text)] border border-[var(--tone-amber-border)] tabular-nums">
           {currentStreak}j
         </span>
       </div>

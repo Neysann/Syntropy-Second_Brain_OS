@@ -42,10 +42,10 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
   }, [latitude, longitude, timezone, tempUnit, windUnit, city]);
 
   const renderIcon = (code = weather?.code ?? 1, className = 'w-6 h-6') => {
-    if (code === 0) return <Sun className={`${className} text-amber-500`} />;
-    if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-amber-500`} />;
-    if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-sky-500`} />;
-    if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-sky-300`} />;
+    if (code === 0) return <Sun className={`${className} text-[var(--tone-amber-text)]`} />;
+    if (code >= 1 && code <= 3) return <CloudSun className={`${className} text-[var(--tone-amber-text)]`} />;
+    if ((code >= 51 && code <= 67) || code >= 80) return <CloudRain className={`${className} text-[var(--tone-teal-text)]`} />;
+    if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-[var(--tone-teal-text)]`} />;
     return <Cloud className={`${className} text-[var(--text-secondary)]`} />;
   };
 
@@ -70,7 +70,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
         {/* En-tête minimal */}
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-            <CloudSun className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <CloudSun className="w-3.5 h-3.5 text-[var(--tone-amber-text)]" />
             <span>Météo</span>
             {isLoading && <span className="text-[10px] font-mono text-[var(--text-muted)]">…</span>}
           </span>
@@ -114,7 +114,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
                   key={idx}
                   className={`py-2 px-1 rounded-[12px] flex flex-col items-center gap-1 ${
                     idx === 0
-                      ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)]'
+                      ? 'bg-[var(--tone-amber-soft)] border border-[var(--tone-amber-border)]'
                       : 'bg-[var(--bg-canvas)]/60 border border-transparent'
                   }`}
                 >
@@ -145,8 +145,12 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
                   </span>
                   <div className="h-1.5 rounded-full bg-[var(--bg-subtle)] relative overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--accent)] absolute transition-[left,width] duration-500 ease-out"
-                      style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                      className="h-full rounded-full absolute transition-[left,width] duration-500 ease-out"
+                      style={{
+                        left: `${leftPct}%`,
+                        width: `${widthPct}%`,
+                        background: 'linear-gradient(90deg, var(--tone-teal), var(--tone-amber), var(--tone-coral))',
+                      }}
                     />
                   </div>
                   <span className="font-mono text-[10px] font-semibold text-[var(--text-primary)] tabular-nums">
@@ -186,7 +190,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
     <div className="flex flex-col h-full justify-between p-4 select-none">
       <div className="flex items-center justify-between gap-1.5">
         <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate">
-          <CloudSun className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
+          <CloudSun className="w-3.5 h-3.5 text-[var(--tone-amber-text)] flex-shrink-0" />
           <span className="truncate">{shortCity}</span>
         </span>
       </div>
@@ -206,7 +210,13 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
       <div className="flex items-center gap-2 font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
         <span>{weather ? `${weather.minTemp}°` : '—'}</span>
         <div className="flex-1 h-1.5 rounded-full bg-[var(--bg-subtle)] relative">
-          <div className="h-full rounded-full bg-[var(--accent)]/60 w-full" />
+          <div
+            className="h-full rounded-full w-full"
+            style={{
+              background: 'linear-gradient(90deg, var(--tone-teal), var(--tone-amber), var(--tone-coral))',
+              opacity: 0.78,
+            }}
+          />
           <span
             className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[var(--text-primary)] border-2 border-[var(--bg-surface)] transition-[left] duration-500 ease-out"
             style={{ left: `${currentPosPct}%` }}

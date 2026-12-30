@@ -74,17 +74,17 @@ export const BudgetMiniWidget: React.FC<BudgetMiniWidgetProps> = ({ size = 'smal
 
   const statusTone =
     budgetStats.percentUsed > 100
-      ? 'text-[var(--color-status-danger)]'
+      ? 'text-[var(--tone-coral-text)]'
       : budgetStats.percentUsed > 80
-      ? 'text-[var(--color-status-warning)]'
-      : 'text-[var(--accent-text)]';
+      ? 'text-[var(--tone-amber-text)]'
+      : 'text-[var(--tone-teal-text)]';
 
   if (size === 'medium' || size === 'large' || size === 'full') {
     return (
       <div className="flex flex-col h-full justify-between p-4 select-none gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-            <Wallet className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <Wallet className="w-3.5 h-3.5 text-[var(--tone-teal-text)]" />
             <span>Budget</span>
           </span>
           <div className="flex items-center gap-2">
@@ -169,7 +169,7 @@ export const BudgetMiniWidget: React.FC<BudgetMiniWidgetProps> = ({ size = 'smal
 
         <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
           <span>Plafond {formatCurrency(budgetStats.budgetGoal)}</span>
-          <Link href="/budget" className="text-[var(--accent-text)] font-medium hover:underline">
+          <Link href="/budget" className="text-[var(--tone-teal-text)] font-medium hover:underline">
             Détails
           </Link>
         </div>
@@ -181,7 +181,7 @@ export const BudgetMiniWidget: React.FC<BudgetMiniWidgetProps> = ({ size = 'smal
     <div className="flex flex-col h-full justify-between p-4 select-none">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-          <Wallet className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <Wallet className="w-3.5 h-3.5 text-[var(--tone-teal-text)]" />
           <span>Budget</span>
         </span>
         <span className={`font-mono text-[10px] font-semibold tabular-nums ${statusTone}`}>
@@ -210,16 +210,16 @@ export const BudgetMiniWidget: React.FC<BudgetMiniWidgetProps> = ({ size = 'smal
               width: `${Math.min(100, budgetStats.percentUsed)}%`,
               backgroundColor:
                 budgetStats.percentUsed > 100
-                  ? 'var(--color-status-danger)'
+                  ? 'var(--tone-coral)'
                   : budgetStats.percentUsed > 80
-                  ? 'var(--color-status-warning)'
-                  : 'var(--accent)',
+                  ? 'var(--tone-amber)'
+                  : 'var(--tone-teal)',
             }}
           />
         </div>
         <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
           <span>Obj. {formatCurrency(budgetStats.budgetGoal)}</span>
-          <Link href="/budget" className="text-[var(--accent-text)] font-medium hover:underline">
+          <Link href="/budget" className="text-[var(--tone-teal-text)] font-medium hover:underline">
             Gérer
           </Link>
         </div>

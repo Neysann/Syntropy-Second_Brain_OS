@@ -10,7 +10,7 @@ import { useAnimatedPresence } from '@/lib/core/usePresence';
 export { CURRENT_VERSION };
 
 export const IS_MAJOR_RELEASE = true;
-export const LAST_MAJOR_VERSION = '3.8.0';
+export const LAST_MAJOR_VERSION = '3.9.0';
 
 interface WhatsNewModalProps {
   forceOpen?: boolean;
@@ -55,18 +55,18 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
   const highlights = [
     {
       icon: Sparkles,
-      title: 'Animations fluides partout',
-      desc: 'Ouverture et fermeture douces des modales, tiroirs et mode Veille, avec élévation subtile des cartes au survol.',
+      title: 'Nouvelle palette éditoriale',
+      desc: 'Le violet reste votre accent principal, enrichi de touches Corail, Turquoise et Or douces sur les widgets et la navigation.',
     },
     {
       icon: LayoutGrid,
-      title: 'Contrôles & navigation glissants',
-      desc: 'Indicateur actif qui glisse dans la barre latérale et les sélecteurs, cochages animés et jauges fluides.',
+      title: 'Repères visuels par domaine',
+      desc: 'Agenda & Média en Corail, Météo & Habitudes en Or, Budget & Actualités en Turquoise pour une lecture immédiate.',
     },
     {
       icon: Moon,
-      title: 'Option « Réduire les animations »',
-      desc: 'Activez ou désactivez les animations en un clic depuis Paramètres → Apparence & Design.',
+      title: 'Mode sombre, clair & Veille',
+      desc: 'Toutes les nuances sont calibrées pour rester élégantes et lisibles de jour comme de nuit.',
     },
   ];
 

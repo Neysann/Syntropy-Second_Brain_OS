@@ -124,11 +124,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   ];
 
   const moreMenuItems = [
-    { name: 'Habitudes', href: '/habits', icon: Flame, meta: currentStreak > 0 ? `${currentStreak}j` : undefined },
-    { name: 'Budget', href: '/budget', icon: Wallet, meta: budgetStats ? `${budgetStats.percentUsed}%` : undefined },
-    { name: 'Lectures', href: '/reading', icon: Library, meta: readingInProgress > 0 ? `${readingInProgress}` : undefined },
-    { name: 'E.V.R.I.S.', href: '/evris', icon: Bot, meta: 'IA' },
-    { name: 'Paramètres', href: '/settings', icon: SettingsIcon },
+    { name: 'Habitudes', href: '/habits', icon: Flame, meta: currentStreak > 0 ? `${currentStreak}j` : undefined, toneClass: 'text-[var(--tone-amber-text)]' },
+    { name: 'Budget', href: '/budget', icon: Wallet, meta: budgetStats ? `${budgetStats.percentUsed}%` : undefined, toneClass: 'text-[var(--tone-teal-text)]' },
+    { name: 'Lectures', href: '/reading', icon: Library, meta: readingInProgress > 0 ? `${readingInProgress}` : undefined, toneClass: 'text-[var(--tone-coral-text)]' },
+    { name: 'E.V.R.I.S.', href: '/evris', icon: Bot, meta: 'IA', toneClass: 'text-[var(--accent-text)]' },
+    { name: 'Paramètres', href: '/settings', icon: SettingsIcon, toneClass: 'text-[var(--text-muted)]' },
   ];
 
   const isMoreRouteActive = moreMenuItems.some((item) => isActivePath(item.href));
@@ -284,7 +284,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
-                        <Icon className={`w-4 h-4 flex-shrink-0 ${active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}`} />
+                        <Icon className={`w-4 h-4 flex-shrink-0 ${item.toneClass}`} />
                         <span className="truncate">{item.name}</span>
                       </span>
                       {item.meta && (

@@ -65,14 +65,14 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
   const getPriorityBadge = (priority: string) => {
     if (priority === 'urgent' || priority === 'high') {
       return (
-        <span className="px-2 py-0.5 rounded-full font-mono text-[9px] font-semibold bg-[var(--color-status-danger)]/12 text-[var(--color-status-danger)] shrink-0">
+        <span className="px-2 py-0.5 rounded-full font-mono text-[9px] font-semibold bg-[var(--tone-coral-soft)] text-[var(--tone-coral-text)] border border-[var(--tone-coral-border)] shrink-0">
           {priority === 'urgent' ? 'Urgent' : 'Haute'}
         </span>
       );
     }
     if (priority === 'medium') {
       return (
-        <span className="px-2 py-0.5 rounded-full font-mono text-[9px] font-semibold bg-[var(--color-status-warning)]/12 text-[var(--color-status-warning)] shrink-0">
+        <span className="px-2 py-0.5 rounded-full font-mono text-[9px] font-semibold bg-[var(--tone-amber-soft)] text-[var(--tone-amber-text)] border border-[var(--tone-amber-border)] shrink-0">
           Moyenne
         </span>
       );

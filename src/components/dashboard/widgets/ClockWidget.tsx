@@ -127,20 +127,23 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
   };
   const weekNum = getWeekNumber(time);
 
-  // Fond atmosphérique discret inspiré d'EmberDeck (adapté aux tokens Light/Dark)
+  // Fond atmosphérique discret (Or/Ambre le jour, Violet la nuit)
+  const isDay = primaryTimeData.isDay;
   const Backdrop = () => (
     <>
       <div
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0 opacity-75"
         style={{
-          background:
-            'radial-gradient(ellipse 90% 70% at 85% 25%, var(--accent-soft), transparent 68%)',
+          background: isDay
+            ? 'radial-gradient(ellipse 90% 70% at 85% 25%, var(--tone-amber-soft), transparent 68%)'
+            : 'radial-gradient(ellipse 90% 70% at 85% 25%, var(--accent-soft), transparent 68%)',
         }}
       />
       <svg
         viewBox="0 0 320 120"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-[0.12] text-[var(--accent)] fill-current"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-1/2 opacity-[0.13] fill-current"
+        style={{ color: isDay ? 'var(--tone-amber)' : 'var(--accent)' }}
       >
         <path d="M0,120 L0,76 C55,44 105,88 168,54 C225,24 275,64 320,44 L320,120 Z" />
       </svg>
@@ -299,7 +302,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
       <div className="relative w-full flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-secondary)] truncate">
           {primaryTimeData.isDay ? (
-            <Sun className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+            <Sun className="w-3.5 h-3.5 text-[var(--tone-amber-text)] flex-shrink-0" />
           ) : (
             <Moon className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
           )}
