@@ -205,7 +205,7 @@ export const BudgetMiniWidget: React.FC<BudgetMiniWidgetProps> = ({ size = 'smal
       <div className="space-y-1.5">
         <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
           <div
-            className="h-full rounded-full transition-all duration-300"
+            className="h-full rounded-full anim-progress"
             style={{
               width: `${Math.min(100, budgetStats.percentUsed)}%`,
               backgroundColor:

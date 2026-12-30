@@ -22,7 +22,7 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div
       className={`surface-card ${paddingClasses[padding]} ${
-        interactive ? 'transition-colors hover:border-[var(--border-strong)] cursor-pointer' : ''
+        interactive ? 'anim-card hover:border-[var(--border-strong)] cursor-pointer' : ''
       } ${className}`}
       {...props}
     >

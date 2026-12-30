@@ -24,6 +24,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { WIDGET_CATALOG, WidgetId, WidgetMeta, WidgetSize } from '@/types/dashboard';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 interface WidgetLibraryModalProps {
   isOpen: boolean;
@@ -342,6 +343,7 @@ export const WidgetLibraryModal: React.FC<WidgetLibraryModalProps> = ({
   activeWidgetIds,
   onAddWidget,
 }) => {
+  const { shouldRender, isClosing } = useAnimatedPresence(isOpen, 160);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [selectedId, setSelectedId] = useState<WidgetId>(WIDGET_CATALOG[0].id);
@@ -388,20 +390,24 @@ export const WidgetLibraryModal: React.FC<WidgetLibraryModalProps> = ({
     onClose();
   };
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const SelectedIcon = ICON_MAP[selectedWidget.iconName] || Sparkles;
 
   return (
     <div
-      className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6 anim-backdrop-in"
+      className={`fixed inset-0 z-[80] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6 ${
+        isClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+      }`}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Bibliothèque de widgets"
-        className="w-full max-w-5xl max-h-[88vh] rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-default)] overflow-hidden flex flex-col anim-modal-in"
+        className={`w-full max-w-5xl max-h-[88vh] rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-default)] overflow-hidden flex flex-col ${
+          isClosing ? 'anim-modal-out' : 'anim-modal-in'
+        }`}
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >

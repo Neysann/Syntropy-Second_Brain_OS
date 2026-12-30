@@ -105,7 +105,7 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
               >
                 <span
                   className={`w-4 h-4 rounded-[6px] flex items-center justify-center shrink-0 transition-colors ${
-                    isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'border border-[var(--border-strong)]'
+                    isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)] anim-check-pop' : 'border border-[var(--border-strong)]'
                   }`}
                 >
                   {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}

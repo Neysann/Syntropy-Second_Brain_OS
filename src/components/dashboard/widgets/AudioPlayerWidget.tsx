@@ -473,8 +473,17 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
                 {[35, 80, 50, 95, 60].map((h, i) => (
                   <span
                     key={i}
-                    className={`w-1 rounded-full bg-[var(--accent)] transition-all ${playing ? 'animate-pulse' : 'opacity-30'}`}
-                    style={{ height: playing ? `${h}%` : '25%' }}
+                    className={`w-1 h-full rounded-full bg-[var(--accent)] ${
+                      playing ? 'anim-eq-bar' : 'opacity-30 scale-y-[0.28] origin-bottom transition-transform duration-200'
+                    }`}
+                    style={
+                      playing
+                        ? {
+                            animationDelay: `${i * 110}ms`,
+                            animationDuration: `${680 + (i % 3) * 180}ms`,
+                          }
+                        : { transform: `scaleY(${Math.max(0.22, h / 320)})` }
+                    }
                   />
                 ))}
               </div>

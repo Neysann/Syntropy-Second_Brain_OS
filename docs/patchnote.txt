@@ -2,6 +2,27 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.8.0] - 2026-12-30 (Système d'Animations Fluides & Option « Réduire les animations »)
+--------------------------------------------------------------------------------
+1. Système de motion GPU unifié (`src/app/globals.css`, `src/lib/core/usePresence.ts`) :
+- Tokens de courbes façon EmberDeck/Linear (`--ease-out-expo`, `--ease-spring`, `--dur-fast/med/slow`).
+- Nouvelles animations 100 % CSS légères : ouverture & **fermeture** douces (`anim-modal-out`, `anim-backdrop-out`, `anim-drawer-down`), survol/élévation de cartes desktop (`anim-card` protégé par `@media (hover: hover)`), barres d'égaliseur audio (`anim-eq-bar`), lueur douce du minuteur actif (`anim-timer-glow`), jauges fluides (`anim-progress`) et cascade étendue jusqu'à 14 éléments.
+- Nouveau hook `useAnimatedPresence()` permettant aux modales, tiroirs et mode Veille de jouer leur animation de sortie avant démontage.
+
+2. Contrôles tactiles & Navigation fluides :
+- **`SegmentedControl` (`controls.tsx`)** : indicateur actif glissant physiquement d'un onglet à l'autre (`ResizeObserver` + `translate3d`).
+- **`ToggleSwitch`** : étirement subtil à la pression et rebond spring sur le curseur.
+- **`Sidebar.tsx`** : indicateur actif glissant verticalement entre les liens de navigation (en mode étendu comme réduit).
+- **`Button` & `Card`** : micro-pressions tactiles unifiées et élévation douce des cartes interactives.
+- **Modales & overlays avec sortie animée** : `Modal`, `CommandPaletteModal`, tiroir mobile « Plus » (`AppShell`), `AppearanceModal`, `WidgetLibraryModal`, `WidgetSettingsModal` (conservation du dernier config en ref pendant la fermeture), `CitySearchModal` et `StandbyOverlay`.
+
+3. Paramètre « Réduire les animations » (`SettingsContext.tsx`, `layout.tsx`, `src/app/settings/page.tsx`) :
+- Nouvelle clé `reducedMotion` dans `AppSettings` (synchronisée `localStorage` + Firestore + script anti-flash `layout.tsx`).
+- Nouvel interrupteur `ToggleSwitch` dans **Paramètres → Apparence & Design** désactivant instantanément toutes les animations et transitions via `html[data-reduced-motion="true"]` (en complément de `prefers-reduced-motion`).
+
+4. Micro-interactions des widgets du Tableau de bord :
+- `AudioPlayerWidget` (égaliseur multi-barres animé en lecture), `FocusTimerWidget` (anneau fluide + halo actif), `DailyQuoteWidget` & `MemeWidget` (fade-up au changement), `TodoListWidget` / `HabitsSprintWidget` / `StreakWidget` (pop de cochage `anim-check-pop`), `ProjectProgressWidget` / `ProjectsOverviewWidget` / `BudgetMiniWidget` / `WeatherWidget` (barres et jauges animées).
+
 #### [V3.7.0] - 2026-12-30 (Audit Complet des Boutons & Personnalisation Style EmberDeck)
 --------------------------------------------------------------------------------
 1. Primitives de boutons & contrôles unifiés (`src/components/dashboard/controls.tsx`) :

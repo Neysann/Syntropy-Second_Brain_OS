@@ -114,7 +114,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
           </button>
         </div>
 
-        <p className="relative my-auto text-xs font-medium text-[var(--text-primary)] leading-relaxed line-clamp-4">
+        <p key={quoteIndex} className="relative my-auto text-xs font-medium text-[var(--text-primary)] leading-relaxed line-clamp-4 anim-fade-up">
           « {current.text} »
         </p>
 
@@ -172,7 +172,7 @@ export const DailyQuoteWidget: React.FC<DailyQuoteWidgetProps> = ({ size = 'medi
         </div>
       </div>
 
-      <div className="relative my-auto max-w-2xl mx-auto text-center px-2">
+      <div key={quoteIndex} className="relative my-auto max-w-2xl mx-auto text-center px-2 anim-fade-up">
         <p className={`${size === 'large' || size === 'full' ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'} font-medium text-[var(--text-primary)] leading-relaxed`}>
           « {current.text} »
         </p>

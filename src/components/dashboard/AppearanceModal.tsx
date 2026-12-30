@@ -10,6 +10,7 @@ import {
   DEFAULT_DASHBOARD_APPEARANCE,
 } from '@/types/dashboard';
 import { DashButton, DashIconButton, SegmentedControl } from './controls';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 interface AppearanceModalProps {
   isOpen: boolean;
@@ -44,6 +45,8 @@ export const AppearanceModal: React.FC<AppearanceModalProps> = ({
   appearance,
   onChange,
 }) => {
+  const { shouldRender, isClosing } = useAnimatedPresence(isOpen, 160);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -53,7 +56,7 @@ export const AppearanceModal: React.FC<AppearanceModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const update = <K extends keyof DashboardAppearance>(key: K, value: DashboardAppearance[K]) => {
     onChange({ ...appearance, [key]: value });
@@ -86,14 +89,18 @@ export const AppearanceModal: React.FC<AppearanceModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[85] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 anim-backdrop-in"
+      className={`fixed inset-0 z-[85] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 ${
+        isClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+      }`}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Apparence du tableau de bord"
-        className="w-full max-w-lg rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-default)] overflow-hidden flex flex-col anim-modal-in"
+        className={`w-full max-w-lg rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-default)] overflow-hidden flex flex-col ${
+          isClosing ? 'anim-modal-out' : 'anim-modal-in'
+        }`}
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >

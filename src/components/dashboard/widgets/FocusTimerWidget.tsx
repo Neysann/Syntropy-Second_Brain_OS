@@ -173,7 +173,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
         </div>
 
         <div className="relative flex items-center justify-center my-auto">
-          <svg className="w-[84px] h-[84px] -rotate-90" viewBox="0 0 80 80">
+          <svg className={`w-[84px] h-[84px] -rotate-90 ${isRunning ? 'anim-timer-glow' : ''}`} viewBox="0 0 80 80">
             <circle cx="40" cy="40" r={r} stroke="var(--bg-subtle)" strokeWidth="5" fill="none" />
             <circle
               cx="40"
@@ -185,7 +185,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
               strokeDashoffset={c - (progress / 100) * c}
               strokeLinecap="round"
               fill="none"
-              className="transition-all duration-500"
+              className="anim-progress"
             />
           </svg>
           <span className="absolute font-mono text-base font-bold tabular-nums text-[var(--text-primary)]">
@@ -233,7 +233,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-auto items-center">
           <div className="flex flex-col items-center justify-center py-3">
             <div className="relative w-32 h-32 flex items-center justify-center">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 128 128">
+              <svg className={`w-full h-full -rotate-90 ${isRunning ? 'anim-timer-glow' : ''}`} viewBox="0 0 128 128">
                 <circle cx="64" cy="64" r={r} stroke="var(--bg-subtle)" strokeWidth="7" fill="none" />
                 <circle
                   cx="64"
@@ -245,7 +245,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
                   strokeDashoffset={c - (progress / 100) * c}
                   strokeLinecap="round"
                   fill="none"
-                  className="transition-all duration-500"
+                  className="anim-progress"
                 />
               </svg>
               <span className="absolute font-mono text-3xl font-bold tabular-nums text-[var(--text-primary)]">
@@ -324,7 +324,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
 
       <div className="flex items-center justify-between gap-4 my-auto">
         <div className="relative w-[88px] h-[88px] flex items-center justify-center shrink-0">
-          <svg className="w-full h-full -rotate-90" viewBox="0 0 80 80">
+          <svg className={`w-full h-full -rotate-90 ${isRunning ? 'anim-timer-glow' : ''}`} viewBox="0 0 80 80">
             <circle cx="40" cy="40" r={r} stroke="var(--bg-subtle)" strokeWidth="5.5" fill="none" />
             <circle
               cx="40"
@@ -336,7 +336,7 @@ export const FocusTimerWidget: React.FC<FocusTimerWidgetProps> = ({
               strokeDashoffset={c - (progress / 100) * c}
               strokeLinecap="round"
               fill="none"
-              className="transition-all duration-500"
+              className="anim-progress"
             />
           </svg>
           <span className="absolute font-mono text-sm font-bold tabular-nums text-[var(--text-primary)]">

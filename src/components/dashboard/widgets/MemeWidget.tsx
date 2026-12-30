@@ -76,7 +76,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
           </DashIconButton>
         </div>
 
-        <div className="my-auto text-center space-y-1.5">
+        <div key={index} className="my-auto text-center space-y-1.5 anim-fade-up">
           <span className="text-3xl block select-none">{current.emoji}</span>
           <p className="text-xs font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
             {current.title}
@@ -152,7 +152,7 @@ export const MemeWidget: React.FC<MemeWidgetProps> = ({ size = 'small' }) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-4 my-auto">
+      <div key={index} className="flex items-center gap-4 my-auto anim-fade-up">
         <div className="w-14 h-14 rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex items-center justify-center text-3xl shrink-0">
           {current.emoji}
         </div>

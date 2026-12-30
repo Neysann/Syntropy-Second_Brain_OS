@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { X, CloudSun, Sun, CloudRain, Cloud, Snowflake, CalendarDays, CheckCircle2 } from 'lucide-react';
 import { useData } from '@/context/DataContext';
 import { buildUpcomingItems, fetchOpenMeteoWeather, SharedWeatherData } from './dashboardHelpers';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 interface StandbyOverlayProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
   weatherSettings,
   primaryTimezone,
 }) => {
+  const { shouldRender, isClosing } = useAnimatedPresence(isOpen, 180);
   const { events, tasks } = useData();
   const [now, setNow] = useState<Date>(() => new Date());
   const [weather, setWeather] = useState<SharedWeatherData | null>(null);
@@ -112,11 +114,13 @@ export const StandbyOverlay: React.FC<StandbyOverlayProps> = ({
     };
   }, [weather]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[90] bg-[var(--bg-canvas)] text-[var(--text-primary)] p-4 sm:p-8 flex flex-col anim-backdrop-in select-none"
+      className={`fixed inset-0 z-[90] bg-[var(--bg-canvas)] text-[var(--text-primary)] p-4 sm:p-8 flex flex-col select-none ${
+        isClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label="Mode veille"

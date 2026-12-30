@@ -24,6 +24,7 @@ export interface AppSettings {
   accentColor: AccentColor;
   typography: TypographyStyle;
   density: DisplayDensity;
+  reducedMotion?: boolean;
 
   // 2. Éditeur de Notes
   defaultInkPaperColor?: InkPaperColor;

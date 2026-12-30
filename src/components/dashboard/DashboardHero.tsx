@@ -190,7 +190,7 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3">
         <Link
           href="/calendar"
-          className={`col-span-2 sm:col-span-1 lg:col-span-5 ${cardRadius} px-3.5 py-2.5 transition-colors flex items-center justify-between gap-3 group ${
+          className={`col-span-2 sm:col-span-1 lg:col-span-5 ${cardRadius} px-3.5 py-2.5 anim-card flex items-center justify-between gap-3 group ${
             nextEvent?.isToday
               ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)]'
               : `${surfaceCls} hover:border-[var(--border-strong)]`
@@ -268,7 +268,7 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
               <Link
                 key={tile.href}
                 href={tile.href}
-                className={`${cardRadius} ${surfaceCls} hover:border-[var(--border-strong)] px-2 py-2 flex flex-col items-center justify-center gap-1 transition-colors text-center active:scale-[0.98]`}
+                className={`${cardRadius} ${surfaceCls} hover:border-[var(--border-strong)] px-2 py-2 flex flex-col items-center justify-center gap-1 anim-card text-center`}
                 title={tile.label}
               >
                 <Icon className="w-4 h-4 text-[var(--accent-text)]" />

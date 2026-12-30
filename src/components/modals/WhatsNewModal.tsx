@@ -2,14 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, X, LayoutGrid, Moon, Library, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Sparkles, X, LayoutGrid, Moon, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CURRENT_VERSION } from '@/lib/core/version';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 export { CURRENT_VERSION };
 
-export const IS_MAJOR_RELEASE = false;
-export const LAST_MAJOR_VERSION = '3.6.0';
+export const IS_MAJOR_RELEASE = true;
+export const LAST_MAJOR_VERSION = '3.8.0';
 
 interface WhatsNewModalProps {
   forceOpen?: boolean;
@@ -20,6 +21,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
   const { user } = useAuth();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const { shouldRender, isClosing } = useAnimatedPresence(isOpen || forceOpen, 160);
 
   useEffect(() => {
     const handleCustomOpen = () => setIsOpen(true);
@@ -36,7 +38,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
     }
   }, [user, forceOpen]);
 
-  if (!isOpen && !forceOpen) return null;
+  if (!shouldRender) return null;
 
   const handleClose = () => {
     localStorage.setItem('syntropy_last_seen_major_version', LAST_MAJOR_VERSION);
@@ -52,31 +54,35 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
 
   const highlights = [
     {
-      icon: LayoutGrid,
-      title: 'Nouveau Tableau de bord Bento',
-      desc: 'Bandeau compact avec prochain événement, météo, accès rapides et grille fluide mobile & desktop sans limite de widgets.',
+      icon: Sparkles,
+      title: 'Animations fluides partout',
+      desc: 'Ouverture et fermeture douces des modales, tiroirs et mode Veille, avec élévation subtile des cartes au survol.',
     },
     {
-      icon: Library,
-      title: 'Bibliothèque de widgets 2 colonnes',
-      desc: 'Recherchez, filtrez par catégorie et prévisualisez chaque widget avant de choisir sa taille en un clic.',
+      icon: LayoutGrid,
+      title: 'Contrôles & navigation glissants',
+      desc: 'Indicateur actif qui glisse dans la barre latérale et les sélecteurs, cochages animés et jauges fluides.',
     },
     {
       icon: Moon,
-      title: 'Mode Veille & widgets repensés',
-      desc: 'Horloge massive plein écran, météo avec barres min/max, agenda à compte à rebours et lecteur média épuré.',
+      title: 'Option « Réduire les animations »',
+      desc: 'Activez ou désactivez les animations en un clic depuis Paramètres → Apparence & Design.',
     },
   ];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-[2px] ${
+        isClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+      }`}
       onClick={handleClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col"
+        className={`w-full max-w-lg rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col ${
+          isClosing ? 'anim-modal-out' : 'anim-modal-in'
+        }`}
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -131,7 +137,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
             <button
               type="button"
               onClick={handleGoToDashboard}
-              className="flex-1 sm:flex-none h-9 px-3.5 rounded-[var(--radius-md)] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 sm:flex-none h-9 px-3.5 rounded-[var(--radius-md)] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] flex items-center justify-center gap-1.5 anim-press cursor-pointer"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               <span>Tableau de bord</span>
@@ -139,7 +145,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ forceOpen = false,
             <button
               type="button"
               onClick={handleClose}
-              className="flex-1 sm:flex-none h-9 px-4 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 sm:flex-none h-9 px-4 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center gap-1.5 anim-press cursor-pointer"
             >
               <span>Découvrir</span>
               <ArrowRight className="w-3.5 h-3.5" />

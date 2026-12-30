@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   accentColor: 'indigo',
   typography: 'sans',
   density: 'comfortable',
+  reducedMotion: false,
 
   defaultInkPaperColor: 'dark',
   showWordCount: true,
@@ -283,7 +284,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const density = settings.density || 'comfortable';
     root.setAttribute('data-density', density);
     body.setAttribute('data-density', density);
-  }, [effectiveTheme, settings.accentColor, settings.typography, settings.density]);
+
+    const reducedMotion = settings.reducedMotion ? 'true' : 'false';
+    root.setAttribute('data-reduced-motion', reducedMotion);
+    body.setAttribute('data-reduced-motion', reducedMotion);
+  }, [effectiveTheme, settings.accentColor, settings.typography, settings.density, settings.reducedMotion]);
 
   const firestoreTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {

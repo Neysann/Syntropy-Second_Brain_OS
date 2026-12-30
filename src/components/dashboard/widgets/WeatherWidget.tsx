@@ -145,7 +145,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
                   </span>
                   <div className="h-1.5 rounded-full bg-[var(--bg-subtle)] relative overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--accent)] absolute"
+                      className="h-full rounded-full bg-[var(--accent)] absolute transition-[left,width] duration-500 ease-out"
                       style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                     />
                   </div>
@@ -208,7 +208,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
         <div className="flex-1 h-1.5 rounded-full bg-[var(--bg-subtle)] relative">
           <div className="h-full rounded-full bg-[var(--accent)]/60 w-full" />
           <span
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[var(--text-primary)] border-2 border-[var(--bg-surface)]"
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[var(--text-primary)] border-2 border-[var(--bg-surface)] transition-[left] duration-500 ease-out"
             style={{ left: `${currentPosPct}%` }}
           />
         </div>

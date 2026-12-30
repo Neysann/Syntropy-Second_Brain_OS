@@ -68,7 +68,7 @@ export const ProjectProgressWidget: React.FC<ProjectProgressWidgetProps> = ({ si
               strokeDashoffset={c - (stats.percent / 100) * c}
               strokeLinecap="round"
               fill="none"
-              className="transition-all duration-700"
+              className="anim-progress"
             />
           </svg>
           <span className="absolute font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
@@ -139,7 +139,7 @@ export const ProjectProgressWidget: React.FC<ProjectProgressWidgetProps> = ({ si
               </div>
               <div className="space-y-1.5">
                 <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
-                  <div className="h-full bg-[var(--accent)] rounded-full transition-all duration-500" style={{ width: `${percent}%` }} />
+                  <div className="h-full bg-[var(--accent)] rounded-full anim-progress" style={{ width: `${percent}%` }} />
                 </div>
                 <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
                   <span>{done}/{total} faites</span>
@@ -184,7 +184,7 @@ export const ProjectProgressWidget: React.FC<ProjectProgressWidgetProps> = ({ si
               strokeDashoffset={c - (stats.percent / 100) * c}
               strokeLinecap="round"
               fill="none"
-              className="transition-all duration-700"
+              className="anim-progress"
             />
           </svg>
           <span className="absolute font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">

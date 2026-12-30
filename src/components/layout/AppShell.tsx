@@ -33,11 +33,13 @@ import { useSettings } from '@/context/SettingsContext';
 import { useDailyLife } from '@/context/DailyLifeContext';
 import { useReading } from '@/context/ReadingContext';
 import { SyntropyMark, SyntropyDivider } from '@/components/ui';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const { shouldRender: shouldRenderMore, isClosing: isMoreClosing } = useAnimatedPresence(isMoreOpen, 170);
 
   const { theme, toggleTheme } = useTheme();
   const { isFirebaseConnected, stats } = useData();
@@ -240,11 +242,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </main>
         </div>
 
-        {/* Tiroir « Plus » mobile */}
-        {isMoreOpen && (
-          <div className="md:hidden fixed inset-0 z-40 bg-black/60 anim-backdrop-in" onClick={() => setIsMoreOpen(false)}>
+        {/* Tiroir « Plus » mobile avec animation d'ouverture & de sortie */}
+        {shouldRenderMore && (
+          <div
+            className={`md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] ${
+              isMoreClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+            }`}
+            onClick={() => setIsMoreOpen(false)}
+          >
             <div
-              className="absolute bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] left-3 right-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 anim-drawer-up"
+              className={`absolute bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] left-3 right-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 ${
+                isMoreClosing ? 'anim-drawer-down' : 'anim-drawer-up'
+              }`}
               style={{ boxShadow: 'var(--shadow-modal)' }}
               onClick={(e) => e.stopPropagation()}
             >

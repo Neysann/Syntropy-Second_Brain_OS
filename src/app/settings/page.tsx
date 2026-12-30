@@ -47,6 +47,7 @@ import { isSiteAdmin } from '@/lib/core/admin';
 import AdminControlPanel from '@/components/admin/AdminControlPanel';
 import DesktopSettingsSection from '@/components/settings/DesktopSettingsSection';
 import { CURRENT_VERSION } from '@/components/modals/WhatsNewModal';
+import { ToggleSwitch } from '@/components/dashboard/controls';
 import {
   ThemeSetting,
   AccentColor,
@@ -674,6 +675,18 @@ export default function SettingsPage() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div className="p-5 surface-card space-y-3 md:col-span-2">
+                  <ToggleSwitch
+                    checked={Boolean(settings.reducedMotion)}
+                    onChange={(v) => {
+                      updateSetting('reducedMotion', v, false);
+                      showNotification(v ? 'Animations réduites activées' : 'Animations fluides activées');
+                    }}
+                    label="Réduire les animations"
+                    description="Désactive les transitions, survols animés et effets de cascade pour un affichage instantané et économe en batterie."
+                  />
                 </div>
               </div>
             </div>

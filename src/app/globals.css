@@ -323,8 +323,18 @@
 }
 
 /* ========================================================================== */
-/* MICRO-INTERACTIONS & ANIMATIONS LÉGÈRES                                    */
+/* SYSTÈME DE MOTION FLUIDE & MICRO-INTERACTIONS (GPU-ONLY, 140–320 ms)       */
+/* Courbes façon EmberDeck / Linear + respect complet de reduced-motion       */
 /* ========================================================================== */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-med: 220ms;
+  --dur-slow: 320ms;
+}
 
 @keyframes syntropyFadeUp {
   from {
@@ -337,10 +347,19 @@
   }
 }
 
+@keyframes syntropyFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes syntropyModalIn {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(6px);
+    transform: scale(0.965) translateY(8px);
   }
   to {
     opacity: 1;
@@ -348,14 +367,36 @@
   }
 }
 
+@keyframes syntropyModalOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
 @keyframes syntropyDrawerUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes syntropyDrawerDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 
@@ -368,12 +409,21 @@
   }
 }
 
+@keyframes syntropyBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes syntropyCheckPop {
   0% {
-    transform: scale(0.84);
+    transform: scale(0.82);
   }
   55% {
-    transform: scale(1.1);
+    transform: scale(1.12);
   }
   100% {
     transform: scale(1);
@@ -405,7 +455,7 @@
 @keyframes syntropyPageEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -416,11 +466,11 @@
 @keyframes syntropyNavSweep {
   0% {
     transform: scaleX(0);
-    opacity: 0.95;
+    opacity: 0.9;
   }
   60% {
     transform: scaleX(1);
-    opacity: 0.9;
+    opacity: 0.85;
   }
   100% {
     transform: scaleX(1);
@@ -428,33 +478,67 @@
   }
 }
 
+@keyframes syntropyEqBar {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes syntropyTimerPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 0px rgba(var(--accent-rgb), 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(var(--accent-rgb), 0.42));
+  }
+}
+
 .anim-page-enter {
-  animation: syntropyPageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: syntropyPageEnter 0.24s var(--ease-out-expo) both;
 }
 
 .anim-nav-sweep {
   transform-origin: left center;
-  animation: syntropyNavSweep 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: syntropyNavSweep 0.44s var(--ease-out-expo) both;
 }
 
 .anim-fade-up {
-  animation: syntropyFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: syntropyFadeUp 0.24s var(--ease-out-expo) both;
+}
+
+.anim-fade-in {
+  animation: syntropyFadeIn 0.2s var(--ease-out-expo) both;
 }
 
 .anim-modal-in {
-  animation: syntropyModalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: syntropyModalIn 0.22s var(--ease-out-expo) both;
+}
+
+.anim-modal-out {
+  animation: syntropyModalOut 0.16s var(--ease-in-out-soft) both;
 }
 
 .anim-backdrop-in {
-  animation: syntropyBackdropIn 0.16s ease-out both;
+  animation: syntropyBackdropIn 0.18s var(--ease-out-expo) both;
+}
+
+.anim-backdrop-out {
+  animation: syntropyBackdropOut 0.16s var(--ease-in-out-soft) both;
 }
 
 .anim-drawer-up {
-  animation: syntropyDrawerUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: syntropyDrawerUp 0.24s var(--ease-out-expo) both;
+}
+
+.anim-drawer-down {
+  animation: syntropyDrawerDown 0.17s var(--ease-in-out-soft) both;
 }
 
 .anim-check-pop {
-  animation: syntropyCheckPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: syntropyCheckPop 0.24s var(--ease-spring);
 }
 
 .anim-brand-pulse {
@@ -463,47 +547,120 @@
 
 .anim-rail-in {
   transform-origin: center;
-  animation: syntropyRailIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: syntropyRailIn 0.18s var(--ease-out-expo) both;
 }
 
+.anim-eq-bar {
+  transform-origin: bottom center;
+  animation: syntropyEqBar 0.9s var(--ease-in-out-soft) infinite;
+}
+
+.anim-timer-glow {
+  animation: syntropyTimerPulse 2.4s ease-in-out infinite;
+}
+
+/* Micro-interaction de pression tactile unifiée */
 .anim-press {
-  transition: transform 0.12s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  transition:
+    transform var(--dur-fast) var(--ease-out-expo),
+    border-color var(--dur-med) var(--ease-out-expo),
+    background-color var(--dur-med) var(--ease-out-expo),
+    color var(--dur-med) var(--ease-out-expo),
+    box-shadow var(--dur-med) var(--ease-out-expo);
 }
 
 .anim-press:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.975);
+}
+
+/* Survol & pression fluide des cartes / tuiles interactives */
+.anim-card {
+  transition:
+    transform var(--dur-med) var(--ease-out-expo),
+    border-color var(--dur-med) var(--ease-out-expo),
+    background-color var(--dur-med) var(--ease-out-expo),
+    box-shadow var(--dur-med) var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .anim-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.anim-card:active {
+  transform: translateY(0) scale(0.992);
+}
+
+/* Transition douce des jauges & barres de progression */
+.anim-progress {
+  transition: width 0.45s var(--ease-out-expo), stroke-dashoffset 0.55s var(--ease-out-expo);
 }
 
 .anim-stagger > * {
-  animation: syntropyFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: syntropyFadeUp 0.28s var(--ease-out-expo) both;
 }
 .anim-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.anim-stagger > *:nth-child(2) { animation-delay: 30ms; }
-.anim-stagger > *:nth-child(3) { animation-delay: 60ms; }
-.anim-stagger > *:nth-child(4) { animation-delay: 90ms; }
-.anim-stagger > *:nth-child(5) { animation-delay: 120ms; }
-.anim-stagger > *:nth-child(6) { animation-delay: 150ms; }
-.anim-stagger > *:nth-child(7) { animation-delay: 180ms; }
-.anim-stagger > *:nth-child(8) { animation-delay: 210ms; }
-.anim-stagger > *:nth-child(9) { animation-delay: 240ms; }
-.anim-stagger > *:nth-child(10) { animation-delay: 270ms; }
+.anim-stagger > *:nth-child(2) { animation-delay: 28ms; }
+.anim-stagger > *:nth-child(3) { animation-delay: 56ms; }
+.anim-stagger > *:nth-child(4) { animation-delay: 84ms; }
+.anim-stagger > *:nth-child(5) { animation-delay: 112ms; }
+.anim-stagger > *:nth-child(6) { animation-delay: 140ms; }
+.anim-stagger > *:nth-child(7) { animation-delay: 168ms; }
+.anim-stagger > *:nth-child(8) { animation-delay: 196ms; }
+.anim-stagger > *:nth-child(9) { animation-delay: 224ms; }
+.anim-stagger > *:nth-child(10) { animation-delay: 252ms; }
+.anim-stagger > *:nth-child(11) { animation-delay: 280ms; }
+.anim-stagger > *:nth-child(12) { animation-delay: 308ms; }
+.anim-stagger > *:nth-child(13) { animation-delay: 336ms; }
+.anim-stagger > *:nth-child(14) { animation-delay: 364ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-fade-up,
+  .anim-fade-in,
   .anim-page-enter,
   .anim-nav-sweep,
   .anim-modal-in,
+  .anim-modal-out,
   .anim-backdrop-in,
+  .anim-backdrop-out,
   .anim-drawer-up,
+  .anim-drawer-down,
   .anim-check-pop,
   .anim-brand-pulse,
   .anim-rail-in,
+  .anim-eq-bar,
+  .anim-timer-glow,
   .anim-stagger > * {
     animation: none !important;
   }
-  .anim-press:active:not(:disabled) {
+  .anim-press,
+  .anim-card,
+  .anim-progress {
+    transition: none !important;
+  }
+  .anim-press:active:not(:disabled),
+  .anim-card:hover,
+  .anim-card:active {
     transform: none !important;
   }
+}
+
+/* Interrupteur utilisateur « Réduire les animations » (Paramètres → Apparence) */
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduced-motion="true"] .anim-card:hover,
+html[data-reduced-motion="true"] .anim-card:active,
+html[data-reduced-motion="true"] .anim-press:active:not(:disabled) {
+  transform: none !important;
 }
 
 /* ========================================================================== */

@@ -60,7 +60,7 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
         </div>
 
         <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
-          <div className="h-full bg-[var(--accent)] rounded-full transition-all duration-300" style={{ width: `${percentToday}%` }} />
+          <div className="h-full bg-[var(--accent)] rounded-full anim-progress" style={{ width: `${percentToday}%` }} />
         </div>
 
         {!activeCycle || activeHabits.length === 0 ? (
@@ -89,9 +89,9 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                     {habit.icon} {habit.name}
                   </span>
                   <span
-                    className={`w-4 h-4 rounded-[6px] flex items-center justify-center shrink-0 border ${
+                    className={`w-4 h-4 rounded-[6px] flex items-center justify-center shrink-0 border transition-colors ${
                       isDone
-                        ? 'bg-[var(--accent)] border-transparent text-[var(--accent-fg)]'
+                        ? 'bg-[var(--accent)] border-transparent text-[var(--accent-fg)] anim-check-pop'
                         : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
                     }`}
                   >
@@ -181,9 +181,9 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                             type="button"
                             onClick={() => toggleHabitDay(activeCycle.id, habit.id, d)}
                             aria-label={`${habit.name} jour ${d}`}
-                            className={`w-6 h-6 mx-auto rounded-[8px] border flex items-center justify-center transition-colors cursor-pointer ${
+                            className={`w-6 h-6 mx-auto rounded-[8px] border flex items-center justify-center transition-colors cursor-pointer active:scale-[0.9] ${
                               isDone
-                                ? 'bg-[var(--accent)] border-transparent text-[var(--accent-fg)]'
+                                ? 'bg-[var(--accent)] border-transparent text-[var(--accent-fg)] anim-check-pop'
                                 : isToday
                                 ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
                                 : 'border-[var(--border-default)] hover:border-[var(--border-strong)] bg-[var(--bg-canvas)]'

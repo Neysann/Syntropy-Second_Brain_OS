@@ -64,7 +64,7 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
 
         <div className="space-y-1.5">
           <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
-            <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${averageProgress}%` }} />
+            <div className="h-full rounded-full bg-[var(--accent)] anim-progress" style={{ width: `${averageProgress}%` }} />
           </div>
           <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
             <span>{projects.length} projet(s)</span>
@@ -114,7 +114,7 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
                   </span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
-                  <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${proj.progress}%` }} />
+                  <div className="h-full rounded-full bg-[var(--accent)] anim-progress" style={{ width: `${proj.progress}%` }} />
                 </div>
                 <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
                   <span>{proj.done}/{proj.total} faites</span>

@@ -28,6 +28,7 @@ import { useDailyLife } from '@/context/DailyLifeContext';
 import { useTheme } from '@/context/ThemeContext';
 import { CURRENT_VERSION } from '@/lib/core/version';
 import { EmptyState } from '@/components/ui';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
@@ -48,6 +49,7 @@ interface PaletteItem {
 }
 
 export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen, onClose }) => {
+  const { shouldRender, isClosing } = useAnimatedPresence(isOpen, 160);
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -411,7 +413,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, filteredItems, selectedIndex, onClose]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const categoriesTabs: { id: CategoryFilter; label: string }[] = [
     { id: 'all', label: 'Tout' },
@@ -425,14 +427,18 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 bg-black/65 select-none anim-backdrop-in"
+      className={`fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 bg-black/65 backdrop-blur-[2px] select-none ${
+        isClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+      }`}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Palette de commandes"
-        className="w-full max-w-2xl rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[80vh] anim-modal-in"
+        className={`w-full max-w-2xl rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[80vh] ${
+          isClosing ? 'anim-modal-out' : 'anim-modal-in'
+        }`}
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >

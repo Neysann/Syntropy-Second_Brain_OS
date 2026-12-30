@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useLayoutEffect, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -43,6 +43,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
   const { books: readingBooks } = useReading();
   const readingInProgress = readingBooks.filter((b) => b.status === 'reading').length;
 
+  const navContainerRef = useRef<HTMLDivElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [activePill, setActivePill] = useState<{ top: number; height: number; ready: boolean }>({
+    top: 0,
+    height: 0,
+    ready: false,
+  });
+
   const normalizePath = (p: string) => {
     if (!p) return '/';
     const trimmed = p.replace(/\/+$/, '');
@@ -77,6 +85,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
     { name: 'Lectures', href: '/reading', icon: Library, badge: readingInProgress > 0 ? readingInProgress : null },
   ];
 
+  const useIsoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+  useIsoLayout(() => {
+    const container = navContainerRef.current;
+    const activeEntry = [...navLinks, ...dailyLifeLinks].find((l) => isLinkActive(l.href));
+    const el = activeEntry ? linkRefs.current[activeEntry.href] : null;
+    if (!container || !el) {
+      setActivePill((p) => (p.ready ? { ...p, ready: false } : p));
+      return;
+    }
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    const top = eRect.top - cRect.top + container.scrollTop;
+    const height = eRect.height;
+    setActivePill((prev) =>
+      prev.ready && prev.top === top && prev.height === height ? prev : { top, height, ready: true }
+    );
+  }, [pathname, collapsed]);
+
   const renderNavItem = (link: { name: string; href: string; icon: React.ComponentType<{ className?: string }>; badge: string | number | null }) => {
     const Icon = link.icon;
     const isActive = isLinkActive(link.href);
@@ -84,22 +110,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
     return (
       <Link
         key={link.href}
+        ref={(el) => {
+          linkRefs.current[link.href] = el;
+        }}
         href={link.href}
         title={collapsed ? link.name : undefined}
-        className={`relative flex items-center anim-press ${
+        className={`relative z-10 flex items-center anim-press ${
           collapsed ? 'justify-center h-9 w-9 mx-auto' : 'gap-2.5 px-3 h-9'
         } rounded-[var(--radius-md)] text-sm cursor-pointer group ${
           isActive
-            ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
-            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] font-medium'
+            ? activePill.ready
+              ? 'text-[var(--text-primary)] font-semibold'
+              : 'bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/80 font-medium'
         }`}
       >
-        {isActive && !collapsed && (
-          <span
-            aria-hidden="true"
-            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-[2px] bg-[var(--accent)] anim-rail-in"
-          />
-        )}
         <Icon
           className={`w-4 h-4 flex-shrink-0 transition-transform duration-150 group-hover:scale-110 ${
             isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
@@ -175,14 +200,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenSearch, onOpenAuth }) =>
         </button>
       </div>
 
-      {/* Navigation */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
-        <div className="space-y-0.5">
+      {/* Navigation avec indicateur actif glissant */}
+      <div ref={navContainerRef} className="relative flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
+        {activePill.ready && activePill.height > 0 && (
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute rounded-[var(--radius-md)] bg-[var(--accent-soft)] ${
+              collapsed ? 'left-1/2 -translate-x-1/2 w-9' : 'left-2.5 right-2.5'
+            }`}
+            style={{
+              top: 0,
+              height: `${activePill.height}px`,
+              transform: collapsed
+                ? `translate3d(-50%, ${activePill.top}px, 0)`
+                : `translate3d(0, ${activePill.top}px, 0)`,
+              transition: 'transform 220ms var(--ease-out-expo), height 220ms var(--ease-out-expo)',
+            }}
+          >
+            {!collapsed && (
+              <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-[2px] bg-[var(--accent)]" />
+            )}
+          </span>
+        )}
+        <div className="space-y-0.5 relative">
           {!collapsed && <div className="label-caps px-3 pb-1.5">Espace de travail</div>}
           {navLinks.map(renderNavItem)}
         </div>
 
-        <div className="space-y-0.5 pt-3 border-t border-[var(--border-default)]">
+        <div className="space-y-0.5 pt-3 border-t border-[var(--border-default)] relative">
           {!collapsed && <div className="label-caps px-3 pb-1.5">Quotidien</div>}
           {dailyLifeLinks.map(renderNavItem)}
         </div>

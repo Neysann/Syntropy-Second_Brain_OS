@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   DashboardAppearance,
   DashboardCardCorners,
@@ -102,7 +102,7 @@ export const DashButton: React.FC<DashButtonProps> = ({
   const variantCls = active
     ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border border-transparent'
     : variant === 'primary'
-    ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border border-transparent'
+    ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border border-transparent shadow-xs hover:shadow-sm'
     : variant === 'danger'
     ? 'bg-[var(--color-status-danger)]/12 hover:bg-[var(--color-status-danger)]/22 text-[var(--color-status-danger)] border border-[var(--color-status-danger)]/30'
     : variant === 'ghost'
@@ -112,7 +112,7 @@ export const DashButton: React.FC<DashButtonProps> = ({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:pointer-events-none active:scale-[0.98] ${sizeCls} ${variantCls} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold whitespace-nowrap anim-press cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${sizeCls} ${variantCls} ${className}`}
       {...props}
     >
       {children}
@@ -135,16 +135,11 @@ export const DashIconButton: React.FC<DashIconButtonProps> = ({
   children,
   ...props
 }) => {
-  const sizeCls =
-    size === 'xs'
-      ? 'w-7 h-7'
-      : size === 'md'
-      ? 'w-9 h-9'
-      : 'w-8 h-8';
+  const sizeCls = size === 'xs' ? 'w-7 h-7' : size === 'md' ? 'w-9 h-9' : 'w-8 h-8';
 
   const toneCls =
     tone === 'accent'
-      ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border border-transparent'
+      ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border border-transparent shadow-xs hover:shadow-sm'
       : tone === 'danger'
       ? 'text-[var(--text-muted)] hover:text-[var(--color-status-danger)] hover:bg-[var(--color-status-danger)]/12'
       : bordered
@@ -154,7 +149,7 @@ export const DashIconButton: React.FC<DashIconButtonProps> = ({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center rounded-full shrink-0 transition-colors duration-150 cursor-pointer disabled:opacity-35 disabled:pointer-events-none active:scale-[0.96] ${sizeCls} ${toneCls} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full shrink-0 anim-press cursor-pointer disabled:opacity-35 disabled:pointer-events-none ${sizeCls} ${toneCls} ${className}`}
       {...props}
     >
       {children}
@@ -177,6 +172,8 @@ interface SegmentedControlProps<T extends string | number> {
   className?: string;
 }
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 export function SegmentedControl<T extends string | number>({
   options,
   value,
@@ -185,6 +182,42 @@ export function SegmentedControl<T extends string | number>({
   fullWidth = false,
   className = '',
 }: SegmentedControlProps<T>) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((o) => o.value === value)
+  );
+
+  const measure = () => {
+    const activeBtn = btnRefs.current[activeIndex];
+    if (!activeBtn) return;
+    setIndicator((prev) => {
+      const nextLeft = activeBtn.offsetLeft;
+      const nextWidth = activeBtn.offsetWidth;
+      if (prev.ready && prev.left === nextLeft && prev.width === nextWidth) return prev;
+      return { left: nextLeft, width: nextWidth, ready: true };
+    });
+  };
+
+  useIsomorphicLayoutEffect(() => {
+    measure();
+  }, [activeIndex, options.length, size, fullWidth]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeIndex, options.length]);
+
   const itemCls =
     size === 'xs'
       ? 'h-6 px-2 text-[10px] gap-1'
@@ -194,26 +227,45 @@ export function SegmentedControl<T extends string | number>({
 
   return (
     <div
-      className={`inline-flex items-center p-0.5 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-default)] ${
+      ref={containerRef}
+      className={`relative inline-flex items-center p-0.5 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-default)] ${
         fullWidth ? 'w-full' : ''
       } ${className}`}
       role="tablist"
     >
-      {options.map((opt) => {
+      {/* Indicateur glissant GPU */}
+      {indicator.ready && indicator.width > 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-full bg-[var(--accent)] shadow-xs"
+          style={{
+            width: `${indicator.width}px`,
+            transform: `translate3d(${indicator.left}px, 0, 0)`,
+            transition: 'transform 220ms var(--ease-out-expo), width 220ms var(--ease-out-expo)',
+          }}
+        />
+      )}
+
+      {options.map((opt, idx) => {
         const active = opt.value === value;
         return (
           <button
             key={String(opt.value)}
+            ref={(el) => {
+              btnRefs.current[idx] = el;
+            }}
             type="button"
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+            className={`relative z-10 inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-[0.97] ${
               fullWidth ? 'flex-1' : ''
             } ${itemCls} ${
               active
-                ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+                ? indicator.ready
+                  ? 'text-[var(--accent-fg)]'
+                  : 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {opt.icon}
@@ -244,7 +296,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[14px] bg-[var(--bg-canvas)] border border-[var(--border-default)] hover:border-[var(--border-strong)] transition-colors text-left cursor-pointer"
+      className="group w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[14px] bg-[var(--bg-canvas)] border border-[var(--border-default)] hover:border-[var(--border-strong)] anim-press text-left cursor-pointer"
     >
       <div className="min-w-0">
         <span className="text-xs font-semibold text-[var(--text-primary)] block leading-snug">
@@ -257,16 +309,21 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         )}
       </div>
       <span
-        className={`relative w-10 h-6 rounded-full shrink-0 transition-colors duration-150 ${
-          checked ? 'bg-[var(--accent)]' : 'bg-[var(--bg-subtle)] border border-[var(--border-strong)]'
+        className={`relative w-10 h-6 rounded-full shrink-0 transition-colors duration-200 ${
+          checked
+            ? 'bg-[var(--accent)]'
+            : 'bg-[var(--bg-subtle)] border border-[var(--border-strong)]'
         }`}
       >
         <span
-          className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full shadow-sm transition-transform duration-150 ${
+          className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full shadow-sm transition-all duration-200 group-active:w-5 ${
             checked
-              ? 'translate-x-[20px] bg-[var(--accent-fg)]'
-              : 'translate-x-[4px] bg-[var(--text-secondary)]'
+              ? 'right-[4px] bg-[var(--accent-fg)]'
+              : 'left-[4px] bg-[var(--text-secondary)]'
           }`}
+          style={{
+            transitionTimingFunction: 'var(--ease-spring)',
+          }}
         />
       </span>
     </button>

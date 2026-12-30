@@ -78,6 +78,9 @@ export default function RootLayout({
                   if (p.density) {
                     document.documentElement.setAttribute('data-density', p.density);
                   }
+                  if (p.reducedMotion) {
+                    document.documentElement.setAttribute('data-reduced-motion', 'true');
+                  }
                 }
               } catch (e) {}
             `,

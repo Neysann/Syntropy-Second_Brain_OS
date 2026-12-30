@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, X, Globe, Loader2, Check } from 'lucide-react';
 import { CityResult, searchCities, POPULAR_CITIES } from '@/lib/integrations/geocoding';
 import { DashIconButton } from './controls';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 interface CitySearchModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
   title = 'Choisir une ville',
   currentCityName,
 }) => {
+  const { shouldRender, isClosing } = useAnimatedPresence(isOpen, 160);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<CityResult[]>(POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(false);
@@ -62,18 +64,22 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
     return () => clearTimeout(timer);
   }, [query]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-[2px] anim-backdrop-in"
+      className={`fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-[2px] ${
+        isClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+      }`}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-md rounded-[24px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[85vh] anim-modal-in"
+        className={`w-full max-w-md rounded-[24px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[85vh] ${
+          isClosing ? 'anim-modal-out' : 'anim-modal-in'
+        }`}
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >

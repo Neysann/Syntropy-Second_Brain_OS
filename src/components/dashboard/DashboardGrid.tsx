@@ -216,15 +216,15 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
               onDragOver={(e) => handleDragOver(e, index)}
               onDrop={(e) => handleDrop(e, index)}
               onDragEnd={handleDragEnd}
-              className={`relative ${radiusCls} ${surfaceCls} transition-all flex flex-col overflow-hidden ${getSizeClasses(
+              className={`relative ${radiusCls} ${surfaceCls} transition-[transform,box-shadow,border-color,opacity] duration-200 ease-out flex flex-col overflow-hidden ${getSizeClasses(
                 config
               )} ${
                 isEditing
                   ? 'ring-1 ring-[var(--accent-border)] border-[var(--accent-border)]'
                   : effectiveStyle !== 'plain'
-                  ? 'hover:border-[var(--border-strong)]'
+                  ? 'anim-card hover:border-[var(--border-strong)]'
                   : ''
-              } ${isDraggingThis ? 'opacity-35 border-dashed border-[var(--accent)] scale-[0.98]' : ''}`}
+              } ${isDraggingThis ? 'opacity-35 border-dashed border-[var(--accent)] scale-[0.97]' : ''}`}
               style={effectiveStyle === 'solid' ? { boxShadow: 'var(--shadow-sm)' } : undefined}
             >
               {isInsertBefore && !isDraggingThis && (

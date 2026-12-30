@@ -19,6 +19,7 @@ import {
 import { CitySearchModal } from './CitySearchModal';
 import { CityResult } from '@/lib/integrations/geocoding';
 import { DashButton, DashIconButton, SegmentedControl, ToggleSwitch } from './controls';
+import { useAnimatedPresence } from '@/lib/core/usePresence';
 
 interface WidgetSettingsModalProps {
   isOpen: boolean;
@@ -54,7 +55,11 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
   widgetConfig,
   onSaveSettings,
 }) => {
-  const activeConfig = config || widgetConfig;
+  const { shouldRender, isClosing } = useAnimatedPresence(isOpen, 160);
+  const lastConfigRef = React.useRef<DashboardWidgetConfig | null>(null);
+  const incomingConfig = config || widgetConfig;
+  if (incomingConfig) lastConfigRef.current = incomingConfig;
+  const activeConfig = incomingConfig || lastConfigRef.current;
   const [settings, setSettings] = useState<Record<string, any>>(() => activeConfig?.settings || {});
   const [selectedSize, setSelectedSize] = useState<WidgetSize>(() => activeConfig?.size || 'small');
   const [selectedCardStyle, setSelectedCardStyle] = useState<DashboardCardStyle | 'inherit'>(
@@ -599,7 +604,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
     );
   };
 
-  if (!isOpen || !activeConfig) return null;
+  if (!shouldRender || !activeConfig) return null;
 
   const catalogMeta = WIDGET_CATALOG.find((w) => w.id === activeConfig.widgetId);
   const hasSpecificSettings = [
@@ -614,14 +619,18 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({
   return (
     <>
       <div
-        className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-[2px] anim-backdrop-in"
+        className={`fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-[2px] ${
+          isClosing ? 'anim-backdrop-out pointer-events-none' : 'anim-backdrop-in'
+        }`}
         onClick={onClose}
       >
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Réglages ${catalogMeta?.name || 'du widget'}`}
-          className="relative w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[24px] overflow-hidden flex flex-col max-h-[90vh] anim-modal-in"
+          className={`relative w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[24px] overflow-hidden flex flex-col max-h-[90vh] ${
+            isClosing ? 'anim-modal-out' : 'anim-modal-in'
+          }`}
           style={{ boxShadow: 'var(--shadow-modal)' }}
           onClick={(e) => e.stopPropagation()}
         >
