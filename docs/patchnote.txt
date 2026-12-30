@@ -2,6 +2,34 @@
 SYNTROPY OS — PATCHNOTES & JOURNAL DES VERSIONS
 ================================================================================
 
+#### [V3.7.0] - 2026-12-30 (Audit Complet des Boutons & Personnalisation Style EmberDeck)
+--------------------------------------------------------------------------------
+1. Primitives de boutons & contrôles unifiés (`src/components/dashboard/controls.tsx`) :
+- Création de `DashButton`, `DashIconButton`, `SegmentedControl` (pill track + accent actif) et `ToggleSwitch` (remplace toutes les checkboxes natives).
+- Suppression des styles disparates (« vibe code »), hovers factices (`hover:bg-[var(--accent)]`, `hover:bg-[var(--bg-elevated)]` sur fond identique), coins `rounded-[var(--radius-sm)]` cassés et `hover:text-zinc-900` incompatibles mode sombre.
+
+2. Personnalisation d'apparence globale & par widget façon EmberDeck (`AppearanceModal.tsx`, `WidgetSettingsModal.tsx`, `src/types/dashboard.ts`) :
+- Nouveau panneau **Apparence des cartes** (accessible depuis le header et la barre d'édition) avec aperçu en direct et synchronisation temps réel Firestore :
+  * **Style de carte** : `Solide`, `Verre`, `Contour`, `Épuré`
+  * **Arrondi des coins** : `Carré`, `Léger`, `Arrondi`, `Doux`
+  * **Espacement de la grille** : `Serré`, `Normal`, `Aéré`
+- Refonte intégrale de `WidgetSettingsModal.tsx` : **chaque widget (17/17)** dispose désormais de ses contrôles **Taille** (`1×1` / `2×1` / `2×2` / `4×1`) et **Style de cette carte** (`Global` / `Solide` / `Verre` / `Contour` / `Épuré`).
+- **Correction de tous les réglages morts / désalignés** :
+  * Météo : `showWind`, `showHumidity`, `showHourlyForecast` reliés à `WeatherWidget.tsx`
+  * Minuteur Focus : `soundAlert` relié à `FocusTimerWidget.tsx` + resynchronisation automatique des durées
+  * Tâches : `maxItems` (`3`/`5`/`8`/`12`) réellement appliqué dans `TodoListWidget.tsx`
+  * Lecteur Audio : `defaultService` (`zen`/`spotify`/`youtube`/`deezer`) et `defaultZenSound` réellement appliqués dans `AudioPlayerWidget.tsx`
+  * Horloge : respect strict de `mode` (`digital` / `analog` / `dual`) quelle que soit la taille de la carte
+  * Notes rapides : `cardColor` unifié avec `themeColor` + champ `defaultTag` fonctionnel
+
+3. Correction critique de superposition modale (`CitySearchModal.tsx`) :
+- `z-50` → **`z-[95]`** (la recherche de ville s'ouvrait derrière `WidgetSettingsModal` à `z-[85]`), gestion propre de la touche `Échap` et refonte visuelle en pills arrondies.
+
+4. Unification complète des 10 widgets hérités + nettoyage :
+- `BudgetMiniWidget`, `FocusTimerWidget`, `HabitsSprintWidget`, `InteractiveCalcWidget` (ajout touche `DEL` en small/medium, suppression du libellé `2x1`), `MemeWidget`, `ProjectProgressWidget`, `ProjectsOverviewWidget`, `QuickNotesWidget` (correction du double `+ + Ajouter un mémo`), `StreakWidget`, `TodoListWidget`.
+- Suppression des icônes d'engrenage redondantes en mode lecture sur `ClockWidget`, `WeatherWidget` et `AudioPlayerWidget` (tous les réglages passent par la barre d'édition).
+- Suppression du fichier mort `WidgetDrawer.tsx`.
+
 #### [V3.6.0] - 2026-12-30 (Refonte Majeure du Tableau de Bord inspirée d'EmberDeck)
 --------------------------------------------------------------------------------
 1. Nouveau bandeau d'accueil hybride & tuiles rapides (`DashboardHero.tsx`, `src/app/page.tsx`) :

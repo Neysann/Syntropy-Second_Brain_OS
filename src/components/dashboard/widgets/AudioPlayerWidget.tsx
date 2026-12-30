@@ -16,7 +16,6 @@ import {
   Headphones,
   Check,
   ListMusic,
-  Settings,
 } from 'lucide-react';
 import { AudioPlayerWidgetSettings, WidgetSize } from '@/types/dashboard';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
@@ -71,11 +70,14 @@ interface AudioPlayerWidgetProps {
 export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
   size = 'small',
   settings,
-  onOpenSettings,
 }) => {
-  const [activeMode, setActiveMode] = useState<'pc' | 'stream' | 'zen'>(
-    settings?.defaultService === 'zen' ? 'zen' : 'pc'
-  );
+  const initialMode: 'pc' | 'stream' | 'zen' =
+    settings?.defaultService === 'zen'
+      ? 'zen'
+      : settings?.defaultService
+      ? 'stream'
+      : 'pc';
+  const [activeMode, setActiveMode] = useState<'pc' | 'stream' | 'zen'>(initialMode);
   const [pcMedia, setPcMedia] = useState<PCMediaInfo | null>(null);
   const [isDesktopAvailable, setIsDesktopAvailable] = useState(false);
 
@@ -94,6 +96,24 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
   const osc1Ref = useRef<OscillatorNode | null>(null);
   const osc2Ref = useRef<OscillatorNode | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
+
+  // Respecter les réglages defaultService / defaultZenSound quand l'utilisateur les change
+  useEffect(() => {
+    if (!settings?.defaultService) return;
+    if (settings.defaultService === 'zen') {
+      setActiveMode('zen');
+    } else {
+      setActiveMode('stream');
+      const match = playlists.find((p) => p.service === settings.defaultService);
+      if (match) setActivePlaylist(match);
+    }
+  }, [settings?.defaultService, playlists]);
+
+  useEffect(() => {
+    if (settings?.defaultZenSound) {
+      setActiveZenSound(settings.defaultZenSound);
+    }
+  }, [settings?.defaultZenSound]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -409,16 +429,6 @@ export const AudioPlayerWidget: React.FC<AudioPlayerWidgetProps> = ({
             <Music className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
             <span className="truncate">{pcMedia?.active ? pcAppName : 'Média'}</span>
           </span>
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              aria-label="Options audio"
-              className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <Settings className="w-3 h-3" />
-            </button>
-          )}
         </div>
 
         <div className="flex items-center gap-3 my-auto min-w-0">

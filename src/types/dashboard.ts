@@ -19,11 +19,28 @@ export type WidgetId =
 
 export type WidgetSize = 'small' | 'medium' | 'large' | 'full';
 
+export type DashboardCardStyle = 'solid' | 'glass' | 'outline' | 'plain';
+export type DashboardCardCorners = 'square' | 'slight' | 'round' | 'pill';
+export type DashboardCardSpacing = 'tight' | 'normal' | 'wide';
+
+export interface DashboardAppearance {
+  cardStyle: DashboardCardStyle;
+  cardCorners: DashboardCardCorners;
+  cardSpacing: DashboardCardSpacing;
+}
+
+export const DEFAULT_DASHBOARD_APPEARANCE: DashboardAppearance = {
+  cardStyle: 'solid',
+  cardCorners: 'round',
+  cardSpacing: 'normal',
+};
+
 export interface DashboardWidgetConfig {
   id: string; // unique instance id
   widgetId: WidgetId;
   size: WidgetSize;
   order: number;
+  cardStyle?: DashboardCardStyle | 'inherit';
   customSize?: {
     cols?: number; // 1 to 4
     rows?: number; // 1 to 2
@@ -72,8 +89,8 @@ export interface FocusTimerWidgetSettings {
 }
 
 export interface QuickNotesWidgetSettings {
-  themeColor?: 'amber' | 'purple' | 'emerald' | 'cyan' | 'rose' | 'dark';
-  cardColor?: 'amber' | 'purple' | 'emerald' | 'cyan' | 'rose' | 'dark';
+  themeColor?: 'accent' | 'neutral' | 'amber' | 'purple' | 'emerald' | 'cyan' | 'rose' | 'dark';
+  cardColor?: 'accent' | 'neutral' | 'amber' | 'purple' | 'emerald' | 'cyan' | 'rose' | 'dark';
   fontSize?: 'small' | 'medium' | 'large' | 'sm' | 'base' | 'lg';
   title?: string;
   defaultTag?: string;

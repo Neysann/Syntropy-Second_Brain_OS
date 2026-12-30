@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, X, Globe, Loader2, Check } from 'lucide-react';
 import { CityResult, searchCities, POPULAR_CITIES } from '@/lib/integrations/geocoding';
+import { DashIconButton } from './controls';
 
 interface CitySearchModalProps {
   isOpen: boolean;
@@ -25,12 +26,22 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setQuery('');
-      setResults(POPULAR_CITIES);
-      setTimeout(() => inputRef.current?.focus(), 60);
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    setQuery('');
+    setResults(POPULAR_CITIES);
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 60);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (!query.trim()) {
@@ -54,62 +65,62 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-[2px] anim-backdrop-in"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
- className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[85vh]"
+        aria-label={title}
+        className="w-full max-w-md rounded-[24px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[85vh] anim-modal-in"
         style={{ boxShadow: 'var(--shadow-modal)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border-default)]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-text)]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-default)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-text)] shrink-0">
               <Globe className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">{title}</h3>
               <p className="text-[11px] text-[var(--text-muted)]">Recherche mondiale (Open-Meteo)</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer"
- className="p-1.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-          >
+          <DashIconButton bordered onClick={onClose} aria-label="Fermer">
             <X className="w-4 h-4" />
-          </button>
+          </DashIconButton>
         </div>
 
         <div className="p-4 border-b border-[var(--border-default)] space-y-3">
           <div className="relative flex items-center">
-            <Search className="w-4 h-4 absolute left-3 text-[var(--text-muted)] pointer-events-none" />
+            <Search className="w-4 h-4 absolute left-3.5 text-[var(--text-muted)] pointer-events-none" />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Rechercher une ville (Paris, Tokyo, Lyon...)"
- className="w-full h-9 pl-9 pr-9 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="w-full h-10 pl-10 pr-10 rounded-full border border-[var(--border-default)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-border)] focus:outline-none"
             />
             {isLoading ? (
-              <Loader2 className="w-4 h-4 absolute right-3 text-[var(--accent-text)] animate-spin" />
+              <Loader2 className="w-4 h-4 absolute right-3.5 text-[var(--accent-text)] animate-spin" />
             ) : query ? (
-              <button
-                type="button"
+              <DashIconButton
+                size="xs"
                 onClick={() => setQuery('')}
- className="absolute right-2.5 p-0.5 rounded-[var(--radius-sm)] hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] cursor-pointer"
+                aria-label="Effacer"
+                className="absolute right-1.5"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </DashIconButton>
             ) : null}
           </div>
 
           {!query && (
             <div className="space-y-1.5">
               <span className="label-caps block">Villes populaires</span>
-              <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
+              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
                 {POPULAR_CITIES.slice(0, 8).map((city) => {
                   const selected = currentCityName?.toLowerCase().includes(city.name.toLowerCase());
                   return (
@@ -120,10 +131,10 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
                         onSelectCity(city);
                         onClose();
                       }}
- className={`text-[11px] px-2.5 py-1 rounded-[var(--radius-sm)] border transition-colors flex items-center gap-1.5 cursor-pointer ${
+                      className={`text-[11px] px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1.5 cursor-pointer ${
                         selected
                           ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-transparent font-semibold'
-                          : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                          : 'bg-[var(--bg-canvas)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                       }`}
                     >
                       <span>{city.flag || '🌐'}</span>
@@ -136,12 +147,16 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-2 space-y-1 min-h-[220px]">
+        <div className="flex-1 overflow-y-auto p-2.5 space-y-1 min-h-[220px]">
           {results.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center p-4">
               <MapPin className="w-6 h-6 text-[var(--text-muted)] mb-2" />
-              <p className="text-xs font-semibold text-[var(--text-primary)]">Aucune ville trouvée pour « {query} »</p>
-              <p className="text-[11px] text-[var(--text-muted)] mt-1">Essayez en français ou en anglais.</p>
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
+                Aucune ville trouvée pour « {query} »
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                Essayez en français ou en anglais.
+              </p>
             </div>
           ) : (
             results.map((city) => {
@@ -154,7 +169,7 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
                     onSelectCity(city);
                     onClose();
                   }}
- className={`w-full text-left px-3 py-2 rounded-[var(--radius-md)] border flex items-center justify-between transition-colors cursor-pointer ${
+                  className={`w-full text-left px-3.5 py-2.5 rounded-[14px] border flex items-center justify-between transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--text-primary)]'
                       : 'hover:bg-[var(--bg-elevated)] border-transparent text-[var(--text-primary)]'
@@ -165,7 +180,9 @@ export const CitySearchModal: React.FC<CitySearchModalProps> = ({
                     <div className="truncate">
                       <div className="text-xs font-semibold truncate">
                         {city.name}
-                        {city.admin1 && <span className="font-normal text-[var(--text-muted)] ml-1">({city.admin1})</span>}
+                        {city.admin1 && (
+                          <span className="font-normal text-[var(--text-muted)] ml-1">({city.admin1})</span>
+                        )}
                       </div>
                       <div className="text-[11px] text-[var(--text-muted)] truncate flex items-center gap-1.5">
                         <span>{city.country}</span>

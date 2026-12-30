@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { Check, ChevronRight, Zap, RotateCcw, Award } from 'lucide-react';
+import { Check, ChevronRight, Zap } from 'lucide-react';
 import { useDailyLife } from '@/context/DailyLifeContext';
 import { WidgetSize } from '@/types/dashboard';
 
@@ -13,13 +13,11 @@ interface HabitsSprintWidgetProps {
 export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = 'small' }) => {
   const { habits, activeCycle, toggleHabitDay } = useDailyLife();
 
-  // Jour actuel calculé dynamiquement par rapport à la date de début du sprint
   const currentDayIndex = useMemo(() => {
     if (!activeCycle) return 1;
     const start = new Date(activeCycle.startDate);
     const today = new Date();
-    const diffTime = Math.abs(today.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.ceil(Math.abs(today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     return Math.min(10, Math.max(1, diffDays));
   }, [activeCycle]);
 
@@ -28,16 +26,13 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
     return habits.filter((h) => activeCycle.habitIds.includes(h.id));
   }, [habits, activeCycle]);
 
-  // Compter combien d'habitudes sont faites aujourd'hui
   const checkedTodayCount = useMemo(() => {
     if (!activeCycle) return 0;
     return activeHabits.filter((h) => activeCycle.completions[h.id]?.[currentDayIndex] === true).length;
   }, [activeCycle, activeHabits, currentDayIndex]);
 
-  const percentToday =
-    activeHabits.length > 0 ? Math.round((checkedTodayCount / activeHabits.length) * 100) : 0;
+  const percentToday = activeHabits.length > 0 ? Math.round((checkedTodayCount / activeHabits.length) * 100) : 0;
 
-  // Calcul du taux global de complétion du sprint sur les 10 jours
   const sprintStats = useMemo(() => {
     if (!activeCycle || activeHabits.length === 0) return { totalChecks: 0, maxPossible: 0, percent: 0 };
     let totalChecks = 0;
@@ -48,38 +43,31 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
       }
     });
     const maxPossible = activeHabits.length * 10;
-    const percent = Math.round((totalChecks / maxPossible) * 100);
-    return { totalChecks, maxPossible, percent };
+    return { totalChecks, maxPossible, percent: Math.round((totalChecks / maxPossible) * 100) };
   }, [activeCycle, activeHabits]);
 
-  // ==========================================
-  // VUE 1 : FORMAT SMALL (1x1) - TOP 2 HABITS EXPRESS
-  // ==========================================
   if (size === 'small') {
     return (
-      <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-          <span className="flex items-center gap-1.5 truncate">
-            <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] " />
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate">
+            <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
             <span className="truncate">Sprint J{currentDayIndex}</span>
           </span>
-          <span className="text-[10px] font-mono text-[var(--accent-text)] font-bold">
+          <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
             {checkedTodayCount}/{activeHabits.length}
           </span>
         </div>
 
-        <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden my-1">
-          <div
- className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
-            style={{ width: `${percentToday}%` }}
-          />
+        <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+          <div className="h-full bg-[var(--accent)] rounded-full transition-all duration-300" style={{ width: `${percentToday}%` }} />
         </div>
 
-        {activeHabits.length === 0 || !activeCycle ? (
-          <div className="my-auto text-center text-xs text-zinc-500">
-            <p className="text-[10px] mb-1">Aucun sprint actif</p>
-            <Link href="/habits" className="text-[var(--accent-text)] text-[10px] font-semibold underline">
-              Démarrer
+        {!activeCycle || activeHabits.length === 0 ? (
+          <div className="my-auto text-center space-y-1">
+            <p className="text-xs text-[var(--text-muted)]">Aucun sprint actif</p>
+            <Link href="/habits" className="text-[11px] font-semibold text-[var(--accent-text)] hover:underline">
+              Démarrer →
             </Link>
           </div>
         ) : (
@@ -87,110 +75,90 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
             {activeHabits.slice(0, 2).map((habit) => {
               const isDone = !!activeCycle.completions[habit.id]?.[currentDayIndex];
               return (
-                <div
+                <button
                   key={habit.id}
+                  type="button"
                   onClick={() => toggleHabitDay(activeCycle.id, habit.id, currentDayIndex)}
- className={`flex items-center justify-between p-1.5 rounded-[var(--radius-sm)] border text-xs cursor-pointer transition-all ${
+                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[12px] border text-left transition-colors cursor-pointer ${
                     isDone
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] '
-                      : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)]'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--text-primary)]'
+                      : 'bg-[var(--bg-canvas)] border-[var(--border-default)] hover:border-[var(--border-strong)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  <div className="flex items-center gap-1.5 truncate">
-                    <span>{habit.icon}</span>
-                    <span className={`text-[10px] font-medium truncate ${isDone ? 'line-through opacity-75' : ''}`}>
-                      {habit.name}
-                    </span>
-                  </div>
-                  <div
- className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${
-                      isDone ? 'bg-[var(--accent)] border-[var(--accent-border)] text-[var(--accent-fg)]' : 'border-zinc-300 dark:border-zinc-600'
+                  <span className={`text-[11px] font-medium truncate ${isDone ? 'line-through opacity-75' : ''}`}>
+                    {habit.icon} {habit.name}
+                  </span>
+                  <span
+                    className={`w-4 h-4 rounded-[6px] flex items-center justify-center shrink-0 border ${
+                      isDone
+                        ? 'bg-[var(--accent)] border-transparent text-[var(--accent-fg)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
                     }`}
                   >
                     {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                  </div>
-                </div>
+                  </span>
+                </button>
               );
             })}
           </div>
         )}
 
-        <div className="text-center pt-0.5">
-          <Link
-            href="/habits"
- className="text-[9px] text-zinc-400 hover:text-[var(--accent-text)] transition-colors inline-flex items-center gap-0.5"
-          >
-            <span>Détails du sprint</span>
-            <ChevronRight className="w-2.5 h-2.5" />
-          </Link>
-        </div>
+        <Link
+          href="/habits"
+          className="text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-end gap-0.5 transition-colors"
+        >
+          <span>Habitudes</span>
+          <ChevronRight className="w-3 h-3" />
+        </Link>
       </div>
     );
   }
 
-  // ==========================================
-  // VUE 2 : FORMAT LARGE / FULL (2x2 ou 4x1) - FULL 10-DAY MATRIX SPRINT
-  // ==========================================
   if (size === 'large' || size === 'full') {
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none gap-3">
-        {/* En-tête large */}
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
-              <Zap className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                <span>Matrice Complète du Sprint 10 Jours</span>
-                {activeCycle && (
-                  <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold">
-                    Jour {currentDayIndex} / 10
-                  </span>
-                )}
-              </div>
-              <div className="text-[10px] text-zinc-400">
-                Performance globale : {sprintStats.percent}% ({sprintStats.totalChecks} / {sprintStats.maxPossible} checks)
-              </div>
-            </div>
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-3 overflow-hidden">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Zap className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">
+              Sprint 10 jours{activeCycle ? ` • Jour ${currentDayIndex}` : ''}
+            </h3>
+            {activeCycle && (
+              <span className="font-mono text-[10px] text-[var(--accent-text)] font-semibold">
+                {sprintStats.percent}%
+              </span>
+            )}
           </div>
-
           <Link
             href="/habits"
- className="text-[10px] font-medium px-2 py-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] dark:hover:bg-zinc-700 text-[var(--text-secondary)] transition-colors flex items-center gap-1"
+            className="h-7 px-3 rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[11px] font-semibold text-[var(--text-primary)] flex items-center gap-1 transition-colors shrink-0"
           >
-            <span>Gérer les habitudes</span>
+            <span>Gérer</span>
             <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
 
-        {/* Matrice des 10 jours */}
         {!activeCycle ? (
-          <div className="my-auto text-center p-4 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)]">
-            <p className="text-xs text-[var(--text-secondary)] mb-2 font-medium">
-              Aucun sprint de 10 jours n&apos;est actuellement en cours.
-            </p>
+          <div className="my-auto text-center space-y-2.5">
+            <p className="text-xs text-[var(--text-muted)]">Aucun cycle de 10 jours en cours.</p>
             <Link
               href="/habits"
- className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold shadow-xs"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Démarrer un nouveau cycle 10 jours</span>
+              <span>Démarrer un sprint</span>
             </Link>
           </div>
         ) : (
-          <div className="flex-1 overflow-x-auto overflow-y-auto max-h-[220px] scrollbar-thin">
+          <div className="flex-1 overflow-auto min-h-0">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--border-default)] text-[10px] text-zinc-400 font-mono">
-                  <th className="py-1 px-2 font-semibold">Habitude</th>
+                <tr className="border-b border-[var(--border-default)] text-[10px] text-[var(--text-muted)] font-mono">
+                  <th className="py-1.5 pr-2 font-medium">Habitude</th>
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((d) => (
                     <th
                       key={d}
- className={`py-1 px-1 text-center font-bold ${
-                        d === currentDayIndex
-                          ? 'text-[var(--accent-text)] bg-[var(--accent-soft)] rounded-t'
-                          : ''
+                      className={`py-1.5 px-1 text-center font-semibold ${
+                        d === currentDayIndex ? 'text-[var(--accent-text)]' : ''
                       }`}
                     >
                       J{d}
@@ -198,36 +166,30 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+              <tbody>
                 {activeHabits.map((habit) => (
-                  <tr key={habit.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/40 transition-colors">
-                    <td className="py-1.5 px-2 text-xs font-medium text-[var(--text-primary)] truncate max-w-[130px]">
-                      <span className="mr-1.5">{habit.icon}</span>
-                      <span>{habit.name}</span>
+                  <tr key={habit.id} className="border-b border-[var(--border-default)]/50 last:border-b-0">
+                    <td className="py-2 pr-2 text-xs font-medium text-[var(--text-primary)] truncate max-w-[140px]">
+                      {habit.icon} {habit.name}
                     </td>
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((d) => {
                       const isDone = !!activeCycle.completions[habit.id]?.[d];
                       const isToday = d === currentDayIndex;
                       return (
-                        <td
-                          key={d}
- className={`py-1 px-1 text-center ${
-                            isToday ? 'bg-[var(--accent-soft)]' : ''
-                          }`}
-                        >
+                        <td key={d} className="py-1.5 px-0.5 text-center">
                           <button
                             type="button"
                             onClick={() => toggleHabitDay(activeCycle.id, habit.id, d)}
- className={`w-5 h-5 mx-auto rounded border flex items-center justify-center transition-all cursor-pointer ${
+                            aria-label={`${habit.name} jour ${d}`}
+                            className={`w-6 h-6 mx-auto rounded-[8px] border flex items-center justify-center transition-colors cursor-pointer ${
                               isDone
-                                ? 'bg-[var(--accent)] border-[var(--accent-border)] text-[var(--accent-fg)] shadow-xs'
+                                ? 'bg-[var(--accent)] border-transparent text-[var(--accent-fg)]'
                                 : isToday
-                                ? 'border-[var(--accent-border)] bg-[var(--bg-surface)]'
-                                : 'border-[var(--border-default)] hover:border-zinc-400'
+                                ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                                : 'border-[var(--border-default)] hover:border-[var(--border-strong)] bg-[var(--bg-canvas)]'
                             }`}
-                            title={`Jour ${d} : ${isDone ? 'Validé' : 'Non fait'} (cliquer pour basculer)`}
                           >
-                            {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : null}
+                            {isDone && <Check className="w-3 h-3 stroke-[3]" />}
                           </button>
                         </td>
                       );
@@ -242,95 +204,72 @@ export const HabitsSprintWidget: React.FC<HabitsSprintWidgetProps> = ({ size = '
     );
   }
 
-  // ==========================================
-  // VUE 3 : FORMAT MEDIUM (2x1) - CHECKLIST STANDARD
-  // ==========================================
   return (
-    <div className="flex flex-col h-full justify-between p-3 select-none">
-      {/* En-tête */}
-      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-        <span className="flex items-center gap-1.5 truncate">
-          <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] " />
-          <span className="truncate text-[var(--text-primary)]">
-            Sprint 10 Jours {activeCycle ? `(J${currentDayIndex})` : ''}
-          </span>
+    <div className="flex flex-col h-full justify-between p-4 select-none gap-2 overflow-hidden">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] truncate">
+          <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+          <span className="truncate">Sprint 10 jours{activeCycle ? ` • J${currentDayIndex}` : ''}</span>
         </span>
-        <span className="text-[10px] text-[var(--accent-text)] font-mono font-bold">
+        <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
           {checkedTodayCount}/{activeHabits.length}
         </span>
       </div>
 
-      {/* Barre de progression aujourd'hui */}
-      <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden my-1">
-        <div
- className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
-          style={{ width: `${percentToday}%` }}
-        />
+      <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+        <div className="h-full bg-[var(--accent)] rounded-full transition-all duration-300" style={{ width: `${percentToday}%` }} />
       </div>
 
-      {/* Liste des habitudes du jour */}
       {!activeCycle ? (
-        <div className="my-auto text-center p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs">
-          <p className="text-[var(--text-secondary)] text-[11px] mb-1.5">
-            Aucun sprint de 10 jours en cours.
-          </p>
+        <div className="my-auto text-center space-y-2">
+          <p className="text-xs text-[var(--text-muted)]">Aucun sprint actif.</p>
           <Link
             href="/habits"
- className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] text-[10px] font-semibold shadow-xs"
+            className="inline-flex items-center h-8 px-3.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold transition-colors"
           >
-            <RotateCcw className="w-3 h-3" />
-            <span>Démarrer un sprint</span>
+            Démarrer un sprint
           </Link>
         </div>
       ) : (
-        <div className="space-y-1.5 my-auto overflow-y-auto max-h-[140px] scrollbar-thin pr-1">
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5">
           {activeHabits.slice(0, 4).map((habit) => {
             const isDone = !!activeCycle.completions[habit.id]?.[currentDayIndex];
-
             return (
-              <div
+              <button
                 key={habit.id}
-                onClick={() => {
-                  toggleHabitDay(activeCycle.id, habit.id, currentDayIndex);
-                }}
- className={`flex items-center justify-between p-1.5 rounded-[var(--radius-sm)] border text-xs cursor-pointer transition-all ${
+                type="button"
+                onClick={() => toggleHabitDay(activeCycle.id, habit.id, currentDayIndex)}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] border text-left transition-colors cursor-pointer ${
                   isDone
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] '
-                    : 'bg-[var(--bg-canvas)] border-[var(--border-default)] text-[var(--text-secondary)] hover:border-zinc-300 dark:hover:border-zinc-700'
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--text-primary)]'
+                    : 'bg-[var(--bg-canvas)] border-[var(--border-default)] hover:border-[var(--border-strong)] text-[var(--text-secondary)]'
                 }`}
-                title={`Cliquer pour ${isDone ? 'décocher' : 'valider'} pour le Jour ${currentDayIndex}`}
               >
-                <div className="flex items-center gap-2 truncate">
-                  <span className="text-sm">{habit.icon}</span>
-                  <span className={`text-[11px] font-medium truncate ${isDone ? 'line-through opacity-75' : ''}`}>
-                    {habit.name}
-                  </span>
-                </div>
-                <div
- className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                <span className={`text-xs font-medium truncate ${isDone ? 'line-through opacity-75' : ''}`}>
+                  {habit.icon} {habit.name}
+                </span>
+                <span
+                  className={`w-4 h-4 rounded-[6px] flex items-center justify-center shrink-0 border ${
                     isDone
-                      ? 'bg-[var(--accent)] border-[var(--accent-border)] text-[var(--accent-fg)]'
+                      ? 'bg-[var(--accent)] border-transparent text-[var(--accent-fg)]'
                       : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
                   }`}
                 >
                   {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                </div>
-              </div>
+                </span>
+              </button>
             );
           })}
         </div>
       )}
 
-      {/* Bas : Lien vers la page Habitudes */}
-      <div className="text-right pt-1">
-        <Link
-          href="/habits"
- className="text-[10px] text-[var(--accent-text)] hover:text-[var(--accent-text)] dark:hover:text-[var(--accent-text)] transition-colors font-medium inline-flex items-center gap-0.5"
-        >
-          <span>Gérer mes rituels</span>
-          <ChevronRight className="w-3 h-3" />
-        </Link>
-      </div>
+      <Link
+        href="/habits"
+        className="text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-end gap-0.5 transition-colors"
+      >
+        <span>Voir tous les rituels</span>
+        <ChevronRight className="w-3 h-3" />
+      </Link>
     </div>
   );
 };

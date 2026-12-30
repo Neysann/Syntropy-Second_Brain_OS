@@ -2,9 +2,10 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Target, ChevronRight, RefreshCw, Folder, CheckCircle2, Clock } from 'lucide-react';
+import { Target, ChevronRight, RefreshCw } from 'lucide-react';
 import { useData } from '@/context/DataContext';
 import { WidgetSize } from '@/types/dashboard';
+import { DashButton, DashIconButton } from '../controls';
 
 interface ProjectProgressWidgetProps {
   size?: WidgetSize;
@@ -14,45 +15,22 @@ export const ProjectProgressWidget: React.FC<ProjectProgressWidgetProps> = ({ si
   const { projects, tasks } = useData();
   const [selectedProjIndex, setSelectedProjIndex] = useState(0);
 
-  // Filtrer les projets actifs en priorité
-  const availableProjects = useMemo(() => {
-    return projects.filter((p) => p.status !== 'archived');
-  }, [projects]);
-
+  const availableProjects = useMemo(() => projects.filter((p) => p.status !== 'archived'), [projects]);
   const activeProject = availableProjects[selectedProjIndex % Math.max(1, availableProjects.length)];
 
-  // Calcul des statistiques réelles pour le projet actif
   const stats = useMemo(() => {
     if (activeProject) {
       const projTasks = tasks.filter((t) => t.projectId === activeProject.id);
       const total = projTasks.length;
       const done = projTasks.filter((t) => t.status === 'done').length;
       const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
-      return {
-        title: activeProject.title,
-        total,
-        done,
-        percent,
-        isGlobal: false,
-      };
-    } else {
-      const total = tasks.length;
-      const done = tasks.filter((t) => t.status === 'done').length;
-      const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
-      return {
-        title: 'Tâches globales',
-        total,
-        done,
-        percent,
-        isGlobal: true,
-      };
+      return { title: activeProject.title, total, done, percent };
     }
+    const total = tasks.length;
+    const done = tasks.filter((t) => t.status === 'done').length;
+    const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    return { title: 'Global', total, done, percent };
   }, [activeProject, tasks]);
-
-  // Cercle SVG circonférence
-  const radius = 34;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (stats.percent / 100) * circumference;
 
   const handleNextProject = () => {
     if (availableProjects.length > 1) {
@@ -60,69 +38,56 @@ export const ProjectProgressWidget: React.FC<ProjectProgressWidgetProps> = ({ si
     }
   };
 
-  // ==========================================
-  // VUE 1 : FORMAT SMALL (1x1) - COMPACT GAUGE
-  // ==========================================
   if (size === 'small') {
+    const r = 32;
+    const c = 2 * Math.PI * r;
     return (
-      <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-          <span className="flex items-center gap-1.5 truncate">
-            <Target className="w-3.5 h-3.5 text-[var(--accent-text)] " />
+      <div className="flex flex-col h-full justify-between p-4 select-none">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate">
+            <Target className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
             <span className="truncate">{stats.title}</span>
           </span>
           {availableProjects.length > 1 && (
-            <button
-              type="button"
-              onClick={handleNextProject}
- className="p-1 rounded text-zinc-400 hover:text-[var(--accent-text)] transition-colors cursor-pointer"
-              title="Changer de projet"
-            >
-              <RefreshCw className="w-2.5 h-2.5" />
-            </button>
+            <DashIconButton size="xs" onClick={handleNextProject} aria-label="Projet suivant">
+              <RefreshCw className="w-3 h-3" />
+            </DashIconButton>
           )}
         </div>
 
-        {/* Jauge centrale */}
         <div className="relative flex items-center justify-center my-auto">
-          <svg className="w-20 h-20 transform -rotate-90">
+          <svg className="w-[88px] h-[88px] -rotate-90" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r={r} stroke="var(--bg-subtle)" strokeWidth="5.5" fill="none" />
             <circle
               cx="40"
               cy="40"
-              r="30"
- className="stroke-zinc-200 dark:stroke-zinc-800"
-              strokeWidth="5"
-              fill="transparent"
-            />
-            <circle
-              cx="40"
-              cy="40"
-              r="30"
- className="stroke-[var(--accent)] dark:stroke-[var(--accent)] transition-all duration-700 ease-out"
-              strokeWidth="5"
-              strokeDasharray={2 * Math.PI * 30}
-              strokeDashoffset={2 * Math.PI * 30 - (stats.percent / 100) * (2 * Math.PI * 30)}
+              r={r}
+              stroke="var(--accent)"
+              strokeWidth="5.5"
+              strokeDasharray={c}
+              strokeDashoffset={c - (stats.percent / 100) * c}
               strokeLinecap="round"
-              fill="transparent"
+              fill="none"
+              className="transition-all duration-700"
             />
           </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="font-mono text-base font-extrabold text-[var(--text-primary)]">
-              {stats.percent}%
-            </span>
-          </div>
+          <span className="absolute font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
+            {stats.percent}%
+          </span>
         </div>
 
-        <div className="text-center text-[10px] text-zinc-500 font-mono">
-          {stats.done}/{stats.total} tâches
+        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
+          <span>
+            {stats.done}/{stats.total} tâches
+          </span>
+          <Link href="/tasks" className="text-[var(--accent-text)] font-medium hover:underline">
+            Voir
+          </Link>
         </div>
       </div>
     );
   }
 
-  // ==========================================
-  // VUE 2 : FORMAT LARGE / FULL (2x2 ou 4x1) - MULTI-PROJECTS DASHBOARD
-  // ==========================================
   if (size === 'large' || size === 'full') {
     const projectProgressList = availableProjects.map((p) => {
       const pTasks = tasks.filter((t) => t.projectId === p.id);
@@ -132,72 +97,52 @@ export const ProjectProgressWidget: React.FC<ProjectProgressWidgetProps> = ({ si
       return { project: p, total, done, percent };
     });
 
-    const totalAllTasks = tasks.length;
-    const doneAllTasks = tasks.filter((t) => t.status === 'done').length;
-    const globalPercent = totalAllTasks > 0 ? Math.round((doneAllTasks / totalAllTasks) * 100) : 0;
+    const totalAll = tasks.length;
+    const doneAll = tasks.filter((t) => t.status === 'done').length;
+    const globalPercent = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
 
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none gap-3">
-        {/* En-tête large */}
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
-              <Target className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                <span>Avancement Multi-Projets</span>
-                <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] ">
-                  Global : {globalPercent}% ({doneAllTasks}/{totalAllTasks})
-                </span>
-              </div>
-              <div className="text-[10px] text-zinc-400">
-                Suivi de vos objectifs et jalons en cours d&apos;exécution
-              </div>
-            </div>
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-3 overflow-hidden">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Target className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">Progression projets</h3>
+            <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
+              {globalPercent}%
+            </span>
           </div>
-
           <Link
             href="/tasks"
- className="text-[10px] font-medium px-2 py-1 rounded-[var(--radius-sm)] bg-zinc-100 hover:bg-[var(--bg-subtle)] dark:hover:bg-zinc-700 text-[var(--text-secondary)] transition-colors flex items-center gap-1"
+            className="h-7 px-3 rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--bg-subtle)] border border-[var(--border-default)] text-[11px] font-semibold text-[var(--text-primary)] flex items-center gap-1 transition-colors shrink-0"
           >
-            <span>Gestion des tâches</span>
+            <span>Tâches</span>
             <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
 
-        {/* Grille des projets avec barres de progression */}
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto max-h-[220px] scrollbar-thin pr-1">
+        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-0.5 min-h-0">
           {projectProgressList.map(({ project, total, done, percent }) => (
             <div
               key={project.id}
- className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between hover:border-[var(--accent-border)] transition-all"
+              className="p-3.5 rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col justify-between gap-2"
             >
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold text-[var(--text-primary)] truncate">
-                    {project.title}
-                  </span>
-                  <span className="text-xs font-mono font-extrabold text-[var(--accent-text)] ">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[var(--text-primary)] truncate">{project.title}</span>
+                  <span className="font-mono text-xs font-bold text-[var(--accent-text)] tabular-nums">
                     {percent}%
                   </span>
                 </div>
                 {project.description && (
-                  <p className="text-[10px] text-[var(--text-muted)] line-clamp-1 mb-2">
-                    {project.description}
-                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">{project.description}</p>
                 )}
               </div>
-
-              <div>
-                <div className="w-full h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden mb-1.5">
-                  <div
- className="h-full bg-[var(--accent)] rounded-full transition-all duration-500"
-                    style={{ width: `${percent}%` }}
-                  />
+              <div className="space-y-1.5">
+                <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                  <div className="h-full bg-[var(--accent)] rounded-full transition-all duration-500" style={{ width: `${percent}%` }} />
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono">
-                  <span>{done} / {total} complétées</span>
+                <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+                  <span>{done}/{total} faites</span>
                   <span>{total - done} restantes</span>
                 </div>
               </div>
@@ -208,80 +153,58 @@ export const ProjectProgressWidget: React.FC<ProjectProgressWidgetProps> = ({ si
     );
   }
 
-  // ==========================================
-  // VUE 3 : FORMAT MEDIUM (2x1) - CIRCLE GAUGE & STATS
-  // ==========================================
+  const r = 34;
+  const c = 2 * Math.PI * r;
   return (
-    <div className="flex flex-col h-full justify-between p-3 select-none">
-      {/* En-tête */}
-      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-        <span className="flex items-center gap-1.5">
-          <Target className="w-3.5 h-3.5 text-[var(--accent-text)] " />
-          <span className="text-[var(--text-primary)]">Progression projet</span>
+    <div className="flex flex-col h-full justify-between p-4 select-none">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+          <Target className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+          <span>Progression</span>
         </span>
         {availableProjects.length > 1 && (
-          <button
-            type="button"
-            onClick={handleNextProject}
- className="text-[10px] text-zinc-500 hover:text-[var(--accent-text)] dark:text-zinc-400 dark:hover:text-[var(--accent-text)] transition-colors flex items-center gap-0.5 cursor-pointer"
-            title="Changer de projet"
-          >
+          <DashButton variant="ghost" size="xs" onClick={handleNextProject}>
             <span>Suivant</span>
-            <RefreshCw className="w-2.5 h-2.5" />
-          </button>
+            <RefreshCw className="w-3 h-3" />
+          </DashButton>
         )}
       </div>
 
-      {/* Jauge circulaire SVG */}
-      <div className="relative flex items-center justify-center my-auto">
-        <svg className="w-24 h-24 transform -rotate-90">
-          <circle
-            cx="48"
-            cy="48"
-            r={radius}
- className="stroke-zinc-200 dark:stroke-zinc-800"
-            strokeWidth="6"
-            fill="transparent"
-          />
-          <circle
-            cx="48"
-            cy="48"
-            r={radius}
- className="stroke-[var(--accent)] dark:stroke-[var(--accent)] transition-all duration-700 ease-out"
-            strokeWidth="6"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            strokeLinecap="round"
-            fill="transparent"
-          />
-        </svg>
-
-        {/* Texte au centre de la jauge */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="font-mono text-xl font-extrabold text-[var(--text-primary)] tracking-tight">
+      <div className="flex items-center gap-4 my-auto">
+        <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
+          <svg className="w-full h-full -rotate-90" viewBox="0 0 88 88">
+            <circle cx="44" cy="44" r={r} stroke="var(--bg-subtle)" strokeWidth="6" fill="none" />
+            <circle
+              cx="44"
+              cy="44"
+              r={r}
+              stroke="var(--accent)"
+              strokeWidth="6"
+              strokeDasharray={c}
+              strokeDashoffset={c - (stats.percent / 100) * c}
+              strokeLinecap="round"
+              fill="none"
+              className="transition-all duration-700"
+            />
+          </svg>
+          <span className="absolute font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
             {stats.percent}%
           </span>
-          <span className="text-[9px] text-[var(--text-muted)] uppercase font-semibold">
-            Terminé
-          </span>
         </div>
-      </div>
 
-      {/* Bas : Titre du projet et Lien */}
-      <div className="text-center pt-1">
-        <div className="text-xs font-bold text-[var(--text-primary)] truncate px-1">
-          {stats.title}
+        <div className="min-w-0 flex-1 space-y-1">
+          <h4 className="text-sm font-bold text-[var(--text-primary)] truncate">{stats.title}</h4>
+          <p className="text-xs font-mono text-[var(--text-muted)]">
+            {stats.done} sur {stats.total} tâches terminées
+          </p>
+          <Link
+            href="/tasks"
+            className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--accent-text)] hover:underline pt-1"
+          >
+            <span>Voir détails</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-        <div className="text-[10px] text-[var(--text-muted)] font-mono mb-1">
-          {stats.done} sur {stats.total} tâches
-        </div>
-        <Link
-          href="/tasks"
- className="text-[10px] text-[var(--accent-text)] hover:text-[var(--accent-text)] dark:hover:text-[var(--accent-text)] transition-colors font-medium inline-flex items-center gap-0.5"
-        >
-          <span>Voir détails</span>
-          <ChevronRight className="w-3 h-3" />
-        </Link>
       </div>
     </div>
   );

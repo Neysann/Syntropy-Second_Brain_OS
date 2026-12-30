@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { CloudSun, Sun, CloudRain, Cloud, Snowflake, Wind, Droplets, Settings } from 'lucide-react';
+import { CloudSun, Sun, CloudRain, Cloud, Snowflake, Wind, Droplets } from 'lucide-react';
 import { WidgetSize, WeatherWidgetSettings } from '@/types/dashboard';
 import { fetchOpenMeteoWeather, SharedWeatherData } from '../dashboardHelpers';
 
@@ -11,16 +11,16 @@ interface WeatherWidgetProps {
   onOpenSettings?: () => void;
 }
 
-export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', settings, onOpenSettings }) => {
+export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', settings }) => {
   const city = settings?.city || 'Paris, France';
   const latitude = settings?.latitude ?? 48.8566;
   const longitude = settings?.longitude ?? 2.3522;
   const timezone = settings?.timezone || 'Europe/Paris';
   const tempUnit = settings?.temperatureUnit || 'celsius';
   const windUnit = settings?.windSpeedUnit || 'kmh';
-  const showWind = settings?.showWind ?? true;
-  const showHumidity = settings?.showHumidity ?? true;
-  const showHourly = settings?.showHourlyForecast ?? true;
+  const showWind = settings?.showWind ?? settings?.showDetails ?? true;
+  const showHumidity = settings?.showHumidity ?? settings?.showDetails ?? true;
+  const showHourly = settings?.showHourlyForecast ?? settings?.showHourly ?? true;
 
   const [weather, setWeather] = useState<SharedWeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -74,25 +74,9 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
             <span>Météo</span>
             {isLoading && <span className="text-[10px] font-mono text-[var(--text-muted)]">…</span>}
           </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors truncate max-w-[130px] cursor-pointer"
-            >
-              {shortCity}
-            </button>
-            {onOpenSettings && (
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label="Options météo"
-                className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
-              >
-                <Settings className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+          <span className="text-[11px] font-medium text-[var(--text-muted)] truncate max-w-[140px]">
+            {shortCity}
+          </span>
         </div>
 
         {/* Corps principal */}
@@ -205,16 +189,6 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({ size = 'small', se
           <CloudSun className="w-3.5 h-3.5 text-[var(--accent-text)] flex-shrink-0" />
           <span className="truncate">{shortCity}</span>
         </span>
-        {onOpenSettings && (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            aria-label="Options météo"
-            className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
-          >
-            <Settings className="w-3 h-3" />
-          </button>
-        )}
       </div>
 
       <div className="flex items-center justify-between gap-2 my-auto">

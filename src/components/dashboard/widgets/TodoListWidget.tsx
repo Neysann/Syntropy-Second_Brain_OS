@@ -2,9 +2,10 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { CheckSquare, Plus, ChevronRight, Check, ListTodo } from 'lucide-react';
+import { CheckSquare, Plus, ChevronRight, Check } from 'lucide-react';
 import { useData } from '@/context/DataContext';
 import { TodoListWidgetSettings, WidgetSize } from '@/types/dashboard';
+import { DashButton, DashIconButton } from '../controls';
 
 interface TodoListWidgetProps {
   size?: WidgetSize;
@@ -20,7 +21,9 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
 
   const filter = settings?.filter || 'all';
   const hideCompleted = settings?.hideCompleted ?? false;
-  const maxItems = size === 'small' ? 3 : size === 'large' || size === 'full' ? 12 : 5;
+  // Prise en compte réelle de settings.maxItems
+  const defaultMax = size === 'small' ? 3 : size === 'large' || size === 'full' ? 12 : 5;
+  const maxItems = settings?.maxItems || defaultMax;
 
   const displayedTasks = useMemo(() => {
     const priorityWeights: Record<string, number> = { urgent: 4, high: 3, medium: 2, low: 1 };
@@ -62,69 +65,66 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
   const getPriorityBadge = (priority: string) => {
     if (priority === 'urgent' || priority === 'high') {
       return (
-        <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] font-mono text-[9px] font-semibold uppercase bg-[#DC2626]/12 text-[#DC2626] dark:text-[#f87171] border border-[#DC2626]/30 flex-shrink-0">
+        <span className="px-2 py-0.5 rounded-full font-mono text-[9px] font-semibold bg-[var(--color-status-danger)]/12 text-[var(--color-status-danger)] shrink-0">
           {priority === 'urgent' ? 'Urgent' : 'Haute'}
         </span>
       );
     }
     if (priority === 'medium') {
       return (
-        <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] font-mono text-[9px] font-semibold uppercase bg-[#D97706]/12 text-[#B45309] dark:text-[#fbbf24] border border-[#D97706]/30 flex-shrink-0">
+        <span className="px-2 py-0.5 rounded-full font-mono text-[9px] font-semibold bg-[var(--color-status-warning)]/12 text-[var(--color-status-warning)] shrink-0">
           Moyenne
         </span>
       );
     }
-    return (
-      <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] font-mono text-[9px] font-medium uppercase bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-default)] flex-shrink-0">
-        Basse
-      </span>
-    );
+    return null;
   };
 
   if (size === 'small') {
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none">
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
-          <span className="label-caps flex items-center gap-1.5 text-[var(--text-primary)]">
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
             <CheckSquare className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-            À faire
+            <span>Tâches</span>
           </span>
-          <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
+          <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
             {pendingCount}
           </span>
         </div>
 
         <div className="space-y-1.5 my-auto overflow-hidden">
-          {displayedTasks.slice(0, 2).map((task) => {
+          {displayedTasks.slice(0, Math.min(2, maxItems)).map((task) => {
             const isDone = task.status === 'done';
             return (
-              <div
+              <button
                 key={task.id}
+                type="button"
                 onClick={() => toggleTaskStatus(task.id)}
- className="flex items-center gap-2 px-2 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[12px] bg-[var(--bg-canvas)] border border-[var(--border-default)] hover:border-[var(--border-strong)] cursor-pointer transition-colors text-left"
               >
-                <div
-                  className={`w-3.5 h-3.5 rounded-[3px] flex items-center justify-center flex-shrink-0 transition-colors ${
-                    isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)] anim-check-pop' : 'border border-[var(--border-strong)]'
+                <span
+                  className={`w-4 h-4 rounded-[6px] flex items-center justify-center shrink-0 transition-colors ${
+                    isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'border border-[var(--border-strong)]'
                   }`}
                 >
                   {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                </div>
+                </span>
                 <span className={`text-xs truncate ${isDone ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)] font-medium'}`}>
                   {task.title}
                 </span>
-              </div>
+              </button>
             );
           })}
           {displayedTasks.length === 0 && (
-            <span className="text-xs text-[var(--text-muted)] block py-1">Tout est calme ici — rien d’urgent.</span>
+            <p className="text-xs text-[var(--text-muted)] text-center py-2">Rien d&apos;urgent.</p>
           )}
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-1.5 border-t border-[var(--border-default)]">
-          <span className="font-mono">{doneCount} faite{doneCount > 1 ? 's' : ''}</span>
-          <Link href="/tasks" className="text-[var(--accent-text)] hover:underline font-medium flex items-center gap-0.5">
-            Voir <ChevronRight className="w-3 h-3" />
+        <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
+          <span>{doneCount} faite{doneCount > 1 ? 's' : ''}</span>
+          <Link href="/tasks" className="text-[var(--accent-text)] font-medium hover:underline">
+            Voir
           </Link>
         </div>
       </div>
@@ -133,52 +133,57 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
 
   if (size === 'medium') {
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none gap-2">
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
-          <div className="flex items-center gap-2">
-            <span className="label-caps flex items-center gap-1.5 text-[var(--text-primary)]">
-              <CheckSquare className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-              Tâches prioritaires
-            </span>
-            <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
-              {pendingCount}
-            </span>
-          </div>
-          <Link href="/tasks" className="text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-text)] flex items-center gap-0.5">
-            Kanban <ChevronRight className="w-3 h-3" />
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-2 overflow-hidden">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+            <CheckSquare className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <span>Tâches</span>
+            <span className="font-mono text-[10px] font-medium text-[var(--text-muted)]">• {pendingCount}</span>
+          </span>
+          <Link
+            href="/tasks"
+            className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center gap-0.5 transition-colors"
+          >
+            <span>Kanban</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="space-y-1.5 flex-1 overflow-y-auto pr-1">
+        <div className="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-0.5">
           {displayedTasks.map((task) => {
             const isDone = task.status === 'done';
             return (
               <div
                 key={task.id}
- className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] transition-colors"
+                className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-[12px] bg-[var(--bg-canvas)] border border-[var(--border-default)] hover:border-[var(--border-strong)] transition-colors"
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => toggleTaskStatus(task.id)}
-                    className={`w-4 h-4 rounded-[3px] flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${
-                      isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)] anim-check-pop' : 'border border-[var(--border-strong)] hover:border-[var(--accent)]'
+                <button
+                  type="button"
+                  onClick={() => toggleTaskStatus(task.id)}
+                  className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                >
+                  <span
+                    className={`w-4 h-4 rounded-[6px] flex items-center justify-center shrink-0 transition-colors ${
+                      isDone ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'border border-[var(--border-strong)]'
                     }`}
                   >
                     {isDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                  </button>
+                  </span>
                   <span className={`text-xs truncate font-medium ${isDone ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}`}>
                     {task.title}
                   </span>
-                </div>
+                </button>
                 {getPriorityBadge(task.priority)}
               </div>
             );
           })}
+          {displayedTasks.length === 0 && (
+            <p className="text-xs text-[var(--text-muted)] text-center py-6">Aucune tâche correspondante.</p>
+          )}
         </div>
 
         {isAdding ? (
-          <div className="flex items-center gap-1.5 pt-1">
+          <div className="flex items-center gap-1.5">
             <input
               type="text"
               value={newTitle}
@@ -186,26 +191,22 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
               onKeyDown={(e) => e.key === 'Enter' && handleQuickAdd()}
               placeholder="Nouvelle tâche..."
               autoFocus
- className="flex-1 h-7 rounded-[var(--radius-sm)] px-2.5 text-xs bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              className="flex-1 h-8 px-3 rounded-full bg-[var(--bg-canvas)] border border-[var(--accent-border)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
-            <button
-              type="button"
+            <DashIconButton
+              tone="accent"
               onClick={handleQuickAdd}
               disabled={isSubmitting || !newTitle.trim()}
- className="h-7 w-7 rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center cursor-pointer disabled:opacity-50"
+              aria-label="Ajouter la tâche"
             >
               <Plus className="w-3.5 h-3.5" />
-            </button>
+            </DashIconButton>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setIsAdding(true)}
- className="flex items-center gap-1.5 px-2.5 h-7 text-xs font-medium rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer w-fit transition-colors"
-          >
-            <Plus className="w-3 h-3" />
-            <span>Ajouter</span>
-          </button>
+          <DashButton variant="secondary" onClick={() => setIsAdding(true)} className="w-fit">
+            <Plus className="w-3.5 h-3.5" />
+            <span>Ajouter une tâche</span>
+          </DashButton>
         )}
       </div>
     );
@@ -216,57 +217,56 @@ export const TodoListWidget: React.FC<TodoListWidgetProps> = ({ size = 'medium',
   const doneTasks = tasks.filter((t) => t.status === 'done');
 
   return (
-    <div className="flex flex-col h-full p-4 select-none gap-3">
-      <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-default)]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-text)] flex items-center justify-center">
-            <ListTodo className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Gestion des tâches</h3>
-            <span className="font-mono text-[10px] text-[var(--text-muted)]">
-              {pendingCount} EN ATTENTE • {doneCount} TERMINÉES
-            </span>
-          </div>
+    <div className="flex flex-col h-full p-4 select-none gap-3 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
+        <div className="flex items-center gap-2">
+          <CheckSquare className="w-4 h-4 text-[var(--accent-text)]" />
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">Tâches</h3>
+          <span className="font-mono text-[10px] text-[var(--text-muted)]">
+            {pendingCount} en cours • {doneCount} faites
+          </span>
         </div>
         <Link
           href="/tasks"
- className="h-8 px-3 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center gap-1 transition-colors"
+          className="h-7 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11px] font-semibold flex items-center gap-1 transition-colors"
         >
           <span>Ouvrir Kanban</span>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3 h-3" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1 min-h-0">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 flex-1 min-h-0">
         {[
-          { label: 'À faire', items: todoTasks, tone: 'text-[var(--text-secondary)]', done: false },
-          { label: 'En cours', items: inProgressTasks, tone: 'text-[#D97706] dark:text-[#fbbf24]', done: false },
-          { label: 'Terminées', items: doneTasks, tone: 'text-[#16A34A] dark:text-[#4ade80]', done: true },
+          { label: 'À faire', items: todoTasks, done: false },
+          { label: 'En cours', items: inProgressTasks, done: false },
+          { label: 'Terminées', items: doneTasks, done: true },
         ].map((col) => (
           <div
             key={col.label}
- className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col min-h-0"
+            className="p-3 rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-default)] flex flex-col min-h-0 gap-2"
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${col.tone}`}>
-                {col.label} ({col.items.length})
-              </span>
-            </div>
+            <span className="label-caps">
+              {col.label} ({col.items.length})
+            </span>
             <div className="space-y-1.5 overflow-y-auto flex-1 pr-0.5">
-              {col.items.slice(0, 6).map((t) => (
-                <div
+              {col.items.slice(0, maxItems).map((t) => (
+                <button
                   key={t.id}
+                  type="button"
                   onClick={() => toggleTaskStatus(t.id)}
- className={`p-2 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-default)] hover:border-[var(--border-strong)] flex items-center justify-between gap-2 cursor-pointer ${
-                    col.done ? 'opacity-70' : ''
+                  className={`w-full p-2.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-default)] hover:border-[var(--border-strong)] flex items-center justify-between gap-2 cursor-pointer text-left transition-colors ${
+                    col.done ? 'opacity-65' : ''
                   }`}
                 >
                   <span className={`text-xs font-medium truncate ${col.done ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}`}>
                     {t.title}
                   </span>
-                  {col.done ? <Check className="w-3.5 h-3.5 text-[#16A34A] flex-shrink-0" /> : getPriorityBadge(t.priority)}
-                </div>
+                  {col.done ? (
+                    <Check className="w-3.5 h-3.5 text-[var(--color-status-success)] shrink-0" />
+                  ) : (
+                    getPriorityBadge(t.priority)
+                  )}
+                </button>
               ))}
             </div>
           </div>

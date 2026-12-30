@@ -7,6 +7,7 @@ import {
   Plus,
   SlidersHorizontal,
   Moon,
+  Palette,
   CalendarDays,
   CloudSun,
   Sun,
@@ -19,6 +20,8 @@ import {
   Check,
 } from 'lucide-react';
 import { useData } from '@/context/DataContext';
+import { DashboardAppearance } from '@/types/dashboard';
+import { DashButton, DashIconButton, getCardRadiusClass, getCardSurfaceClass } from './controls';
 import {
   buildUpcomingItems,
   fetchOpenMeteoWeather,
@@ -30,6 +33,7 @@ interface DashboardHeroProps {
   userFirstName: string;
   todayFormatted: string;
   widgetCount: number;
+  appearance: DashboardAppearance;
   isEditing: boolean;
   weatherSettings?: {
     city?: string;
@@ -42,6 +46,7 @@ interface DashboardHeroProps {
   onToggleEdit: () => void;
   onOpenLibrary: () => void;
   onOpenStandby: () => void;
+  onOpenAppearance: () => void;
 }
 
 function renderMiniWeatherIcon(code: number, className = 'w-4 h-4') {
@@ -57,11 +62,13 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
   userFirstName,
   todayFormatted,
   widgetCount,
+  appearance,
   isEditing,
   weatherSettings,
   onToggleEdit,
   onOpenLibrary,
   onOpenStandby,
+  onOpenAppearance,
 }) => {
   const { events, tasks } = useData();
   const [now, setNow] = useState<Date>(() => new Date());
@@ -90,11 +97,7 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
   }, [latitude, longitude, timezone, city, tempUnit, windUnit]);
 
   const timeShort = useMemo(
-    () =>
-      new Intl.DateTimeFormat('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(now),
+    () => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(now),
     [now]
   );
 
@@ -102,13 +105,15 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
   const nextEvent = upcoming[0];
   const openTasksCount = useMemo(() => tasks.filter((t) => t.status !== 'done').length, [tasks]);
   const unitLabel = tempUnit === 'fahrenheit' ? '°F' : '°C';
+  const cardRadius = getCardRadiusClass(appearance.cardCorners);
+  const surfaceCls = getCardSurfaceClass(appearance.cardStyle === 'plain' ? 'solid' : appearance.cardStyle);
 
   return (
     <header className="flex-shrink-0 flex flex-col gap-3">
-      {/* Ligne principale : Salutation compacte + actions clés */}
+      {/* Ligne principale : heure, salutation et actions unifiées en pills */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="min-w-0 flex items-center gap-3">
-          <div className="hidden sm:flex items-center justify-center px-3 py-1.5 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border-default)] font-mono text-lg font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
+          <div className="hidden sm:flex items-center justify-center px-3 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-default)] font-mono text-base font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
             {timeShort}
           </div>
           <div className="min-w-0">
@@ -122,69 +127,78 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
           </div>
         </div>
 
-        {/* Actions droites : Recherche ⌘K, Veille, + Widget, Personnaliser */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
+        <div className="flex items-center gap-1.5">
+          <DashButton
+            size="sm"
+            variant="secondary"
             data-search-trigger="true"
             onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-            className="h-9 px-2.5 sm:px-3 rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-2 transition-colors cursor-pointer"
-            title="Ouvrir la palette universelle (Ctrl+K)"
+            title="Recherche universelle (Ctrl+K)"
+            className="h-9 px-3 bg-[var(--bg-surface)]"
           >
             <Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-            <span className="hidden md:inline">Rechercher...</span>
+            <span className="hidden md:inline text-[var(--text-secondary)]">Rechercher</span>
             <kbd className="kbd-chip hidden sm:inline-flex">⌘K</kbd>
-          </button>
+          </DashButton>
 
-          <button
-            type="button"
+          <DashIconButton
+            size="md"
+            bordered
             onClick={onOpenStandby}
-            className="h-9 w-9 sm:w-auto sm:px-3 rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:text-[var(--accent-text)] text-xs font-medium text-[var(--text-secondary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            title="Mode Veille plein écran (Horloge, météo & prochain événement)"
+            title="Mode Veille plein écran"
+            aria-label="Mode Veille"
+            className="bg-[var(--bg-surface)]"
           >
-            <Moon className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Veille</span>
-          </button>
+            <Moon className="w-4 h-4" />
+          </DashIconButton>
 
-          <button
-            type="button"
+          <DashIconButton
+            size="md"
+            bordered
+            onClick={onOpenAppearance}
+            title="Apparence des cartes"
+            aria-label="Apparence des cartes"
+            className="bg-[var(--bg-surface)]"
+          >
+            <Palette className="w-4 h-4" />
+          </DashIconButton>
+
+          <DashButton
+            size="sm"
+            variant="secondary"
             onClick={onOpenLibrary}
-            className="h-9 px-2.5 sm:px-3 rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:text-[var(--accent-text)] text-xs font-medium text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer"
             title={`Ajouter un widget (${widgetCount} actifs)`}
+            className="h-9 px-3 bg-[var(--bg-surface)]"
           >
             <Plus className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span className="hidden sm:inline">Widget</span>
-          </button>
+          </DashButton>
 
-          <button
-            type="button"
+          <DashButton
+            size="sm"
+            variant={isEditing ? 'primary' : 'secondary'}
             onClick={onToggleEdit}
-            className={`h-9 px-3 rounded-[14px] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-              isEditing
-                ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border border-transparent'
-                : 'bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)] border border-[var(--border-default)]'
-            }`}
+            className={`h-9 px-3.5 ${!isEditing ? 'bg-[var(--bg-surface)]' : ''}`}
           >
             {isEditing ? <Check className="w-3.5 h-3.5" /> : <SlidersHorizontal className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{isEditing ? 'Terminer' : 'Éditer'}</span>
-          </button>
+          </DashButton>
         </div>
       </div>
 
-      {/* Bandeau de synthèse compact façon EmberDeck : Prochain RDV + Météo + Tuiles d'accès rapide */}
-      <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5">
-        {/* Prochain événement (mis en avant avec teinte accent douce si aujourd'hui) */}
+      {/* Bandeau de synthèse compact : Prochain RDV + Météo + 3 tuiles d'accès rapide */}
+      <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3">
         <Link
           href="/calendar"
-          className={`col-span-2 sm:col-span-1 lg:col-span-5 rounded-[18px] px-3.5 py-2.5 border transition-colors flex items-center justify-between gap-3 group ${
+          className={`col-span-2 sm:col-span-1 lg:col-span-5 ${cardRadius} px-3.5 py-2.5 transition-colors flex items-center justify-between gap-3 group ${
             nextEvent?.isToday
-              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
-              : 'bg-[var(--bg-surface)] border-[var(--border-default)] hover:border-[var(--border-strong)]'
+              ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)]'
+              : `${surfaceCls} hover:border-[var(--border-strong)]`
           }`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-9 h-9 rounded-[12px] flex items-center justify-center flex-shrink-0 ${
+              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                 nextEvent?.isToday
                   ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                   : 'bg-[var(--bg-elevated)] text-[var(--accent-text)] border border-[var(--border-default)]'
@@ -209,15 +223,14 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
               </p>
             </div>
           </div>
-          <span className="font-mono text-[10px] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] flex-shrink-0 hidden sm:inline">
+          <span className="font-mono text-[10px] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 hidden sm:inline">
             {upcoming.length > 1 ? `+${upcoming.length - 1}` : 'Agenda'}
           </span>
         </Link>
 
-        {/* Météo compacte */}
-        <div className="col-span-1 sm:col-span-1 lg:col-span-3 rounded-[18px] px-3.5 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-between gap-2 min-w-0">
+        <div className={`col-span-1 sm:col-span-1 lg:col-span-3 ${cardRadius} ${surfaceCls} px-3.5 py-2.5 flex items-center justify-between gap-2 min-w-0`}>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-[12px] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center flex-shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center shrink-0">
               {renderMiniWeatherIcon(weather?.code ?? 1, 'w-4 h-4')}
             </div>
             <div className="min-w-0">
@@ -233,43 +246,38 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
             </div>
           </div>
           {weather && (
-            <div className="hidden xl:flex flex-col items-end font-mono text-[10px] leading-tight text-[var(--text-muted)] flex-shrink-0">
+            <div className="hidden xl:flex flex-col items-end font-mono text-[10px] leading-tight text-[var(--text-muted)] shrink-0 tabular-nums">
               <span className="text-[var(--text-primary)] font-semibold">↑{weather.maxTemp}°</span>
               <span>↓{weather.minTemp}°</span>
             </div>
           )}
         </div>
 
-        {/* Tuiles d'accès rapides (100 % branchées sur les vraies routes Syntropy) */}
         <div className="col-span-1 sm:col-span-2 lg:col-span-4 grid grid-cols-3 gap-2">
-          <Link
-            href="/quick-capture"
-            className="rounded-[16px] px-2.5 py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] flex flex-col items-center justify-center gap-1 transition-colors text-center"
-            title="Capture rapide"
-          >
-            <Zap className="w-4 h-4 text-[var(--accent-text)]" />
-            <span className="text-[10px] font-medium text-[var(--text-secondary)] truncate max-w-full">Capture</span>
-          </Link>
-
-          <Link
-            href="/notes"
-            className="rounded-[16px] px-2.5 py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] flex flex-col items-center justify-center gap-1 transition-colors text-center"
-            title="Notes"
-          >
-            <FilePlus2 className="w-4 h-4 text-[var(--accent-text)]" />
-            <span className="text-[10px] font-medium text-[var(--text-secondary)] truncate max-w-full">Notes</span>
-          </Link>
-
-          <Link
-            href="/tasks"
-            className="rounded-[16px] px-2.5 py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] flex flex-col items-center justify-center gap-1 transition-colors text-center relative"
-            title="Tâches en cours"
-          >
-            <CheckSquare className="w-4 h-4 text-[var(--accent-text)]" />
-            <span className="text-[10px] font-medium text-[var(--text-secondary)] truncate max-w-full">
-              Tâches{openTasksCount > 0 ? ` (${openTasksCount})` : ''}
-            </span>
-          </Link>
+          {[
+            { href: '/quick-capture', icon: Zap, label: 'Capture' },
+            { href: '/notes', icon: FilePlus2, label: 'Notes' },
+            {
+              href: '/tasks',
+              icon: CheckSquare,
+              label: openTasksCount > 0 ? `Tâches (${openTasksCount})` : 'Tâches',
+            },
+          ].map((tile) => {
+            const Icon = tile.icon;
+            return (
+              <Link
+                key={tile.href}
+                href={tile.href}
+                className={`${cardRadius} ${surfaceCls} hover:border-[var(--border-strong)] px-2 py-2 flex flex-col items-center justify-center gap-1 transition-colors text-center active:scale-[0.98]`}
+                title={tile.label}
+              >
+                <Icon className="w-4 h-4 text-[var(--accent-text)]" />
+                <span className="text-[11px] font-medium text-[var(--text-secondary)] truncate max-w-full">
+                  {tile.label}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </header>

@@ -9,7 +9,14 @@ import {
   Settings,
   Plus,
 } from 'lucide-react';
-import { DashboardWidgetConfig, WidgetSize } from '@/types/dashboard';
+import { DashboardAppearance, DashboardWidgetConfig, WidgetSize } from '@/types/dashboard';
+import {
+  DashIconButton,
+  getCardRadiusClass,
+  getCardSurfaceClass,
+  getEffectiveCardStyle,
+  getGridGapClass,
+} from './controls';
 import CalendarWidget from './widgets/CalendarWidget';
 import ClockWidget from './widgets/ClockWidget';
 import WeatherWidget from './widgets/WeatherWidget';
@@ -30,6 +37,7 @@ import BudgetMiniWidget from './widgets/BudgetMiniWidget';
 
 interface DashboardGridProps {
   widgets: DashboardWidgetConfig[];
+  appearance: DashboardAppearance;
   isEditing: boolean;
   showGridLines: boolean;
   onRemoveWidget: (id: string) => void;
@@ -39,15 +47,16 @@ interface DashboardGridProps {
   onOpenLibrary?: () => void;
 }
 
-const SIZE_BADGE_LABEL: Record<WidgetSize, string> = {
-  small: 'S · 1×1',
-  medium: 'M · 2×1',
-  large: 'L · 2×2',
-  full: 'XL · 4×1',
+const SIZE_SHORT_LABEL: Record<WidgetSize, string> = {
+  small: '1×1',
+  medium: '2×1',
+  large: '2×2',
+  full: '4×1',
 };
 
 export const DashboardGrid: React.FC<DashboardGridProps> = ({
   widgets,
+  appearance,
   isEditing,
   showGridLines,
   onRemoveWidget,
@@ -107,14 +116,12 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
     }
   };
 
-  // Grille bento 2 colonnes mobile portrait, 4 colonnes desktop
   const getSizeClasses = (config: DashboardWidgetConfig) => {
     if (config.customSize?.cols === 4) return 'col-span-2 lg:col-span-4 row-span-1';
     if (config.customSize?.cols === 3) return 'col-span-2 lg:col-span-3 row-span-1';
     if (config.customSize?.cols === 2 && config.size === 'small') {
       return 'col-span-2 lg:col-span-2 row-span-1';
     }
-
     switch (config.size) {
       case 'full':
         return 'col-span-2 lg:col-span-4 row-span-1';
@@ -175,9 +182,12 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
     onUpdateWidgetSize(config.id, cycle[(currentIdx + 1) % cycle.length] || 'small');
   };
 
+  const radiusCls = getCardRadiusClass(appearance.cardCorners);
+  const gapCls = getGridGapClass(appearance.cardSpacing);
+
   return (
     <div
-      className="relative w-full flex-1 min-h-0 overflow-hidden rounded-[22px]"
+      className={`relative w-full flex-1 min-h-0 overflow-hidden ${radiusCls}`}
       style={
         showGridLines
           ? {
@@ -187,12 +197,16 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
           : undefined
       }
     >
-      <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-3 sm:gap-3.5 w-full h-full auto-rows-[176px] sm:auto-rows-[198px] lg:auto-rows-[208px] overflow-y-auto pb-8 pr-0.5 anim-stagger">
+      <div
+        className={`grid grid-cols-2 lg:grid-cols-4 grid-flow-dense ${gapCls} w-full h-full auto-rows-[176px] sm:auto-rows-[198px] lg:auto-rows-[208px] overflow-y-auto pb-8 pr-0.5 anim-stagger`}
+      >
         {widgets.map((config, index) => {
           const isDraggingThis = draggedIndex === index;
           const isOverThis = dragOverInfo?.index === index;
           const isInsertBefore = isOverThis && dragOverInfo?.position === 'before';
           const isInsertAfter = isOverThis && dragOverInfo?.position === 'after';
+          const effectiveStyle = getEffectiveCardStyle(appearance, config.cardStyle);
+          const surfaceCls = getCardSurfaceClass(effectiveStyle);
 
           return (
             <div
@@ -202,14 +216,16 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
               onDragOver={(e) => handleDragOver(e, index)}
               onDrop={(e) => handleDrop(e, index)}
               onDragEnd={handleDragEnd}
-              className={`relative bg-[var(--bg-surface)] border rounded-[22px] transition-all flex flex-col overflow-hidden ${getSizeClasses(
+              className={`relative ${radiusCls} ${surfaceCls} transition-all flex flex-col overflow-hidden ${getSizeClasses(
                 config
               )} ${
                 isEditing
-                  ? 'border-[var(--accent-border)] ring-1 ring-[var(--accent-soft)]'
-                  : 'border-[var(--border-default)] hover:border-[var(--border-strong)]'
+                  ? 'ring-1 ring-[var(--accent-border)] border-[var(--accent-border)]'
+                  : effectiveStyle !== 'plain'
+                  ? 'hover:border-[var(--border-strong)]'
+                  : ''
               } ${isDraggingThis ? 'opacity-35 border-dashed border-[var(--accent)] scale-[0.98]' : ''}`}
-              style={{ boxShadow: 'var(--shadow-sm)' }}
+              style={effectiveStyle === 'solid' ? { boxShadow: 'var(--shadow-sm)' } : undefined}
             >
               {isInsertBefore && !isDraggingThis && (
                 <div className="absolute left-0 top-3 bottom-3 w-1 rounded-full bg-[var(--accent)] z-30" />
@@ -218,82 +234,85 @@ export const DashboardGrid: React.FC<DashboardGridProps> = ({
                 <div className="absolute right-0 top-3 bottom-3 w-1 rounded-full bg-[var(--accent)] z-30" />
               )}
 
+              {/* Barre de contrôle compacte façon EmberDeck en mode édition (jamais surchargée sur 1×1) */}
               {isEditing && (
-                <div className="absolute top-2.5 right-2.5 left-2.5 z-20 flex items-center justify-between gap-1 pointer-events-none">
-                  <div
-                    className="pointer-events-auto h-7 px-2 rounded-full bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-strong)] shadow-sm flex items-center gap-1 cursor-grab active:cursor-grabbing text-[var(--accent-text)]"
-                    title="Glisser-déposer pour réorganiser"
-                  >
-                    <GripVertical className="w-3.5 h-3.5" />
-                    <button
-                      type="button"
+                <div className="absolute inset-x-0 top-0 z-20 p-2 flex items-center justify-between gap-1 bg-gradient-to-b from-[var(--bg-surface)]/92 via-[var(--bg-surface)]/70 to-transparent">
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-xs">
+                    <span
+                      className="w-6 h-6 rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing text-[var(--accent-text)]"
+                      title="Glisser pour déplacer"
+                    >
+                      <GripVertical className="w-3.5 h-3.5" />
+                    </span>
+                    <DashIconButton
+                      size="xs"
                       onClick={() => handleMoveWidget(index, 'left')}
                       disabled={index === 0}
                       aria-label="Déplacer avant"
-                      className="p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
+                      className="w-6 h-6"
                     >
                       <ArrowLeft className="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
+                    </DashIconButton>
+                    <DashIconButton
+                      size="xs"
                       onClick={() => handleMoveWidget(index, 'right')}
                       disabled={index === widgets.length - 1}
                       aria-label="Déplacer après"
-                      className="p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
+                      className="w-6 h-6"
                     >
                       <ArrowRight className="w-3 h-3" />
-                    </button>
+                    </DashIconButton>
                   </div>
 
-                  <div className="pointer-events-auto flex items-center gap-1 p-0.5 rounded-full bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-strong)] shadow-sm">
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-xs">
                     <button
                       type="button"
                       onClick={() => cycleSize(config)}
-                      className="h-6 px-2 rounded-full font-mono text-[10px] font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] transition-colors cursor-pointer"
-                      title="Changer la taille (S → M → L → XL)"
+                      className="h-6 px-2 rounded-full font-mono text-[10px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent-text)] transition-colors cursor-pointer"
+                      title="Changer la taille (1×1 → 2×1 → 2×2 → 4×1)"
                     >
-                      {SIZE_BADGE_LABEL[config.size]}
+                      {SIZE_SHORT_LABEL[config.size]}
                     </button>
                     {onOpenWidgetSettings && (
-                      <button
-                        type="button"
+                      <DashIconButton
+                        size="xs"
                         onClick={() => onOpenWidgetSettings(config)}
-                        aria-label="Options du widget"
-                        className="w-6 h-6 rounded-full text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-elevated)] flex items-center justify-center cursor-pointer"
+                        aria-label="Réglages du widget"
+                        className="w-6 h-6"
                       >
                         <Settings className="w-3 h-3" />
-                      </button>
+                      </DashIconButton>
                     )}
-                    <button
-                      type="button"
+                    <DashIconButton
+                      size="xs"
+                      tone="danger"
                       onClick={() => onRemoveWidget(config.id)}
-                      aria-label="Supprimer ce widget"
-                      className="w-6 h-6 rounded-full text-[var(--text-secondary)] hover:text-[#DC2626] hover:bg-[#DC2626]/10 flex items-center justify-center cursor-pointer"
+                      aria-label="Supprimer le widget"
+                      className="w-6 h-6"
                     >
                       <X className="w-3 h-3" />
-                    </button>
+                    </DashIconButton>
                   </div>
                 </div>
               )}
 
-              <div className={`flex-1 w-full h-full overflow-hidden ${isEditing ? 'pointer-events-none select-none opacity-85' : ''}`}>
+              <div className={`flex-1 w-full h-full overflow-hidden ${isEditing ? 'pointer-events-none select-none opacity-65' : ''}`}>
                 {renderWidgetContent(config)}
               </div>
             </div>
           );
         })}
 
-        {/* Tuile d'ajout rapide visible en mode édition */}
         {isEditing && onOpenLibrary && (
           <button
             type="button"
             onClick={onOpenLibrary}
-            className="col-span-1 row-span-1 rounded-[22px] border border-dashed border-[var(--accent-border)] bg-[var(--accent-soft)]/50 hover:bg-[var(--accent-soft)] flex flex-col items-center justify-center gap-2 text-[var(--accent-text)] transition-colors cursor-pointer"
+            className={`col-span-1 row-span-1 ${radiusCls} border border-dashed border-[var(--accent-border)] bg-[var(--accent-soft)]/35 hover:bg-[var(--accent-soft)] flex flex-col items-center justify-center gap-2 text-[var(--accent-text)] transition-colors cursor-pointer`}
           >
             <span className="w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--accent-border)] flex items-center justify-center">
               <Plus className="w-5 h-5" />
             </span>
-            <span className="text-xs font-semibold">Ajouter un widget</span>
+            <span className="text-xs font-semibold">Ajouter</span>
           </button>
         )}
       </div>

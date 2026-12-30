@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Clock as ClockIcon, Moon, Sun, ArrowRightLeft, Settings } from 'lucide-react';
+import { Clock as ClockIcon, Moon, Sun, ArrowRightLeft } from 'lucide-react';
 import { WidgetSize, ClockWidgetSettings, SecondaryClockCity } from '@/types/dashboard';
 
 interface ClockWidgetProps {
@@ -18,7 +18,7 @@ const DEFAULT_SECONDARY_CITIES: SecondaryClockCity[] = [
   { name: 'Dubaï', country: 'Émirats arabes unis', timezone: 'Asia/Dubai', flag: '🇦🇪' },
 ];
 
-export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settings, onOpenSettings }) => {
+export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settings }) => {
   const [time, setTime] = useState<Date | null>(null);
   const [secondaryCityIndex, setSecondaryCityIndex] = useState(0);
 
@@ -147,8 +147,8 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
     </>
   );
 
-  // Vue double fuseau (Medium / Large / Full)
-  if (size === 'medium' || size === 'large' || size === 'full' || displayMode === 'dual') {
+  // Vue double fuseau (explicitement 'dual' ou défaut sur Medium/Large/Full)
+  if (displayMode === 'dual' || (!settings?.mode && (size === 'medium' || size === 'large' || size === 'full'))) {
     return (
       <div className="relative flex flex-col h-full justify-between p-4 select-none overflow-hidden">
         <Backdrop />
@@ -157,27 +157,15 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
             <ClockIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>Horloge</span>
           </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSecondaryCityIndex((prev) => (prev + 1) % secondaryCities.length)}
-              className="h-7 px-2.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[10px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Changer de ville secondaire"
-            >
-              <ArrowRightLeft className="w-2.5 h-2.5 text-[var(--accent-text)]" />
-              <span>{activeSecCity.name}</span>
-            </button>
-            {onOpenSettings && (
-              <button
-                type="button"
-                onClick={onOpenSettings}
-                aria-label="Options horloge"
-                className="w-7 h-7 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <Settings className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => setSecondaryCityIndex((prev) => (prev + 1) % secondaryCities.length)}
+            className="h-7 px-2.5 rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[10px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Changer de ville secondaire"
+          >
+            <ArrowRightLeft className="w-2.5 h-2.5 text-[var(--accent-text)]" />
+            <span>{activeSecCity.name}</span>
+          </button>
         </div>
 
         <div className="relative grid grid-cols-2 gap-3 my-auto pt-2">
@@ -241,16 +229,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
           <span className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
             {primaryCityName}
           </span>
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              aria-label="Options horloge"
-              className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <Settings className="w-3 h-3" />
-            </button>
-          )}
+          <span className="font-mono text-[10px] text-[var(--text-muted)]">{showWeekNumber ? `S${weekNum}` : ''}</span>
         </div>
 
         <div className="relative w-24 h-24 my-auto flex items-center justify-center">
@@ -326,16 +305,6 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ size = 'small', settin
           )}
           <span className="truncate">{primaryCityName}</span>
         </span>
-        {onOpenSettings && (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            aria-label="Options horloge"
-            className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
-          >
-            <Settings className="w-3 h-3" />
-          </button>
-        )}
       </div>
 
       <div className="relative my-auto">

@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { FolderGit2, ChevronRight, Folder, Plus, CheckCircle2, Clock, ListTodo } from 'lucide-react';
+import { FolderGit2, ChevronRight } from 'lucide-react';
 import { useData } from '@/context/DataContext';
 import { WidgetSize } from '@/types/dashboard';
 
@@ -13,7 +13,6 @@ interface ProjectsOverviewWidgetProps {
 export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ size = 'medium' }) => {
   const { projects, tasks } = useData();
 
-  // Projets réels avec calcul de progression
   const displayProjects = useMemo(() => {
     return projects.map((p, idx) => {
       const projTasks = tasks.filter((t) => t.projectId === p.id);
@@ -22,119 +21,103 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
       const inProgress = projTasks.filter((t) => t.status === 'in_progress').length;
       const todo = projTasks.filter((t) => t.status === 'todo').length;
       const progress = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
-
       return {
         ...p,
         title: p.title || `Projet #${idx + 1}`,
-        subtitle: p.description || (total > 0 ? `${total} tâches planifiées` : 'Aucune tâche assignée'),
+        subtitle: p.description || (total > 0 ? `${total} tâches` : 'Aucune tâche'),
         total,
         done,
         inProgress,
         todo,
         progress,
-        color: p.color || '#a855f7',
       };
     });
   }, [projects, tasks]);
 
-  // Moyenne globale d'avancement
   const averageProgress = useMemo(() => {
     if (displayProjects.length === 0) return 0;
-    const sum = displayProjects.reduce((acc, p) => acc + p.progress, 0);
-    return Math.round(sum / displayProjects.length);
+    return Math.round(displayProjects.reduce((acc, p) => acc + p.progress, 0) / displayProjects.length);
   }, [displayProjects]);
 
-  // =========================================================================
-  // 1. AFFICHAGE SMALL (1x1) : Métrique Globale & Projets Actifs
-  // =========================================================================
   if (size === 'small') {
+    const first = displayProjects[0];
     return (
-      <div className="flex flex-col h-full justify-between p-3 select-none">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)]">
-          <span className="flex items-center gap-1.5">
+      <div className="flex flex-col h-full justify-between p-4 select-none">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
             <FolderGit2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>Projets</span>
           </span>
-          <Link href="/tasks" className="text-zinc-400 hover:text-[var(--accent-text)]">
+          <Link href="/tasks" aria-label="Ouvrir les projets" className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="flex items-center gap-3 my-auto">
-          <div className="w-12 h-12 rounded-[var(--radius-md)] bg-[var(--accent-soft)] border border-[var(--accent-border)] flex flex-col items-center justify-center flex-shrink-0">
-            <span className="text-base font-black font-mono leading-none text-[var(--accent-text)]">{averageProgress}%</span>
-            <span className="text-[8px] font-semibold text-zinc-400 uppercase tracking-tighter mt-0.5">Global</span>
+        <div className="my-auto">
+          <div className="text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] leading-none">
+            {averageProgress}%
           </div>
-          <div className="min-w-0 flex-1">
-            <span className="text-xs font-bold text-[var(--text-primary)] block truncate">
-              {displayProjects[0]?.title || 'Aucun projet'}
-            </span>
-            <span className="text-[10px] text-zinc-400 font-mono block mt-0.5">
-              {displayProjects[0]?.done || 0}/{displayProjects[0]?.total || 0} tâches faites
-            </span>
-            <div className="w-full h-1.5 bg-[var(--bg-subtle)] rounded-full mt-1.5 overflow-hidden">
-              <div
- className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
-                style={{ width: `${displayProjects[0]?.progress || 0}%` }}
-              />
-            </div>
-          </div>
+          <p className="text-xs font-medium text-[var(--text-secondary)] truncate mt-1.5">
+            {first?.title || 'Aucun projet'}
+          </p>
         </div>
 
-        <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono px-0.5">
-          <span>{projects.length} projet(s)</span>
-          <span>{tasks.length} tâches</span>
+        <div className="space-y-1.5">
+          <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+            <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${averageProgress}%` }} />
+          </div>
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
+            <span>{projects.length} projet(s)</span>
+            <span>{tasks.length} tâches</span>
+          </div>
         </div>
       </div>
     );
   }
 
-  // =========================================================================
-  // 2. AFFICHAGE MEDIUM (2x1) : Liste de Projets avec Jauges Individuelles
-  // =========================================================================
   if (size === 'medium') {
     return (
-      <div className="flex flex-col h-full justify-between p-3.5 select-none space-y-2">
-        <div className="flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
-            <FolderGit2 className="w-4 h-4 text-[var(--accent-text)]" />
-            <span>Projets & Objectifs</span>
-            <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold">
-              {projects.length} actifs
+      <div className="flex flex-col h-full justify-between p-4 select-none gap-2.5 overflow-hidden">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+            <FolderGit2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <span>Projets</span>
+            <span className="font-mono text-[10px] font-medium text-[var(--text-muted)]">
+              • {projects.length} actifs
             </span>
-          </div>
-
-          <Link href="/tasks" className="text-[11px] text-zinc-400 hover:text-[var(--accent-text)] transition-colors flex items-center gap-0.5">
-            Voir tous <ChevronRight className="w-3 h-3" />
+          </span>
+          <Link
+            href="/tasks"
+            className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center gap-0.5 transition-colors"
+          >
+            <span>Voir tous</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         {displayProjects.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-dashed border-[var(--border-default)]">
-            <span className="text-xs text-zinc-400">Aucun projet en cours</span>
+          <div className="flex-1 flex items-center justify-center rounded-[14px] bg-[var(--bg-canvas)] border border-dashed border-[var(--border-default)] text-xs text-[var(--text-muted)]">
+            Aucun projet en cours
           </div>
         ) : (
-          <div className="space-y-2 flex-1 overflow-y-auto max-h-[140px] pr-1 scrollbar-thin">
-            {displayProjects.slice(0, 2).map((proj) => (
+          <div className="space-y-2 flex-1 min-h-0 overflow-y-auto pr-0.5">
+            {displayProjects.slice(0, 3).map((proj) => (
               <Link
                 key={proj.id}
                 href="/tasks"
- className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--accent-border)] transition-all flex flex-col gap-1.5 group"
+                className="p-3 rounded-[14px] bg-[var(--bg-canvas)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] transition-colors flex flex-col gap-1.5"
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-text)] transition-colors">
-                    {proj.title}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[var(--text-primary)] truncate">{proj.title}</span>
+                  <span className="font-mono text-[11px] font-bold text-[var(--accent-text)] tabular-nums">
+                    {proj.progress}%
                   </span>
-                  <span className="text-[10px] font-mono text-[var(--accent-text)] font-bold">{proj.progress}%</span>
                 </div>
-                <div className="w-full h-1.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
-                  <div
- className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
-                    style={{ width: `${proj.progress}%` }}
-                  />
+                <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                  <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${proj.progress}%` }} />
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono">
-                  <span>{proj.done}/{proj.total} tâches</span>
+                <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+                  <span>{proj.done}/{proj.total} faites</span>
                   <span>{proj.inProgress} en cours</span>
                 </div>
               </Link>
@@ -145,61 +128,47 @@ export const ProjectsOverviewWidget: React.FC<ProjectsOverviewWidgetProps> = ({ 
     );
   }
 
-  // =========================================================================
-  // 3. AFFICHAGE LARGE & FULL (2x2 ou 4x1) : Matrice Complète des Projets
-  // =========================================================================
   return (
-    <div className="flex flex-col h-full p-4 select-none space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-[var(--border-default)]">
+    <div className="flex flex-col h-full p-4 select-none gap-3 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
-            <FolderGit2 className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold flex items-center gap-1.5">
-              <span>Vue d'ensemble des Projets</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] font-semibold">
-                Progression globale : {averageProgress}%
-              </span>
-            </h3>
-          </div>
+          <FolderGit2 className="w-4 h-4 text-[var(--accent-text)]" />
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">Projets</h3>
+          <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)] tabular-nums">
+            {averageProgress}% global
+          </span>
         </div>
-
         <Link
           href="/tasks"
- className="flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-fg)] transition-colors"
+          className="h-7 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11px] font-semibold flex items-center gap-1 transition-colors"
         >
-          <span>Espace Projets & Kanban</span>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <span>Ouvrir Kanban</span>
+          <ChevronRight className="w-3 h-3" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 flex-1 overflow-y-auto max-h-[300px] pr-1 scrollbar-thin">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 flex-1 min-h-0 overflow-y-auto pr-0.5">
         {displayProjects.map((proj) => (
           <Link
             key={proj.id}
             href="/tasks"
- className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-default)] flex flex-col justify-between hover:border-[var(--accent-border)] transition-all group"
+            className="p-3.5 rounded-[16px] bg-[var(--bg-canvas)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--border-strong)] flex flex-col justify-between gap-3 transition-colors"
           >
             <div>
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-text)] transition-colors">
-                  {proj.title}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--text-primary)] truncate">{proj.title}</span>
+                <span className="font-mono text-[11px] font-bold text-[var(--accent-text)] tabular-nums">
+                  {proj.progress}%
                 </span>
-                <span className="font-mono text-[var(--accent-text)] font-bold text-[11px]">{proj.progress}%</span>
               </div>
-              <p className="text-[10px] text-zinc-400 line-clamp-1">{proj.subtitle}</p>
+              <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">{proj.subtitle}</p>
             </div>
-
-            <div className="mt-3 space-y-1.5">
-              <div className="w-full h-1.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
-                <div
- className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
-                  style={{ width: `${proj.progress}%` }}
-                />
+            <div className="space-y-1.5">
+              <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${proj.progress}%` }} />
               </div>
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono">
-                <span>{proj.done} terminées</span>
+              <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+                <span>{proj.done} faites</span>
                 <span>{proj.inProgress} en cours</span>
                 <span>{proj.todo} à faire</span>
               </div>
